@@ -1,0 +1,6 @@
+severity = 3
+theme = core
+
+# The build script uses Perl core modules only, so it probes the terminal
+# directly instead of requiring IO::Interactive.
+[-InputOutput::ProhibitInteractiveTest]
