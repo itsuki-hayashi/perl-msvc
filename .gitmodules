@@ -1,0 +1,6 @@
+[submodule "upstream/perl"]
+	path = upstream/perl
+	url = https://github.com/Perl/perl5.git
+[submodule "upstream/openssl"]
+	path = upstream/openssl
+	url = https://github.com/openssl/openssl.git
