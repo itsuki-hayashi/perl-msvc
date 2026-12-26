@@ -169,6 +169,9 @@ Invoke the Perl build entry point directly:
 rem Build the minimal Perl runtime.
 perl build.pl --target core --arch x64
 
+rem Build the relocatable Perl core ZIP, including XS development files.
+perl build.pl --target portable --arch x64
+
 rem Build the comprehensive Perl distribution.
 perl build.pl --target distribution --arch x64 --profile full
 
@@ -183,6 +186,10 @@ perl build.pl --target all --arch x64 --profile full --test
 ```
 
 Generated artifacts are staged under `out/`, keeping tracked sources and submodule working trees clean. The existing host Perl installation is not modified by the build.
+
+The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory and run `bin\perl.exe` directly. The ZIP contains Perl core, its utilities, headers, and import libraries, so a user with a compatible x64 MSVC toolchain can install CPAN and XS modules into the extracted tree. A compatible Microsoft Visual C++ Redistributable is required on the target PC. OpenSSL and other third-party distributions are not part of this first ZIP.
+
+The build script checks the pinned Perl revision, copies source into `out/work/`, invokes upstream NMAKE, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl test target as well.
 
 ### Build profiles
 
