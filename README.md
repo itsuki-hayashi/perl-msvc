@@ -175,8 +175,8 @@ perl build.pl --target portable --arch x64
 rem Build the comprehensive Perl distribution.
 perl build.pl --target distribution --arch x64 --profile full
 
-rem Build a Windows Installer package.
-perl build.pl --target msi --arch x64 --profile full
+rem Package the staged Perl core as a Windows Installer package.
+perl build.pl --target msi --arch x64
 
 rem Build the native embedding SDK.
 perl build.pl --target sdk --arch x64
@@ -190,6 +190,8 @@ Generated artifacts are staged under `out/`, keeping tracked sources and submodu
 The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory and run `bin\perl.exe` directly. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed under `site\bin`. The ZIP contains Perl core, its utilities, headers, and import libraries, so a user with a compatible x64 MSVC toolchain can install CPAN and XS modules into the extracted tree. A compatible Microsoft Visual C++ Redistributable is required on the target PC. OpenSSL and other third-party distributions are not part of this first ZIP.
 
 The build script checks the pinned Perl revision, copies source into `out/work/`, invokes upstream NMAKE, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl test target as well.
+
+The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
 ### Build profiles
 
@@ -210,14 +212,14 @@ The project aims to document binary compatibility across Perl releases, architec
 
 Once release packages are available, download the appropriate MSI or portable ZIP from the repository's GitHub Releases page.
 
-The MSI is intended to offer selectable runtime, CPAN, native library, and development SDK components, with optional PATH integration.
+The current MSI installs Perl core. Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
 
-After installation, a standard installation should support:
+After installation, run Perl from the chosen install directory. For an all-users installation:
 
 ```bat
-perl --version
-perl -V
-cpan
+"C:\Program Files\Perl\bin\perl.exe" --version
+"C:\Program Files\Perl\bin\perl.exe" -V
+"C:\Program Files\Perl\bin\cpan.bat"
 ```
 
 The distribution aims to support building compatible XS modules locally using MSVC and to allow user-local CPAN installations without requiring administrator privileges.
@@ -320,7 +322,7 @@ The intended release validation includes:
 - [ ] Establish the native dependency build infrastructure.
 - [ ] Define reproducible CPAN distribution profiles.
 - [ ] Produce the first portable Perl distribution.
-- [ ] Implement MSI packaging with WiX.
+- [x] Implement the first Perl core MSI with WiX.
 - [ ] Publish the native embedding SDK and CMake package.
 - [ ] Publish the versioned vcpkg registry.
 - [ ] Validate compatible XS module development.

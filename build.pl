@@ -28,6 +28,10 @@ main();
 
 sub main {
     parse_options();
+    if ( $target eq 'msi' ) {
+        build_msi();
+        return;
+    }
     my $cctype = validate_environment();
     make_path($out);
     build_core($cctype) if $target eq 'core' || $target eq 'portable';
@@ -58,11 +62,12 @@ sub parse_options {
     ) or usage();
     usage() if $help;
     die "Only x64 is supported\n" unless $arch eq 'x64';
-    die "Supported targets: core, portable, verify, package\n"
+    die "Supported targets: core, portable, verify, package, msi\n"
         unless $target eq 'core'
         || $target eq 'portable'
         || $target eq 'verify'
-        || $target eq 'package';
+        || $target eq 'package'
+        || $target eq 'msi';
     die "This build requires Windows\n" unless $^O eq 'MSWin32';
     return;
 }
@@ -133,9 +138,75 @@ sub package_archive {
     return;
 }
 
+sub build_msi {
+    my $perl = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
+    die "Build Perl core before the MSI: missing $perl\n" unless -f $perl;
+    my $wix = $ENV{WIX_EXE}
+        // 'C:\\Program Files\\WiX Toolset v7.0\\bin\\wix.exe';
+    die "WiX v7 is unavailable: $wix\n" unless -f $wix;
+    my $installer = File::Spec->catdir( $out, 'installer' );
+    make_path($installer);
+    my $license = File::Spec->catfile( $installer, 'Perl-license.rtf' );
+    write_license_rtf($license);
+    my $source_file
+        = File::Spec->catfile( $root, 'installer', 'wix', 'PerlMsvc.wxs' );
+    my $msi = File::Spec->catfile( $out, 'perl-msvc-5.44.0-x64.msi' );
+    my $candidate
+        = File::Spec->catfile( $installer, "perl-msvc-5.44.0-x64-$$.msi" );
+    run_in(
+        $root,                  $wix,
+        'build',                '-arch',
+        'x64',                  '-culture',
+        'en-US',                '-ext',
+        'WixToolset.UI.wixext', '-d',
+        "Stage=$stage",         '-d',
+        "LicenseRtf=$license",  '-pdbtype',
+        'none',                 '-o',
+        $candidate,             $source_file
+    );
+    run_in( $root, $wix, 'msi', 'validate', $candidate );
+    my $previous = "$msi.previous";
+
+    if ( -f $previous ) {
+        unlink $previous or croak "Cannot remove $previous: $!";
+    }
+    if ( -f $msi ) {
+        rename $msi, $previous or croak "Cannot preserve $msi: $!";
+    }
+    unless ( rename $candidate, $msi ) {
+        my $error = $!;
+        rename $previous, $msi if -f $previous;
+        croak "Cannot publish $msi: $error";
+    }
+    if ( -f $previous ) {
+        unlink $previous or croak "Cannot remove $previous: $!";
+    }
+    print "MSI: $msi\n";
+    return;
+}
+
+sub write_license_rtf {
+    my ($path) = @_;
+    my $rtf
+        = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Courier New;}}\\f0\\fs18\n";
+    for my $name (qw(Artistic Copying)) {
+        my $file = File::Spec->catfile( $stage, $name );
+        open my $fh, '<:raw', $file or croak "Cannot read $file: $!";
+        local $/ = undef;
+        my $body = <$fh>;
+        close $fh or croak "Cannot close $file: $!";
+        $body =~ s/([^\x09\x0A\x0D\x20-\x7E])/?/gx;
+        $body =~ s/([\\{}])/\\$1/gx;
+        $body =~ s/\r?\n/\\par\n/gx;
+        $rtf .= "$name\\par\n$body\\par\\par\n";
+    }
+    write_file( $path, $rtf . "}\n" );
+    return;
+}
+
 sub usage {
     print
-        "Usage: perl build.pl [--target core|portable|verify|package] [--arch x64] [--test]\n";
+        "Usage: perl build.pl [--target core|portable|verify|package|msi] [--arch x64] [--test]\n";
     exit 0;
 }
 

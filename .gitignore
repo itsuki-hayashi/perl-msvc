@@ -20,3 +20,4 @@ CMakeUserPresets.json
 
 # Generated Perl builds and packages
 /out/
+/.wix/
