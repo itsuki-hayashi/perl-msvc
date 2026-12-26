@@ -4,3 +4,9 @@
 [submodule "upstream/openssl"]
 	path = upstream/openssl
 	url = https://github.com/openssl/openssl.git
+[submodule "upstream/portable-dist"]
+	path = upstream/portable-dist
+	url = https://github.com/StrawberryPerl/Portable-Dist.git
+[submodule "upstream/perl-dist-strawberry"]
+	path = upstream/perl-dist-strawberry
+	url = https://github.com/StrawberryPerl/Perl-Dist-Strawberry.git

@@ -28,7 +28,7 @@ die "This build requires Windows\n" unless $^O eq 'MSWin32';
 
 my $source = File::Spec->catdir($root, 'upstream', 'perl');
 my $out = File::Spec->catdir($root, 'out');
-my $work = File::Spec->catdir($out, 'work', 'perl');
+my $work = File::Spec->catdir($out, 'work', 'perl-portable');
 my $stage = File::Spec->catdir($out, 'stage', 'perl-msvc-5.44.0-x64');
 my $zip = File::Spec->catfile($out, 'perl-msvc-5.44.0-x64.zip');
 
@@ -58,6 +58,7 @@ die "Unsupported or unknown Visual Studio toolset\n"
 make_path($out);
 if ($target eq 'core' || $target eq 'portable') {
     copy_tree($source, $work);
+    prepare_portable_sources($work);
     make_path($stage);
     my @make = ('nmake', '/nologo', '/f', 'Makefile', "CCTYPE=$cctype{$vs_major}",
                 "INST_TOP=$stage", 'INST_VER=', 'INST_ARCH=',
@@ -134,6 +135,42 @@ sub copy_tree {
         my @stat = stat($path);
         utime($stat[8], $stat[9], $dest);
     }}, $from);
+}
+
+sub replace_once {
+    my ($file, $old, $new) = @_;
+    open my $in, '<:raw', $file or die "Cannot read $file: $!";
+    local $/;
+    my $body = <$in>;
+    close $in;
+    return if index($body, $new) >= 0;
+    my $count = ($body =~ s/\Q$old\E/$new/g);
+    die "Expected one source pattern in $file, found $count\n" unless $count == 1;
+    chmod 0644, $file or die "Cannot make $file writable: $!";
+    write_file($file, $body);
+}
+
+sub prepare_portable_sources {
+    my ($tree) = @_;
+    my $pl2bat = File::Spec->catfile($tree, 'cpan', 'ExtUtils-PL2Bat',
+                                    'lib', 'ExtUtils', 'PL2Bat.pm');
+    # Portable::Dist chooses Perl next to the launcher, then in ../../bin.
+    # Change the generator before NMAKE creates the core batch files; the
+    # installed module will also generate portable CPAN launchers later.
+    replace_once($pl2bat, '\@perl $opts{otherargs}',
+                 '\@if exist "%~dp0perl.exe" ("%~dp0perl.exe" $opts{otherargs}) else ("%~dp0..\\\\..\\\\bin\\\\perl.exe" $opts{otherargs})');
+    replace_once($pl2bat, '\@perl $opts{ntargs}',
+                 '\@if exist "%~dp0perl.exe" ("%~dp0perl.exe" $opts{ntargs}) else ("%~dp0..\\\\..\\\\bin\\\\perl.exe" $opts{ntargs})');
+    my $runperl = File::Spec->catfile($tree, 'win32', 'bin', 'runperl.pl');
+    replace_once($runperl, 'exec "perl", "-x", $0, @ARGV;',
+                 'exec $^X, "-x", $0, @ARGV;');
+    my $perlivp = File::Spec->catfile($tree, 'utils', 'perlivp.PL');
+    replace_once($perlivp, q{my \$perlpath = '$perlpath';},
+                 q{my \$perlpath = \$^X;});
+    replace_once($perlivp, 'my $perl_V = qx($perlpath -V);',
+                 'my $perl_V = qx("$perlpath" -V);');
+    replace_once($perlivp, q{@INC = grep { length && $_ ne '.' } split ' ', $perl_V;},
+                 q{@INC = grep { length && $_ ne '.' } map { s/^\s+|\s+$//gr } split /\n/, $perl_V;});
 }
 
 sub create_zip {
@@ -257,7 +294,6 @@ sub verify_relocation {
     my $check_script = File::Spec->catfile($verify, "runtime-check-$$.pl");
     write_file($check_script, $check . "\n");
     run_in($output, $perl, $check_script);
-
     test_xs($perl, $output, "moved-$$");
 
     my $moved_again = File::Spec->catdir($output, 'verify', "Moved again $$");
