@@ -9,6 +9,7 @@ Perl MSVC aims to provide a comprehensive, reproducible Perl environment for Win
 ## Goals
 
 - Build Perl, bundled native dependencies, and compatible XS extensions using the Microsoft C/C++ toolchain.
+- Use Perl itself as the primary language for build orchestration, dependency management, testing, and release packaging, using an existing full installation of the latest stable Perl release.
 - Distribute ready-to-use Windows installers and portable archives.
 - Provide an embeddable Perl interpreter, development headers, import libraries, and CMake integration.
 - Publish a versioned vcpkg port for native C and C++ applications.
@@ -32,11 +33,11 @@ The MSI distribution and embedding SDK share the same core Perl build infrastruc
 
 ```mermaid
 flowchart TD
-    A[Pinned upstream Git submodules] --> C[Source preparation]
-    B[CPAN archive lockfiles] --> C
-    C --> D[Shared MSVC build recipes]
+    P[Existing stable host Perl] --> D[Perl build orchestrator]
+    A[Pinned upstream Git submodules] --> D
+    B[CPAN archive lockfiles] --> D
     D --> E[Native dependencies]
-    D --> F[Perl core]
+    D --> F[Target Perl core]
     E --> G[Distribution staging]
     F --> G
     B --> G
@@ -57,8 +58,16 @@ perl-msvc/
 │   └── ...              # Native third-party libraries
 ├── patches/             # Downstream patches applied to working copies
 ├── build/
-│   ├── modules/         # Shared PowerShell build infrastructure
-│   ├── recipes/         # Component-specific build recipes
+│   ├── lib/             # Shared Perl build modules
+│   │   └── PerlMSVC/
+│   │       └── Build/
+│   │           ├── Toolchain.pm
+│   │           ├── Sources.pm
+│   │           ├── Dependencies.pm
+│   │           ├── Perl.pm
+│   │           ├── CPAN.pm
+│   │           └── Packaging.pm
+│   ├── recipes/         # Component-specific Perl build recipes (.pl)
 │   ├── cmake/           # CMake integration and package templates
 │   └── templates/
 ├── config/
@@ -67,7 +76,7 @@ perl-msvc/
 ├── cpan/
 │   ├── profiles/        # Sets of bundled CPAN distributions
 │   ├── locks/           # Pinned versions and archive checksums
-│   └── recipes/         # Module-specific build configurations
+│   └── recipes/         # Module-specific Perl build recipes (.pl)
 ├── distribution/        # Runtime staging and distribution layout
 ├── sdk/                 # Embedding SDK and integration examples
 ├── installer/
@@ -77,11 +86,11 @@ perl-msvc/
 ├── versions/            # Git-based vcpkg registry version database
 ├── triplets/            # Optional vcpkg triplets
 ├── tests/               # Integration, ABI, CPAN, and installer tests
-├── tools/               # Dependency updates and release utilities
+├── tools/               # Perl-based dependency updates and release utilities
 ├── docs/                # Developer and user documentation
 ├── out/                 # Generated files (not tracked)
 ├── .gitmodules
-├── build.ps1
+├── build.pl             # Primary build orchestration entry point
 ├── vcpkg.json
 ├── vcpkg-configuration.json
 └── README.md
@@ -106,12 +115,28 @@ The intended development environment consists of:
 - Windows with a supported Microsoft C++ toolchain.
 - Visual Studio or Visual Studio Build Tools with the Desktop development with C++ workload.
 - An appropriate Windows SDK.
+- An existing, working installation of the latest stable Perl release, including its full set of core modules, available on `PATH`.
 - Git.
-- PowerShell 7.
+- NMAKE and the MSVC compiler toolchain.
 - CMake and Ninja.
 - WiX Toolset for MSI packaging.
 
-Perl itself is built using its upstream MSVC-compatible Windows build system. Third-party libraries use their respective supported build systems, orchestrated by the project's shared build infrastructure.
+Perl itself is built using its upstream MSVC-compatible Windows build system. Third-party libraries use their respective supported build systems, with Perl coordinating the build rather than a PowerShell-based orchestration layer.
+
+### Building Perl with Perl
+
+Perl MSVC uses an existing host Perl interpreter to build a new Perl distribution. The project intentionally does not implement its own bootstrap system or require PowerShell build scripts.
+
+1. **Validate the host environment:** The existing Perl interpreter runs `build.pl`, checks the required core modules and toolchain, and verifies the pinned sources.
+2. **Build native dependencies:** Perl build recipes configure, compile, test, and stage the required third-party C and C++ libraries.
+3. **Build target Perl:** The orchestrator invokes upstream Perl's MSVC-compatible Windows build system, retaining its normal internal build steps, including `miniperl` where required by upstream.
+4. **Build the distribution:** The orchestrator coordinates compatible XS and CPAN module builds using the target Perl and its configuration whenever it can run on the build host, then performs testing and packaging.
+
+The host Perl remains separate from the target distribution. It is a build-time tool, not a component of the resulting package, and does not need to have been compiled with the same compiler or for the same configuration as the target Perl. Host Perl headers, libraries, and compiled XS modules must not be mixed into the target distribution.
+
+The build orchestrator should depend only on Perl core modules, such as `Getopt::Long`, `File::Spec`, `File::Path`, `File::Copy`, `Digest::SHA`, and `JSON::PP`, so developers do not need to install additional CPAN modules before building. Perl recipes invoke MSVC, NMAKE, CMake, Ninja, WiX, and other native tools as needed.
+
+All project-owned build orchestration is written in Perl. NMAKE remains a native build backend for upstream Perl and compatible XS extensions, invoked by the Perl orchestrator. The upstream build system is retained rather than rewritten.
 
 The following examples describe the planned build interface.
 
@@ -119,37 +144,45 @@ The following examples describe the planned build interface.
 
 Replace `OWNER` with the GitHub owner of this repository.
 
-```powershell
+```bat
 git clone --recurse-submodules https://github.com/OWNER/perl-msvc.git
 cd perl-msvc
 ```
 
 For an existing clone, initialize or synchronize its pinned dependencies with:
 
-```powershell
+```bat
 git submodule update --init --recursive
 ```
 
 ### Build the distribution
 
-```powershell
-# Build the minimal Perl runtime.
-.\build.ps1 -Target Core -Architecture x64
+From an appropriate Visual Studio Developer Command Prompt, confirm that the existing stable Perl installation is available:
 
-# Build the comprehensive Perl distribution.
-.\build.ps1 -Target Distribution -Architecture x64 -Profile Full
-
-# Build a Windows Installer package.
-.\build.ps1 -Target MSI -Architecture x64 -Profile Full
-
-# Build the native embedding SDK.
-.\build.ps1 -Target SDK -Architecture x64
-
-# Build and test all components.
-.\build.ps1 -Target All -Architecture x64 -Profile Full -Test
+```bat
+perl -v
 ```
 
-Generated artifacts are staged under `out/`, keeping tracked sources and submodule working trees clean.
+Invoke the Perl build entry point directly:
+
+```bat
+rem Build the minimal Perl runtime.
+perl build.pl --target core --arch x64
+
+rem Build the comprehensive Perl distribution.
+perl build.pl --target distribution --arch x64 --profile full
+
+rem Build a Windows Installer package.
+perl build.pl --target msi --arch x64 --profile full
+
+rem Build the native embedding SDK.
+perl build.pl --target sdk --arch x64
+
+rem Build and test all components.
+perl build.pl --target all --arch x64 --profile full --test
+```
+
+Generated artifacts are staged under `out/`, keeping tracked sources and submodule working trees clean. The existing host Perl installation is not modified by the build.
 
 ### Build profiles
 
@@ -174,7 +207,7 @@ The MSI is intended to offer selectable runtime, CPAN, native library, and devel
 
 After installation, a standard installation should support:
 
-```powershell
+```bat
 perl --version
 perl -V
 cpan
@@ -221,7 +254,7 @@ In its `vcpkg-configuration.json`:
 
 Replace the owner and baseline placeholders with the published registry details once available.
 
-The port will consume a versioned source bundle instead of relying on submodules being present in the registry's checked-out port tree. Native dependencies will be declared through vcpkg where appropriate to integrate with the application's dependency graph.
+The port will consume a versioned source bundle instead of relying on submodules being present in the registry's checked-out port tree. As with the standalone build, it will require a working full host Perl with core modules and invoke the same shared Perl build recipes, independently of the target interpreter being packaged. The port should validate this prerequisite and report an actionable error if Perl is unavailable. Native dependencies will be declared through vcpkg where appropriate to integrate with the application's dependency graph.
 
 ### CMake
 
@@ -248,6 +281,7 @@ The project aims to record the following for each release:
 - Upstream Git submodule commit hashes.
 - CPAN distribution versions and archive checksums.
 - Downstream patch revisions.
+- Host Perl version and configuration, with an explicit host Perl version pinned for CI and release builds.
 - MSVC and Windows SDK versions.
 - Architecture, build profile, and ABI configuration.
 - Third-party license information.
@@ -262,6 +296,8 @@ Release targets include a software bill of materials (SBOM), checksums, and sign
 The intended release validation includes:
 
 - Upstream Perl test suite.
+- Clean builds using a full stable host Perl installation without additional CPAN modules.
+- Validation that no host Perl binaries, headers, libraries, or XS extensions leak into the target distribution.
 - Bundled CPAN module tests.
 - Native C and C++ embedding tests.
 - Compilation and loading of compatible XS extensions.
@@ -273,6 +309,7 @@ The intended release validation includes:
 ## Roadmap
 
 - [ ] Pin and build upstream Perl with MSVC.
+- [ ] Establish the Perl build orchestrator and host environment validation.
 - [ ] Establish the native dependency build infrastructure.
 - [ ] Define reproducible CPAN distribution profiles.
 - [ ] Produce the first portable Perl distribution.
@@ -288,6 +325,7 @@ The intended release validation includes:
 Contributions are welcome, particularly in the areas of:
 
 - Windows and MSVC build infrastructure.
+- Perl-based build orchestration and reusable Perl build modules.
 - Perl core and XS module compatibility.
 - Native library integration.
 - Installer development.
