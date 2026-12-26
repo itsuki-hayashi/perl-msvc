@@ -8,7 +8,7 @@ use File::Basename qw(dirname);
 use File::Compare qw(compare);
 use File::Copy qw(copy);
 use File::Find qw(find);
-use File::Path qw(make_path);
+use File::Path qw(make_path remove_tree);
 use File::Spec;
 use Getopt::Long qw(GetOptions);
 use IO::Compress::Zip qw($ZipError);
@@ -57,6 +57,8 @@ die "Unsupported or unknown Visual Studio toolset\n"
 
 make_path($out);
 if ($target eq 'core' || $target eq 'portable') {
+    remove_tree($work) if -d $work;
+    remove_tree($stage) if -d $stage;
     copy_tree($source, $work);
     prepare_portable_sources($work);
     make_path($stage);
@@ -171,6 +173,20 @@ sub prepare_portable_sources {
                  'my $perl_V = qx("$perlpath" -V);');
     replace_once($perlivp, q{@INC = grep { length && $_ ne '.' } split ' ', $perl_V;},
                  q{@INC = grep { length && $_ ne '.' } map { s/^\s+|\s+$//gr } split /\n/, $perl_V;});
+    # Core utilities and podlators both generate shell fallbacks from .PL.
+    # Keep those fallbacks generic so no build directory enters a batch file.
+    find({ no_chdir => 1, wanted => sub {
+        my $file = $File::Find::name;
+        return unless -f $file && $file =~ /\.PL\z/;
+        open my $in, '<:raw', $file or die "Cannot read $file: $!";
+        local $/;
+        my $body = <$in>;
+        close $in;
+        my $count = $body =~ s/exec \$Config\{(?:perlpath|'perlpath')\} -S/exec perl -S/g;
+        return unless $count;
+        chmod 0644, $file or die "Cannot make $file writable: $!";
+        write_file($file, $body);
+    }}, $tree);
 }
 
 sub create_zip {
@@ -348,5 +364,33 @@ sub verify_zip {
     }
     my $perl = File::Spec->catfile($dest, 'perl-msvc-5.44.0-x64', 'bin', 'perl.exe');
     run_in($output, $perl, '-e', 'use Config; use Cwd; die unless -d $Config{installprefix}');
+    verify_launchers(File::Spec->catdir($dest, 'perl-msvc-5.44.0-x64'), $output);
     test_xs($perl, $output, "zip-$$");
+}
+
+sub verify_launchers {
+    my ($prefix, $output) = @_;
+    my $bin = File::Spec->catdir($prefix, 'bin');
+    my $perl = File::Spec->catfile($bin, 'perl.exe');
+    my $built = File::Spec->catdir($output, 'stage', 'perl-msvc-5.44.0-x64');
+    find({ no_chdir => 1, wanted => sub {
+        my $file = $File::Find::name;
+        return unless -f $file && $file =~ /\.bat\z/i;
+        open my $in, '<:raw', $file or die "Cannot read $file: $!";
+        local $/;
+        my $body = <$in>;
+        close $in;
+        die "Build path remains in $file\n" if index(lc($body), lc($built)) >= 0;
+    }}, $bin);
+    local $ENV{PATH} = File::Spec->catdir($ENV{SystemRoot} || 'C:\\Windows', 'System32');
+    run_in($output, File::Spec->catfile($bin, 'prove.bat'), '--version');
+    run_in($output, File::Spec->catfile($bin, 'perlivp.bat'), '-p');
+    my $sitebin = File::Spec->catdir($prefix, 'site', 'bin');
+    make_path($sitebin);
+    my $script = File::Spec->catfile($sitebin, 'portable-probe.pl');
+    my $batch = File::Spec->catfile($sitebin, 'portable-probe.bat');
+    write_file($script, "#!perl\nprint qq(portable launcher ok\\n);\n");
+    run_in($output, $perl, '-MExtUtils::PL2Bat', '-e',
+           'ExtUtils::PL2Bat::pl2bat(in => shift, out => shift)', $script, $batch);
+    run_in($output, $batch);
 }
