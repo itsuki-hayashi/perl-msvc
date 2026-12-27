@@ -126,6 +126,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '^7[.]0[.]1(?:\D|$)') {
             throw "Unexpected WiX version: $version"
           }
+          & $wix eula accept wix7
+          if ($LASTEXITCODE -ne 0) { throw 'WiX 7 EULA acceptance failed.' }
           $extension = Join-Path '.wix/extensions/WixToolset.UI.wixext/7.0.1/wixext7' 'WixToolset.UI.wixext.dll'
           if (-not (Test-Path -LiteralPath $extension -PathType Leaf)) {
             & $wix extension add WixToolset.UI.wixext/7.0.1
