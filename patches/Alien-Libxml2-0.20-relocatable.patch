@@ -1,0 +1,53 @@
+--- a/Alien/Libxml2.pm
++++ b/Alien/Libxml2.pm
+@@ -3,10 +3,50 @@
+ use strict;
+ use warnings;
+ use base qw( Alien::Base );
++use File::Basename qw(dirname);
++use File::Spec ();
+ 
+ # ABSTRACT: Install the C libxml2 library on your system
+ our $VERSION = '0.20'; # VERSION
+ 
++# The native development files travel with the portable Perl tree.  Alien's
++# generated system-install JSON contains the absolute build prefix, so derive
++# the flags from this module's installed location instead.
++sub _msvc_native_prefix {
++  my $module = $INC{'Alien/Libxml2.pm'} || __FILE__;
++  my $site = dirname(dirname(dirname($module)));
++  return File::Spec->catdir($site, 'native', 'libxml2');
++}
++
++sub _msvc_slash_path {
++  my $path = shift;
++  $path =~ tr{\\}{/};
++  return $path;
++}
++
++sub cflags {
++  my $prefix = _msvc_native_prefix();
++  return '-I"' . _msvc_slash_path(File::Spec->catdir($prefix, 'include', 'libxml2')) . '"';
++}
++
++sub cflags_static {
++  return cflags();
++}
++
++sub libs {
++  my $prefix = _msvc_native_prefix();
++  return '-L"' . _msvc_slash_path(File::Spec->catdir($prefix, 'lib')) . '" -llibxml2';
++}
++
++sub libs_static {
++  return libs();
++}
++
++sub dynamic_libs {
++  my $prefix = _msvc_native_prefix();
++  return File::Spec->catfile($prefix, 'bin', 'libxml2.dll');
++}
++
+ 
+ 
+ 

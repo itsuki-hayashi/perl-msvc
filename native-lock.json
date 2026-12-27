@@ -48,6 +48,129 @@
          "sha256" : "38bc7ed1c8ac3c870a159623deacf74a46c393ae1ad23f1dca1ed8e272deb058",
          "url" : "https://www.zlib.net/zlib14.zip",
          "version" : "1.4"
+      },
+      {
+         "archive" : "db-5.3.28.tar.gz",
+         "architecture" : "x64",
+         "id" : "berkeley-db",
+         "provider" : "Oracle Berkeley DB official source release",
+         "sha256" : "e0a992d740709892e81f9d93f06daf305cf73fb81b545afe72478043172c3628",
+         "url" : "https://download.oracle.com/berkeley-db/db-5.3.28.tar.gz",
+         "version" : "5.3.28"
+      },
+      {
+         "archive" : "libgd-2.3.3.tar.gz",
+         "architecture" : "x64",
+         "id" : "libgd",
+         "provider" : "libgd official source release",
+         "sha256" : "dd3f1f0bb016edcc0b2d082e8229c822ad1d02223511997c80461481759b1ed2",
+         "url" : "https://github.com/libgd/libgd/releases/download/gd-2.3.3/libgd-2.3.3.tar.gz",
+         "version" : "2.3.3"
+      },
+      {
+         "archive" : "xz-5.8.3.tar.gz",
+         "architecture" : "x64",
+         "id" : "xz",
+         "provider" : "XZ Utils official source release",
+         "sha256" : "3d3a1b973af218114f4f889bbaa2f4c037deaae0c8e815eec381c3d546b974a0",
+         "url" : "https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.gz",
+         "version" : "5.8.3"
+      },
+      {
+         "archive" : "libxml2-2.14.6.tar.xz",
+         "architecture" : "x64",
+         "id" : "libxml2",
+         "provider" : "GNOME libxml2 official source release",
+         "sha256" : "7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a",
+         "url" : "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz",
+         "version" : "2.14.6"
+      },
+      {
+         "archive" : "libxslt-1.1.43.tar.xz",
+         "architecture" : "x64",
+         "id" : "libxslt",
+         "provider" : "GNOME libxslt official source release",
+         "sha256" : "5a3d6b383ca5afc235b171118e90f5ff6aa27e9fea3303065231a6d403f0183a",
+         "url" : "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz",
+         "version" : "1.1.43"
+      },
+      {
+         "archive" : "libssh2-1.11.1.tar.gz",
+         "architecture" : "x64",
+         "id" : "libssh2",
+         "provider" : "libssh2 official source release",
+         "sha256" : "d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7",
+         "url" : "https://libssh2.org/download/libssh2-1.11.1.tar.gz",
+         "version" : "1.11.1"
+      },
+      {
+         "archive" : "gmp-win-3b18a8f.tar.gz",
+         "architecture" : "x64",
+         "id" : "gmp",
+         "provider" : "GMP 6.3.0 source with apotocki Visual Studio project",
+         "sha256" : "a23634bd25c5393bc0f54f7127b5556ba96b2d54f549111c5356a3b3a5486515",
+         "url" : "https://github.com/apotocki/gmp-win/archive/3b18a8f5dc43b5dd84cffda96385c5a6dd5cb1d5.tar.gz",
+         "version" : "6.3.0"
+      },
+      {
+         "archive" : "mpfr-4.2.1.tar.gz",
+         "architecture" : "x64",
+         "build_archive" : "mpfr-msvc-9b527f1.tar.gz",
+         "build_sha256" : "317b3ca3d48d8d34f06866dad0c58460368e031497942368a18ab99e15707aa8",
+         "build_url" : "https://github.com/BrianGladman/mpfr/archive/9b527f1f461379e8c41dbd337b69067901859754.tar.gz",
+         "id" : "mpfr",
+         "provider" : "GNU MPFR official source release",
+         "sha256" : "116715552bd966c85b417c424db1bbdf639f53836eb361549d1f8d6ded5cb4c6",
+         "url" : "https://www.mpfr.org/mpfr-4.2.1/mpfr-4.2.1.tar.gz",
+         "version" : "4.2.1"
+      },
+      {
+         "archive" : "mpc-1.3.1.tar.gz",
+         "architecture" : "x64",
+         "build_archive" : "mpc-msvc-d34d341.tar.gz",
+         "build_sha256" : "4dbea819a51d167a6e206a19c825260ee08d80be837afb80911a605ee072d8da",
+         "build_url" : "https://github.com/BrianGladman/mpc/archive/d34d34127794cbbd7f24f58d175fa139172c1644.tar.gz",
+         "id" : "mpc",
+         "provider" : "GNU MPC official source release",
+         "sha256" : "ab642492f5cf882b74aa0cb730cd410a81edcdbec895183ce930e706c1c759b8",
+         "url" : "https://ftp.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz",
+         "version" : "1.3.1"
+      },
+      {
+         "archive" : "gdiplus.zip",
+         "architecture" : "x64",
+         "id" : "prima-gdiplus-headers",
+         "provider" : "Prima published public-domain w32api GDI+ C headers",
+         "sha256" : "eb8f7d4e345807300f0da32f5a9c8cc68c3545e1d8e1458a8cf81149b37edfbb",
+         "url" : "http://prima.eu.org/download/gdiplus.zip",
+         "version" : "unversioned"
+      },
+      {
+         "archive" : "giflib_6.1.3.orig.tar.gz",
+         "architecture" : "x64",
+         "id" : "giflib",
+         "provider" : "giflib 6.1.3 upstream source mirrored by Debian",
+         "sha256" : "b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e",
+         "url" : "https://deb.debian.org/debian/pool/main/g/giflib/giflib_6.1.3.orig.tar.gz",
+         "version" : "6.1.3"
+      },
+      {
+         "archive" : "tcl-core-8.6.19-0bac793.tar.gz",
+         "architecture" : "x64",
+         "id" : "tcl86",
+         "provider" : "Tcl official core-8-6-19 source tag, commit 0bac793f7e9b27b48fe873d84693618f37228bd5",
+         "sha256" : "92084bce1edb88c83e98218c0541765ea4c24a621cbe426bd7b8f87aa5ca886f",
+         "url" : "https://codeload.github.com/tcltk/tcl/tar.gz/0bac793f7e9b27b48fe873d84693618f37228bd5",
+         "version" : "8.6.19"
+      },
+      {
+         "archive" : "tk-core-8.6.19-fc02448.tar.gz",
+         "architecture" : "x64",
+         "id" : "tk86",
+         "provider" : "Tk official core-8-6-19 source tag, commit fc0244822ecd5c60dca4418549ac61f987ad811a",
+         "sha256" : "58e9f28a8c5f3ee50f7e969beb9e4f68fbf9c14e6df382d9ad104d43efd0c9ba",
+         "url" : "https://codeload.github.com/tcltk/tk/tar.gz/fc0244822ecd5c60dca4418549ac61f987ad811a",
+         "version" : "8.6.19"
       }
    ]
 }

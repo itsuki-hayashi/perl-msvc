@@ -1,0 +1,25 @@
+{
+   "distributions" : [
+      {
+         "id" : 1,
+         "module" : "Prima",
+         "name" : "Prima"
+      },
+      {
+         "id" : 2,
+         "module" : "Tk",
+         "name" : "Tk"
+      },
+      {
+         "id" : 3,
+         "module" : "Tcl::Tk",
+         "name" : "Tcl-Tk"
+      },
+      {
+         "id" : 4,
+         "module" : "Win32::GUI",
+         "name" : "Win32-GUI"
+      }
+   ],
+   "schema" : 1
+}

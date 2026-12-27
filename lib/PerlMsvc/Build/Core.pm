@@ -14,6 +14,7 @@ our @EXPORT_OK = qw(build_core patch_config package_metadata);
 
 sub build_core {
     my (%arg)  = @_;
+    my $root   = $arg{root};
     my $cctype = $arg{cctype};
     my $source = $arg{source};
     my $out    = $arg{out};
@@ -38,7 +39,7 @@ sub build_core {
         if $test;
     run_in( File::Spec->catdir( $work, 'win32' ), @make, 'installbare' );
     patch_config($stage);
-    package_metadata( $source, $stage );
+    package_metadata( root => $root, source => $source, stage => $stage );
     return;
 }
 
@@ -190,45 +191,105 @@ END_HELPER
 }
 
 sub package_metadata {
-    my ( $from, $prefix ) = @_;
+    my (%arg)  = @_;
+    my $root   = $arg{root};
+    my $from   = $arg{source};
+    my $prefix = $arg{stage};
+    croak 'Missing package root'  unless defined $root;
+    croak 'Missing Perl source'   unless defined $from;
+    croak 'Missing package stage' unless defined $prefix;
+    _normalize_batch_shebangs($prefix);
+
     for my $name (qw(Artistic Copying README.win32)) {
         my $origin = File::Spec->catfile( $from,   $name );
         my $dest   = File::Spec->catfile( $prefix, $name );
         copy( $origin, $dest ) or croak "Cannot package $name: $!";
     }
+    for my $name (qw(strawberry-5.42-target.json gui-target.json)) {
+        my $manifest      = File::Spec->catfile( $root,   $name );
+        my $manifest_dest = File::Spec->catfile( $prefix, $name );
+        copy( $manifest, $manifest_dest )
+            or croak "Cannot package distribution manifest $manifest: $!";
+    }
+    my $native_lock     = File::Spec->catfile( $root, 'native-lock.json' );
+    my $native_licenses = File::Spec->catdir( $prefix, 'licenses', 'native' );
+    make_path($native_licenses);
+    my $native_lock_dest
+        = File::Spec->catfile( $native_licenses, 'lock.json' );
+    copy( $native_lock, $native_lock_dest )
+        or croak "Cannot package native lock $native_lock: $!";
     write_file( File::Spec->catfile( $prefix, 'README-perl-msvc.txt' ),
         <<'README' );
-Perl MSVC portable ZIP (Perl 5.44.0, x64)
+Perl MSVC distribution (Perl 5.44.0, x64)
 
 Extract this directory anywhere on Windows 11 or Windows Server 2025 (or
 newer) and run bin\perl.exe directly.
 The Microsoft Visual C++ Redistributable compatible with the build toolset is
 required on the target computer. Building XS modules requires an x64 MSVC
 Developer Command Prompt. CPAN modules install into this extracted tree.
-This package includes LWP and HTTPS support; Perl::Tidy and Perl::Critic;
-DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla,
-Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl,
-Term::ReadLine::Gnu, Term::ReadKey, Test::Simple, Devel::NYTProf 6.16,
-Test::Differences (with Algorithm::Diff and Text::Diff), AnyEvent,
-Dancer2, Type::Tiny, Test2::Suite, Mojolicious, Plack, CHI, Redis,
-Email::Sender, JSON::XS, Minion, Rex, POE, PDL, Catalyst, Getopt::Long,
-IO::Async, Future, and FFI::Platypus; and their locked dependencies.
+The required 441-distribution inventory is in strawberry-5.42-target.json.
+The additional four GUI distributions are listed in gui-target.json.
+These distributions are bundled by default in this package. CPAN modules are
+installed in site and are available through Perl's default module search path.
+Prima, Tk, Tcl::Tk, and Win32::GUI need an interactive Windows desktop to
+create windows. Tcl::Tk uses the bundled Tcl/Tk 8.6.19 runtime in bin and lib.
+Prima has GIF support, and Tk has PNG and JPEG support. The optional old
+Win32::GUI Grid extension is not built with this MSVC toolchain.
+The same staged content is used for the portable ZIP and the MSI installer.
 Starman is not included because it does not support native Windows.
-OpenSSL 3.5.10, PostgreSQL and MySQL client libraries, libffi 3.8.3, and
-Expat 2.11.0 have runtime DLLs private to their XS consumers. They are not
-added to bin or the system PATH. Devel::NYTProf links pinned official zlib
-1.4 as a static MSVC /MD library; no zlib DLL is added to bin or PATH.
-The native source pin is in native-lock.json; zlib's LICENSE is bundled.
-Database servers and native development files are not included. Perl
-development files support building compatible XS modules.
+Native runtime DLLs are placed at the verified load locations of their XS
+consumers. The GMP, MPFR, and MPC runtime DLLs are also copied to bin for
+build-time tools. Private XS directories are not added to the system PATH.
+Native development files are shipped only where a relocated XS build can
+discover them. The native source pins and licenses are included with the
+package. Database servers are not included. Perl development files support
+building compatible XS modules.
 PDL XS extensions additionally need Visual Studio's x64 clang-cl, the
 site\lib\PDL\Core\pdl-msvc-complex.h compatibility header forced into the
 compile, and clang_rt.builtins-x86_64.lib on the link line.
-Windows Event Log integration through Sys::Syslog is not bundled.
+Win32::EventLog is included. Sys::Syslog Event Log integration requires
+separate Windows registration and is not enabled by this package.
 
 Perl source: https://github.com/Perl/perl5 tag v5.44.0
 OpenSSL source: https://github.com/openssl/openssl tag openssl-3.5.10
 README
+    return;
+}
+
+sub _normalize_batch_shebangs {
+    my ($prefix) = @_;
+    my $changed = 0;
+    for my $directory (
+        File::Spec->catdir( $prefix, 'bin' ),
+        File::Spec->catdir( $prefix, 'site', 'bin' )
+        )
+    {
+        next unless -d $directory;
+        find(
+            {   no_chdir => 1,
+                wanted   => sub {
+                    my $file = $File::Find::name;
+                    return unless -f $file && $file =~ /\.bat\z/ix;
+                    open my $in, '<:raw', $file
+                        or croak "Cannot read $file: $!";
+                    local $/ = undef;
+                    my $body = <$in>;
+                    close $in or croak "Cannot close $file: $!";
+                    my $count
+                        = ( $body
+                            =~ s{^(\#!)[A-Za-z]:[^\r\n]*?perl(?:\.exe)?(?=[ \t\r\n])}{$1perl}gimx
+                        );
+                    return unless $count;
+                    chmod 0644, $file
+                        or croak "Cannot make $file writable: $!";
+                    write_file( $file, $body );
+                    $changed += $count;
+                }
+            },
+            $directory
+        );
+    }
+    print "Normalized $changed absolute Perl batch shebangs\n" if $changed;
     return;
 }
 1;

@@ -2,8 +2,10 @@ package main;
 
 use strict;
 use warnings;
-use Cwd        qw(getcwd);
-use File::Temp qw(tempdir);
+use Cwd            qw(abs_path getcwd);
+use File::Basename qw(dirname);
+use File::Spec     ();
+use File::Temp     qw(tempdir);
 
 require HTTP::Tiny;
 require LWP::UserAgent;
@@ -57,6 +59,11 @@ require IO::Async;
 require Future;
 require FFI::Platypus;
 require XML::Parser;
+require GD;
+require Imager;
+require Imager::Font::W32;
+require Math::Prime::Util::GMP;
+require Math::BigInt::GMP;
 
 verify_pdl();
 verify_nytprof_zlib();
@@ -89,6 +96,8 @@ my $json = JSON::XS::decode_json( JSON::XS::encode_json( { value => 42 } ) );
 die "Bundled JSON::XS round trip failed\n"
     unless ref $json eq 'HASH' && $json->{value} == 42;
 
+verify_graphics_and_math();
+
 my $cache = CHI->new( driver => 'Memory', datastore => {} );
 $cache->set( bundle_probe => 42 );
 die "Bundled CHI memory cache failed\n"
@@ -110,7 +119,80 @@ die "Bundled FFI::Platypus call failed\n" unless $process_id;
 my $xml_parser = XML::Parser->new;
 $xml_parser->parse('<root><value>42</value></root>');
 
+verify_target_distributions();
+verify_gui_paths();
+
 print "Bundled modules and local smoke checks passed\n";
+
+sub verify_graphics_and_math {
+    my $image = GD::Image->new( 3, 3 );
+    die "Bundled GD image creation failed\n" unless $image;
+    my $gif = $image->gif;
+    die "Bundled GD GIF encoding failed\n"
+        unless defined $gif && substr( $gif, 0, 3 ) eq 'GIF';
+
+    die "Bundled GMP prime calculation failed\n"
+        unless Math::Prime::Util::GMP::is_prime(97);
+    return;
+}
+
+sub verify_target_distributions {
+    my $package_root = dirname( dirname($^X) );
+    my $test         = File::Spec->catfile( dirname(__FILE__),
+        'verify-target-modules.pl' );
+    die "Missing target distribution verification script: $test\n"
+        unless -f $test;
+    for my $inventory ( [ 'strawberry-5.42-target.json', 441 ],
+        [ 'gui-target.json', 4 ] )
+    {
+        my ( $name, $count ) = @{$inventory};
+        my $manifest = File::Spec->catfile( $package_root, $name );
+        my $status   = system $^X, $test, '--prefix', $package_root,
+            '--manifest', $manifest, '--count', $count;
+        die "$name verification failed with status $status\n"
+            unless $status == 0;
+    }
+    return;
+}
+
+sub verify_gui_paths {
+    my $package_root = dirname( dirname($^X) );
+    require Prima::Config;
+    my $config;
+    {
+        no warnings 'once';                   ## no critic (ProhibitNoWarnings) -- Only the generated Prima::Config hash is accessed here.
+        $config = \%Prima::Config::Config;    ## no critic (ProhibitPackageVars) -- Prima::Config exposes its paths only through this hash.
+    }
+    for my $entry (
+        [ gencls  => [qw(bin prima-gencls.bat)] ],
+        [ tmlink  => [qw(bin prima-tmlink.bat)] ],
+        [ libname => [qw(site lib auto Prima Prima.lib)] ],
+        [ dlname  => [qw(site lib auto Prima Prima.dll)] ]
+        )
+    {
+        my ( $key, $parts ) = @{$entry};
+        my $expected
+            = abs_path( File::Spec->catfile( $package_root, @{$parts} ) );
+        my $actual = abs_path( $config->{$key} // q{} );
+        die "Prima::Config $key does not resolve inside this package\n"
+            unless defined $expected
+            && defined $actual
+            && lc($actual) eq lc($expected);
+    }
+    for my $relative (
+        qw(bin/tcl86t.dll bin/tk86t.dll bin/zlib1.dll
+        lib/tcl8.6/init.tcl lib/tk8.6/tk.tcl
+        site/native/tcltk/include/tcl.h
+        site/native/tcltk/lib/tcl86t.lib
+        site/lib/auto/Prima/gif.lib)
+        )
+    {
+        my $path
+            = File::Spec->catfile( $package_root, split m{/}x, $relative );
+        die "Missing GUI runtime or SDK file $path\n" unless -s $path;
+    }
+    return;
+}
 
 sub verify_pdl {
     PDL->import;

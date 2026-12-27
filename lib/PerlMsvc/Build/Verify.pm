@@ -18,6 +18,12 @@ our @EXPORT_OK
 
 sub verify_stage {
     my ( $prefix, $output ) = @_;
+    local $ENV{PERL5LIB}            = undef;
+    local $ENV{PERLLIB}             = undef;
+    local $ENV{PERL5OPT}            = undef;
+    local $ENV{PERL_LOCAL_LIB_ROOT} = undef;
+    local $ENV{PERL_MM_OPT}         = undef;
+    local $ENV{PERL_MB_OPT}         = undef;
     my $sdk = File::Spec->catdir( $prefix, 'sdk', 'openssl' );
     die "Unusable OpenSSL development files remain in the stage: $sdk\n"
         if -d $sdk;
@@ -67,6 +73,7 @@ sub verify_relocation {
     my $perl = File::Spec->catfile( $moved, 'bin', 'perl.exe' );
     local $ENV{PERL5LIB}             = undef;
     local $ENV{PERLLIB}              = undef;
+    local $ENV{PERL5OPT}             = undef;
     local $ENV{PERL_LOCAL_LIB_ROOT}  = undef;
     local $ENV{PERL_MM_OPT}          = undef;
     local $ENV{PERL_MB_OPT}          = undef;
@@ -201,12 +208,14 @@ use strict;
 use warnings;
 use RelocProbe;
 die "XS probe failed\n" unless RelocProbe::answer() == 42;
-die "OpenSSL loaded at startup\n"
-    if defined RelocProbe::loaded_dll_path('libcrypto-3-x64.dll');
-die "libffi loaded at startup\n"
-    if defined RelocProbe::loaded_dll_path('libffi-8.dll');
-die "Expat loaded at startup\n"
-    if defined RelocProbe::loaded_dll_path('libexpat.dll');
+for my $name (qw(
+    libcrypto-3-x64.dll libffi-8.dll libexpat.dll libgd.dll libdb53.dll
+    liblzma.dll libxml2.dll libxslt.dll libexslt.dll libssh2.dll
+    libgmp-6.dll libmpfr-6.dll libmpc-3.dll
+)) {
+    die "$name loaded at startup\n"
+        if defined RelocProbe::loaded_dll_path($name);
+}
 my $order = shift(@ARGV) // 'net-first';
 if ($order eq 'database-first') {
     require DBD::Pg;
@@ -220,6 +229,18 @@ else {
 }
 require FFI::Platypus;
 require XML::Parser::Expat;
+require GD;
+require BerkeleyDB;
+require DB_File;
+require Compress::Raw::Lzma;
+require XML::LibXML;
+require XML::LibXSLT;
+require Net::SSH2;
+require Math::GMP;
+require Math::Prime::Util::GMP;
+require Math::BigInt::GMP;
+require Math::MPFR;
+require Math::MPC;
 my $root = $^X;
 $root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
 $root =~ tr{\\}{/};
@@ -230,6 +251,13 @@ for my $entry (
     [ 'libmysql.dll', 'auto/DBD/mysql' ],
     [ 'libffi-8.dll', 'auto/FFI/Platypus' ],
     [ 'libexpat.dll', 'auto/XML/Parser/Expat' ],
+    [ 'libgd.dll', 'auto/GD' ],
+    [ 'liblzma.dll', 'auto/Compress/Raw/Lzma' ],
+    [ 'libxslt.dll', 'auto/XML/LibXSLT' ],
+    [ 'libexslt.dll', 'auto/XML/LibXSLT' ],
+    [ 'libssh2.dll', 'auto/Net/SSH2' ],
+    [ 'libmpfr-6.dll', 'auto/Math/MPFR' ],
+    [ 'libmpc-3.dll', 'auto/Math/MPC' ],
 ) {
     my ( $name, $folder ) = @{$entry};
     my $path = RelocProbe::loaded_dll_path($name);
@@ -239,6 +267,26 @@ for my $entry (
         unless index(lc($path), lc($root)) == 0
         && $path =~ m{/\Q$folder\E/\Q$name\E$}i;
 }
+my $xml_path = RelocProbe::loaded_dll_path('libxml2.dll');
+die "Missing libxml2.dll\n" unless defined $xml_path;
+$xml_path =~ tr{\\}{/};
+die "Wrong libxml2 DLL: $xml_path\n"
+    unless index(lc($xml_path), lc($root)) == 0
+    && $xml_path =~ m{/auto/XML/(?:LibXML|LibXSLT)/libxml2\.dll$}i;
+my $gmp_path = RelocProbe::loaded_dll_path('libgmp-6.dll');
+die "Missing libgmp-6.dll\n" unless defined $gmp_path;
+$gmp_path =~ tr{\\}{/};
+die "Wrong GMP DLL: $gmp_path\n"
+    unless index(lc($gmp_path), lc($root)) == 0
+    && $gmp_path
+    =~ m{/auto/Math/(?:GMP|BigInt/GMP|Prime/Util/GMP|MPFR|MPC)/libgmp-6\.dll$}i;
+my $berkeley_path = RelocProbe::loaded_dll_path('libdb53.dll');
+die "Missing libdb53.dll\n" unless defined $berkeley_path;
+$berkeley_path =~ tr{\\}{/};
+die "Wrong Berkeley DB DLL: $berkeley_path\n"
+    unless index(lc($berkeley_path), lc($root)) == 0
+    && $berkeley_path
+    =~ m{/auto/(?:BerkeleyDB|DB_File)/libdb53\.dll$}i;
 for my $name (qw(libcrypto-3-x64.dll libssl-3-x64.dll)) {
     my $path = RelocProbe::loaded_dll_path($name);
     die "Missing $name\n" unless defined $path;
@@ -252,7 +300,7 @@ PERL
     make_path($conflict);
 
     for my $name (
-        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll libffi-8.dll libexpat.dll)
+        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll libffi-8.dll libexpat.dll libgd.dll libdb53.dll liblzma.dll libxml2.dll libxslt.dll libexslt.dll libssh2.dll libgmp-6.dll libmpfr-6.dll libmpc-3.dll tcl86t.dll tk86t.dll zlib1.dll)
         )
     {
         write_file( File::Spec->catfile( $conflict, $name ), q{} );
@@ -262,15 +310,183 @@ PERL
         . File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
     run_in( $output, $perl, $check, 'net-first' );
     run_in( $output, $perl, $check, 'database-first' );
+
+    my $math_check = File::Spec->catfile( $fixture, 'check-math-xs.pl' );
+    write_file( $math_check, <<'MATH_PERL' );
+use strict;
+use warnings;
+use RelocProbe;
+my $module = shift @ARGV // die "Missing math module name\n";
+my %expected = map { $_ => 1 } qw(
+    Math::MPFR Math::MPFR::Random Math::MPFR::Prec Math::MPFR::V
+    Math::MPC Math::MPC::Ball Math::MPC::Constant Math::MPC::Radius
+);
+die "Unexpected math module $module\n" unless $expected{$module};
+(my $file = "$module.pm") =~ s{::}{/}g;
+require $file;
+my $root = $^X;
+$root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
+$root =~ tr{\\}{/};
+my @libraries = qw(libgmp-6.dll libmpfr-6.dll);
+push @libraries, 'libmpc-3.dll' if $module =~ /^Math::MPC/;
+for my $name (@libraries) {
+    my $path = RelocProbe::loaded_dll_path($name);
+    next unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong $name for $module: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/auto/Math/(?:MPFR|MPC)(?:/[A-Za-z]+)?/\Q$name\E$}i;
+}
+MATH_PERL
+    for my $module (
+        qw(Math::MPFR Math::MPFR::Random Math::MPFR::Prec Math::MPFR::V
+        Math::MPC Math::MPC::Ball Math::MPC::Constant Math::MPC::Radius)
+        )
+    {
+        run_in( $output, $perl, $math_check, $module );
+    }
+
+    my $consumer_check
+        = File::Spec->catfile( $fixture, 'check-native-consumer.pl' );
+    write_file( $consumer_check, <<'CONSUMER_PERL' );
+use strict;
+use warnings;
+use RelocProbe;
+my $module = shift @ARGV // die "Missing native consumer name\n";
+my %expected = (
+    DB_File => [ [ 'libdb53.dll', 'auto/DB_File' ] ],
+    'FFI::Raw' => [ [ 'libffi-8.dll', 'auto/FFI/Raw' ] ],
+    'XML::LibXSLT' => [
+        [ 'libxml2.dll', 'auto/XML/LibXML' ],
+        [ 'libxslt.dll', 'auto/XML/LibXSLT' ],
+        [ 'libexslt.dll', 'auto/XML/LibXSLT' ],
+    ],
+    'Net::SSH2' => [
+        [ 'libssh2.dll', 'auto/Net/SSH2' ],
+        [ 'libcrypto-3-x64.dll', 'auto/Net/SSH2' ],
+    ],
+    'Math::BigInt::GMP' => [
+        [ 'libgmp-6.dll', 'auto/Math/BigInt/GMP' ]
+    ],
+    'Math::Prime::Util::GMP' => [
+        [ 'libgmp-6.dll', 'auto/Math/Prime/Util/GMP' ]
+    ],
+);
+my $libraries = $expected{$module}
+    // die "Unexpected native consumer $module\n";
+for my $entry (@{$libraries}) {
+    my $name = $entry->[0];
+    die "$name loaded before $module\n"
+        if defined RelocProbe::loaded_dll_path($name);
+}
+(my $file = "$module.pm") =~ s{::}{/}g;
+require $file;
+my $root = $^X;
+$root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
+$root =~ tr{\\}{/};
+for my $entry (@{$libraries}) {
+    my ( $name, $folder ) = @{$entry};
+    my $path = RelocProbe::loaded_dll_path($name);
+    die "Missing $name for $module\n" unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong $name for $module: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/\Q$folder\E/\Q$name\E$}i;
+}
+CONSUMER_PERL
+    for my $module (
+        qw(DB_File FFI::Raw XML::LibXSLT Net::SSH2
+        Math::BigInt::GMP Math::Prime::Util::GMP)
+        )
+    {
+        run_in( $output, $perl, $consumer_check, $module );
+    }
+
+    my $crypt_check = File::Spec->catfile( $fixture, 'check-crypt-xs.pl' );
+    write_file( $crypt_check, <<'CRYPT_PERL' );
+use strict;
+use warnings;
+use RelocProbe;
+my $module = shift @ARGV // die "Missing Crypt module name\n";
+my %expected = map { $_ => 1 } qw(
+    Crypt::OpenSSL::AES Crypt::OpenSSL::Bignum Crypt::OpenSSL::DSA
+    Crypt::OpenSSL::Random Crypt::OpenSSL::RSA Crypt::OpenSSL::X509
+    Crypt::SSLeay
+);
+die "Unexpected Crypt module $module\n" unless $expected{$module};
+(my $file = "$module.pm") =~ s{::}{/}g;
+require $file;
+my $root = $^X;
+$root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
+$root =~ tr{\\}{/};
+my $folder = $module;
+$folder =~ s{::}{/}g;
+if ($module eq 'Crypt::OpenSSL::RSA') {
+    my $adjacent = "$root/site/lib/auto/Crypt/OpenSSL/RSA/libcrypto-3-x64.dll";
+    die "Missing RSA-adjacent libcrypto-3-x64.dll\n" unless -s $adjacent;
+    $folder = 'Crypt/OpenSSL/Bignum';
+}
+my @libraries = ('libcrypto-3-x64.dll');
+push @libraries, 'libssl-3-x64.dll' if $module eq 'Crypt::SSLeay';
+for my $name (@libraries) {
+    my $path = RelocProbe::loaded_dll_path($name);
+    die "Missing $name for $module\n" unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong $name for $module: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/auto/\Q$folder\E/\Q$name\E$}i;
+}
+CRYPT_PERL
+    for my $module (
+        qw(Crypt::OpenSSL::AES Crypt::OpenSSL::Bignum Crypt::OpenSSL::DSA
+        Crypt::OpenSSL::Random Crypt::OpenSSL::RSA Crypt::OpenSSL::X509
+        Crypt::SSLeay)
+        )
+    {
+        run_in( $output, $perl, $crypt_check, $module );
+    }
+
+    my $tcl_check = File::Spec->catfile( $fixture, 'check-tcl-dlls.pl' );
+    write_file( $tcl_check, <<'TCL_PERL' );
+use strict;
+use warnings;
+use RelocProbe;
+for my $name (qw(tcl86t.dll tk86t.dll zlib1.dll)) {
+    die "$name loaded at startup\n"
+        if defined RelocProbe::loaded_dll_path($name);
+}
+require Tcl;
+require Tcl::Tk;
+my $root = $^X;
+$root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
+$root =~ tr{\\}{/};
+for my $name (qw(tcl86t.dll zlib1.dll)) {
+    my $path = RelocProbe::loaded_dll_path($name);
+    die "Missing $name after loading Tcl\n" unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong $name: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/bin/\Q$name\E$}i;
+}
+die "Missing bundled tk86t.dll\n" unless -s "$root/bin/tk86t.dll";
+TCL_PERL
+    run_in( $output, $perl, $tcl_check );
     return;
 }
 
 sub verify_zip {
     my ( $archive, $output ) = @_;
+    local $ENV{PERL5LIB}            = undef;
+    local $ENV{PERLLIB}             = undef;
+    local $ENV{PERL5OPT}            = undef;
+    local $ENV{PERL_LOCAL_LIB_ROOT} = undef;
+    local $ENV{PERL_MM_OPT}         = undef;
+    local $ENV{PERL_MB_OPT}         = undef;
     my $dest = File::Spec->catdir( $output, 'verify', "Extracted ZIP $$" );
     make_path($dest);
     my $reader = IO::Uncompress::Unzip->new($archive)
         or croak "Cannot open ZIP: $UnzipError\n";
+
     for ( ;; ) {
         my $name = $reader->getHeaderInfo->{Name};
         die "Unsafe ZIP entry $name\n"
@@ -307,6 +523,12 @@ sub verify_zip {
 
 sub verify_launchers {
     my ( $prefix, $output ) = @_;
+    local $ENV{PERL5LIB}            = undef;
+    local $ENV{PERLLIB}             = undef;
+    local $ENV{PERL5OPT}            = undef;
+    local $ENV{PERL_LOCAL_LIB_ROOT} = undef;
+    local $ENV{PERL_MM_OPT}         = undef;
+    local $ENV{PERL_MB_OPT}         = undef;
     my $bin     = File::Spec->catdir( $prefix, 'bin' );
     my $sitebin = File::Spec->catdir( $prefix, 'site', 'bin' );
     my $perl    = File::Spec->catfile( $bin, 'perl.exe' );

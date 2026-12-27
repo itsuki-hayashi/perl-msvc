@@ -35,6 +35,7 @@ sub main {
     make_path($out);
     if ( $target eq 'core' || $target eq 'portable' ) {
         build_core(
+            root   => $root,
             cctype => $cctype,
             source => $source,
             out    => $out,
@@ -49,7 +50,7 @@ sub main {
     }
     elsif ( $target eq 'package' ) {
         patch_config($stage);
-        package_metadata( $source, $stage );
+        package_metadata( root => $root, source => $source, stage => $stage );
     }
 
     my $exe = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
@@ -124,6 +125,7 @@ sub build_bundled_modules {
     );
     PerlMsvc::Build::CPAN::install_locked_modules(
         root            => $root,
+        out             => $out,
         stage           => $stage,
         target_perl     => $perl,
         work            => File::Spec->catdir( $out, 'work', 'cpan' ),
@@ -146,6 +148,7 @@ sub build_bundled_modules {
         run         => \&run_in,
         test        => $test,
     );
+    package_metadata( root => $root, source => $source, stage => $stage );
     return;
 }
 

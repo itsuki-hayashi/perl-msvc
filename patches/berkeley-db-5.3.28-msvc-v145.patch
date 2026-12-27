@@ -1,0 +1,25 @@
+diff --git a/build_windows/db.h b/build_windows/db.h
+--- a/build_windows/db.h
++++ b/build_windows/db.h
+@@ -2813,7 +2813,9 @@
+ #define	fetch(a)	__db_dbm_fetch(a)
+ #define	firstkey	__db_dbm_firstkey
+ #define	nextkey(a)	__db_dbm_nextkey(a)
++#if !defined(__cplusplus)
+ #define	store(a, b)	__db_dbm_store(a, b)
++#endif
+ 
+ /*******************************************************
+  * Hsearch historic interface.
+diff --git a/src/dbinc/atomic.h b/src/dbinc/atomic.h
+--- a/src/dbinc/atomic.h
++++ b/src/dbinc/atomic.h
+@@ -69,6 +69,8 @@
+  * These have no memory barriers; the caller must include them when necessary.
+  */
+ #define	atomic_read(p)		((p)->value)
++#if !defined(__cplusplus)
+ #define	atomic_init(p, val)	((p)->value = (val))
++#endif
+ 
+ #ifdef HAVE_ATOMIC_SUPPORT

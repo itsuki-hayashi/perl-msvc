@@ -2670,6 +2670,40 @@
          "version" : "5.90132"
       },
       {
+         "archive" : "Math-Int64-0.57.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-Int64-0.57",
+         "sha256" : "12c60111c1cfceb257ac2ccc5b2e1721879efa09a1b0a73e8836afca107a7d75",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SA/SALVA/Math-Int64-0.57.tar.gz",
+         "version" : "0.57"
+      },
+      {
+         "archive" : "Encode-compat-0.07.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Encode-compat-0.07",
+         "selection_reason" : "No release is authorized at distribution level; primary Encode::compat module is authorized",
+         "sha256" : "4436c2b168b7e11627a24c54c7e8ce56e25dbf368219b9298d96281d4b463420",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AU/AUTRIJUS/Encode-compat-0.07.tar.gz",
+         "version" : "0.07"
+      },
+      {
+         "archive" : "Win32-API-0.84.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-API-0.84",
+         "sha256" : "839b30b01b9b1bc260b5e6a0c8956d90438d8c301180069c515613d76d501f50",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BU/BULKDD/Win32/Win32-API-0.84.tar.gz",
+         "version" : "0.84"
+      },
+      {
          "archive" : "Crypt-URandom-0.55.tar.gz",
          "license" : [
             "perl_5"
@@ -3278,6 +3312,2840 @@
          "test" : false,
          "url" : "https://cpan.metacpan.org/authors/id/F/FE/FERKI/Rex-1.16.1.tar.gz",
          "version" : "1.16.1"
+      },
+      {
+         "archive" : "Alien-Build-Plugin-Download-GitLab-0.01.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Alien-Build-Plugin-Download-GitLab-0.01",
+         "sha256" : "c1f089c8ea152a789909d48a83dbfcf2626f773daf30431c8622582b26aba902",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Build-Plugin-Download-GitLab-0.01.tar.gz",
+         "version" : "0.01"
+      },
+      {
+         "archive" : "Alien-GMP-1.16.tar.gz",
+         "license" : [
+            "lgpl_3_0"
+         ],
+         "name" : "Alien-GMP-1.16",
+         "native" : "gmp",
+         "sha256" : "090cd48ee535bf62f178895617a851783ae11aa4c6006a1fd4d84a432f113da5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-GMP-1.16.tar.gz",
+         "version" : "1.16"
+      },
+      {
+         "archive" : "Alien-Libxml2-0.20.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Alien-Libxml2-0.20",
+         "native" : "libxml2",
+         "sha256" : "56aae7b339bbeb02f77c5801f57a821be5791b51f43bf7f9062bb3bfa444c328",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Libxml2-0.20.tar.gz",
+         "version" : "0.20"
+      },
+      {
+         "archive" : "CryptX-0.093.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CryptX-0.093",
+         "sha256" : "492e488e8536685ca2541c80c4ede03eb02388546df1c85b7895aea13efcbe56",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MI/MIK/CryptX-0.093.tar.gz",
+         "version" : "0.093"
+      },
+      {
+         "archive" : "Digest-SHA3-1.05.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Digest-SHA3-1.05",
+         "sha256" : "adf1b9079b2b781755e5704877a1430a5f12997ea82205fd2966c9cc465a8522",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MS/MSHELOR/Digest-SHA3-1.05.tar.gz",
+         "version" : "1.05"
+      },
+      {
+         "archive" : "strictures-2.000006.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "strictures-2.000006",
+         "sha256" : "09d57974a6d1b2380c802870fed471108f51170da81458e2751859f2714f8d57",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/strictures-2.000006.tar.gz",
+         "version" : "2.000006"
+      },
+      {
+         "archive" : "Crypt-PBKDF2-0.261630.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-PBKDF2-0.261630",
+         "sha256" : "18757189638932b309b34c45bb810aa3e4856e3ed580100017dade65793f46c0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AR/ARODLAND/Crypt-PBKDF2-0.261630.tar.gz",
+         "version" : "0.261630"
+      },
+      {
+         "archive" : "Crypt-CBC-3.07.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Crypt-CBC-3.07",
+         "sha256" : "f4ddfb4dd6ac5013df8341bfa734d9c9ee0f10e2e71215ec8fe5bf780b7c9127",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-CBC-3.07.tar.gz",
+         "version" : "3.07"
+      },
+      {
+         "archive" : "Crypt-Blowfish-2.14.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-Blowfish-2.14",
+         "sha256" : "46b3431ffb6bf5b9cb359f79565d48407e652ad2b04fdf5ca62a69e7197a67b1",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DP/DPARIS/Crypt-Blowfish-2.14.tar.gz",
+         "version" : "2.14"
+      },
+      {
+         "archive" : "Crypt-DES-2.09.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-DES-2.09",
+         "sha256" : "149cdc0a14e944b4cc5eefb7560c78d8cb25254f9f9774547c880355a7e9f40c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-DES-2.09.tar.gz",
+         "version" : "2.09"
+      },
+      {
+         "archive" : "Tie-EncryptedHash-1.24.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Tie-EncryptedHash-1.24",
+         "sha256" : "aa9a083a231e4046170a5894644e3c59679c7dbd0aa2d1217dc85150df2c1e21",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VI/VIPUL/Tie-EncryptedHash-1.24.tar.gz",
+         "version" : "1.24"
+      },
+      {
+         "archive" : "Convert-ASCII-Armour-1.4.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Convert-ASCII-Armour-1.4",
+         "sha256" : "97e8acb6eb2a2a91af7d6cf0d2dff6fa42aaf939fc7d6d1c6057a4f0df52c904",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VI/VIPUL/Convert-ASCII-Armour-1.4.tar.gz",
+         "version" : "1.4"
+      },
+      {
+         "archive" : "Data-Buffer-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Data-Buffer-0.06",
+         "sha256" : "815956260f846095f12e1682da6f6d6857a2512dcf394dbc569293102b8fe4ad",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Data-Buffer-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "Class-Loader-2.03.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Class-Loader-2.03",
+         "sha256" : "4fef2076ead60423454ff1f4e82859a9a9b9942b5fb8eee0c98b9c63c9f2b8e7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VI/VIPUL/Class-Loader-2.03.tar.gz",
+         "version" : "2.03"
+      },
+      {
+         "archive" : "Math-Prime-Util-GMP-0.54.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-Prime-Util-GMP-0.54",
+         "native" : "gmp",
+         "sha256" : "5ad4be0f8d349432fbe10df67bc3a82b4bc4b0bade2a13e2c8a35b7fb9ddfd1f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-GMP-0.54.tar.gz",
+         "version" : "0.54"
+      },
+      {
+         "archive" : "Math-Prime-Util-0.75.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-Prime-Util-0.75",
+         "sha256" : "85c17cbeb5927d71f024a2e1f197bff61e1ca6da249053e1683b62c894bb8881",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Math-Prime-Util-0.75.tar.gz",
+         "version" : "0.75"
+      },
+      {
+         "archive" : "Digest-MD2-2.04.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Digest-MD2-2.04",
+         "sha256" : "d0aabf4834c20ac411bea427c4a308b59a5fcaa327679ef5294c1d68ab71eed3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GA/GAAS/Digest-MD2-2.04.tar.gz",
+         "version" : "2.04"
+      },
+      {
+         "archive" : "Sort-Versions-1.62.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Sort-Versions-1.62",
+         "sha256" : "bf5f3307406ebe2581237f025982e8c84f6f6625dd774e457c03f8994efd2eaa",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Sort-Versions-1.62.tar.gz",
+         "version" : "1.62"
+      },
+      {
+         "archive" : "Math-BigInt-GMP-1.7003.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-BigInt-GMP-1.7003",
+         "native" : "gmp",
+         "sha256" : "a165628b277d1e833f5b657ca836db81bc44e04c107cfe9f5b8bd94755642ed5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PJ/PJACKLAM/Math-BigInt-GMP-1.7003.tar.gz",
+         "version" : "1.7003"
+      },
+      {
+         "archive" : "Alt-Crypt-RSA-BigInt-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Alt-Crypt-RSA-BigInt-0.06",
+         "sha256" : "76f434cab36999cdf09811345bb39d6b7cbed7e085b02338328c7f46e08b38f3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Alt-Crypt-RSA-BigInt-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "File-HomeDir-1.006.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "File-HomeDir-1.006",
+         "sha256" : "593737c62df0f6dab5d4122e0b4476417945bb6262c33eedc009665ef1548852",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-HomeDir-1.006.tar.gz",
+         "version" : "1.006"
+      },
+      {
+         "archive" : "IO-Interactive-1.027.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "IO-Interactive-1.027",
+         "sha256" : "30aaa346a0f664f837750b1b9b3b511e78c7779296fb8f3be31aae5b73f7efb7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/IO-Interactive-1.027.tar.gz",
+         "version" : "1.027"
+      },
+      {
+         "archive" : "Win32API-Registry-0.33.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32API-Registry-0.33",
+         "sha256" : "c60b0f552e323727c698f9413c3e6667fa489f0e00f6ea7425c2086c0da5fe5e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHORNY/Win32API-Registry-0.33.tar.gz",
+         "version" : "0.33"
+      },
+      {
+         "archive" : "Win32-WinError-0.04.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-WinError-0.04",
+         "sha256" : "69e71b28b6e67e9ccd10f1514e5bfa00c79ae9c74e2b7cf7abc83b3d5528d696",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-WinError-0.04.tar.gz",
+         "version" : "0.04"
+      },
+      {
+         "archive" : "Win32-TieRegistry-0.30.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-TieRegistry-0.30",
+         "sha256" : "9682e19f946e47300b860dcf866d4cec39de027a82b03c11032a032902657971",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHORNY/Win32-TieRegistry-0.30.tar.gz",
+         "version" : "0.30"
+      },
+      {
+         "archive" : "Probe-Perl-0.03.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Probe-Perl-0.03",
+         "sha256" : "d9e4d21e2e77638559045fa09046b1b6fff6c403b949929db213e30abe8a3c31",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KW/KWILLIAMS/Probe-Perl-0.03.tar.gz",
+         "version" : "0.03"
+      },
+      {
+         "archive" : "Test-Script-1.31.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Script-1.31",
+         "sha256" : "44053b183a5b0188199cbddbb5ac0b1ba9e506afb3d4c5698ef2514c28ccd347",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Test-Script-1.31.tar.gz",
+         "version" : "1.31"
+      },
+      {
+         "archive" : "App-local-lib-Win32Helper-0.992.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "App-local-lib-Win32Helper-0.992",
+         "sha256" : "7fb4d6d1d205efc74821b9e295628e0500f0758ff478b8e969673db7bb22ff89",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/App-local-lib-Win32Helper-0.992.tar.gz",
+         "version" : "0.992"
+      },
+      {
+         "archive" : "App-module-version-1.004.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "App-module-version-1.004",
+         "scripts" : [
+            "module-version"
+         ],
+         "sha256" : "6f0385b57bc61bb4dfae47ec92ae39185189d0f940b7d32ea6b9499a4671fa28",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/App-module-version-1.004.tar.gz",
+         "version" : "1.004"
+      },
+      {
+         "archive" : "App-pmuninstall-0.33.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "App-pmuninstall-0.33",
+         "scripts" : [
+            "pm-uninstall"
+         ],
+         "sha256" : "f05a12435124046a2a45bce49f283216797e71fe1b129bcf43b3f04887c89aff",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/X/XA/XAICRON/App-pmuninstall-0.33.tar.gz",
+         "version" : "0.33"
+      },
+      {
+         "archive" : "Archive-Extract-0.90.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Archive-Extract-0.90",
+         "sha256" : "f3381aa46b577af2bf31855a554754efbb0d2ebe491dd203f4c1cf5b480af17c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/Archive-Extract-0.90.tar.gz",
+         "version" : "0.90"
+      },
+      {
+         "archive" : "Archive-Zip-1.70.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Archive-Zip-1.70",
+         "sha256" : "8ac866983d05205f83ff44900d6aac9ca627b23d02a3caed519f7911e4f9c858",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PH/PHRED/Archive-Zip-1.70.tar.gz",
+         "version" : "1.70"
+      },
+      {
+         "archive" : "Devel-Symdump-2.18.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Devel-Symdump-2.18",
+         "sha256" : "826f81a107f5592a2516766ed43beb47e10cc83edc9ea48090b02a36040776c0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AN/ANDK/Devel-Symdump-2.18.tar.gz",
+         "version" : "2.18"
+      },
+      {
+         "archive" : "Pod-Coverage-0.23.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Pod-Coverage-0.23",
+         "sha256" : "30b7a0b0c942f44a7552c0d34e9b1f2e0ba0b67955c61e3b1589ec369074b107",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RC/RCLAMP/Pod-Coverage-0.23.tar.gz",
+         "version" : "0.23"
+      },
+      {
+         "archive" : "Pod-Eventual-0.094003.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Pod-Eventual-0.094003",
+         "sha256" : "7f060cc34d11656ce069db061e3d60edc0cabc8f89a4a2dc7eaae95dac856d2d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Pod-Eventual-0.094003.tar.gz",
+         "version" : "0.094003"
+      },
+      {
+         "archive" : "Pod-Coverage-TrustPod-0.100006.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Pod-Coverage-TrustPod-0.100006",
+         "sha256" : "358adc2504f039eb69098aa99bdde6ae9dc935364a8e144f6405e8293b3a7ca3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Pod-Coverage-TrustPod-0.100006.tar.gz",
+         "version" : "0.100006"
+      },
+      {
+         "archive" : "Test-Pod-1.52.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Pod-1.52",
+         "sha256" : "60a8dbcc60168bf1daa5cc2350236df9343e9878f4ab9830970a5dde6fe8e5fc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Test-Pod-1.52.tar.gz",
+         "version" : "1.52"
+      },
+      {
+         "archive" : "Test-Pod-Coverage-1.10.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Test-Pod-Coverage-1.10",
+         "sha256" : "48c9cca9f7d99eee741176445b431adf09c029e1aa57c4703c9f46f7601d40d4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Test-Pod-Coverage-1.10.tar.gz",
+         "version" : "1.10"
+      },
+      {
+         "archive" : "Authen-SASL-2.2100.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Authen-SASL-2.2100",
+         "sha256" : "4f0f100aeed34b52977a94b7df973e7f0b8f92d167b09f2b249bab81e8590e57",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/EH/EHUELS/Authen-SASL-2.2100.tar.gz",
+         "version" : "2.2100"
+      },
+      {
+         "archive" : "ExtUtils-Depends-0.8002.tar.gz",
+         "license" : [
+            "perl_5",
+            "perl_5"
+         ],
+         "name" : "ExtUtils-Depends-0.8002",
+         "sha256" : "02b9a46450050ce19b325b23e46bb4ec644229d7f2d95044f67a86d8efacdc29",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETJ/ExtUtils-Depends-0.8002.tar.gz",
+         "version" : "0.8002"
+      },
+      {
+         "archive" : "B-Hooks-OP-Check-0.22.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "B-Hooks-OP-Check-0.22",
+         "sha256" : "c7b5d1bef59ef9087ff67eb3168d2624be94ae5464469e259ad11bfb8ad8cdcd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/B-Hooks-OP-Check-0.22.tar.gz",
+         "version" : "0.22"
+      },
+      {
+         "archive" : "B-Lint-1.20.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "B-Lint-1.20",
+         "sha256" : "dc49408964fd8b7963859c92e013f0b9f92f74be5a7c2a78e3996279827c10b3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/B-Lint-1.20.tar.gz",
+         "version" : "1.20"
+      },
+      {
+         "archive" : "B-Utils-0.29.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "B-Utils-0.29",
+         "sha256" : "8b0d4b3635a746159f3b3fc5e0aeb4cb54c8ffa0369f2ea5c19e9f8d06a14487",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/B-Utils-0.29.tar.gz",
+         "version" : "0.29"
+      },
+      {
+         "archive" : "BerkeleyDB-0.67.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "BerkeleyDB-0.67",
+         "native" : "berkeley-db",
+         "sha256" : "df5ee5dc71be1d941cb1931c7adf866ad38d2fc20826caecb797244102f0eeee",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/BerkeleyDB-0.67.tar.gz",
+         "version" : "0.67"
+      },
+      {
+         "archive" : "Test-NoWarnings-1.06.tar.gz",
+         "license" : [
+            "lgpl_2_1"
+         ],
+         "name" : "Test-NoWarnings-1.06",
+         "sha256" : "c2dc51143b7eb63231210e27df20d2c8393772e0a333547ec8b7a205ed62f737",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Test-NoWarnings-1.06.tar.gz",
+         "version" : "1.06"
+      },
+      {
+         "archive" : "Math-Random-ISAAC-1.004.tar.gz",
+         "license" : [
+            "unrestricted"
+         ],
+         "name" : "Math-Random-ISAAC-1.004",
+         "sha256" : "2773f02fbf207e9745e76a037df08bf5a8cc987ed23c57040ce7f7b1561f2b7c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JA/JAWNSY/Math-Random-ISAAC-1.004.tar.gz",
+         "version" : "1.004"
+      },
+      {
+         "archive" : "Crypt-Random-TESHA2-0.01.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-Random-TESHA2-0.01",
+         "sha256" : "a0912b42c52be173da528d5527e40d967324bc04ac78d9fc2ddc91ff16fe9633",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Crypt-Random-TESHA2-0.01.tar.gz",
+         "version" : "0.01"
+      },
+      {
+         "archive" : "Crypt-Random-Seed-0.03.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-Random-Seed-0.03",
+         "sha256" : "593da54b522c09cc26bbcc0e4e49c1c8e688a6fd33b0726af801d722a5c8d0f1",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Crypt-Random-Seed-0.03.tar.gz",
+         "version" : "0.03"
+      },
+      {
+         "archive" : "Bytes-Random-Secure-0.29.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Bytes-Random-Secure-0.29",
+         "sha256" : "53bbd339e6a11efca07c619a615c7c188a68bb2be849a1cb7efc3dd4d9ae85ae",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAVIDO/Bytes-Random-Secure-0.29.tar.gz",
+         "version" : "0.29"
+      },
+      {
+         "archive" : "CGI-5.02.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "CGI-5.02",
+         "sha256" : "47637ad0413c527e00e1249d14dba0c234073ad4bef09746fafd73dd85ded665",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LE/LEEJO/CGI-5.02.tar.gz",
+         "version" : "5.02"
+      },
+      {
+         "archive" : "CPAN-Mini-1.111017.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CPAN-Mini-1.111017",
+         "sha256" : "f204293be26ac841acc87044a188db0f591e80881316c7a288aec0eece306155",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/CPAN-Mini-1.111017.tar.gz",
+         "version" : "1.111017"
+      },
+      {
+         "archive" : "CPAN-SQLite-0.220.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CPAN-SQLite-0.220",
+         "sha256" : "17af93226dfecf4b0b416c562409da0ba1a4603048d83b9dbdc4062761fae15d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/ST/STRO/CPAN-SQLite-0.220.tar.gz",
+         "version" : "0.220"
+      },
+      {
+         "archive" : "CPANPLUS-0.9916.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CPANPLUS-0.9916",
+         "sha256" : "e7ca8b4fb8e54f5a76f4cb920c9191932d337c075eeb909d7dc35b1bbf88c564",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/CPANPLUS-0.9916.tar.gz",
+         "version" : "0.9916"
+      },
+      {
+         "archive" : "CPANPLUS-Dist-Build-0.90.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CPANPLUS-Dist-Build-0.90",
+         "sha256" : "2ec900ea343f9e2ab745b44514bcf0364d60c5c49a53c90138dd1c0b940fa1b8",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/CPANPLUS-Dist-Build-0.90.tar.gz",
+         "version" : "0.90"
+      },
+      {
+         "archive" : "Spiffy-0.46.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Spiffy-0.46",
+         "sha256" : "8f58620a8420255c49b6c43c5ff5802bd25e4f09240c51e5bf2b022833d41da3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IN/INGY/Spiffy-0.46.tar.gz",
+         "version" : "0.46"
+      },
+      {
+         "archive" : "Test-Base-0.89.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Base-0.89",
+         "sha256" : "2794a1aaaeb1d3a287dd2c7286258663796562f7db9ccc6b424bc4f1de8ad014",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IN/INGY/Test-Base-0.89.tar.gz",
+         "version" : "0.89"
+      },
+      {
+         "archive" : "Carp-Always-0.16.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Carp-Always-0.16",
+         "sha256" : "98aa11492171c016fb0827581ab1fa5ed01b1e99c6357489ddf3a827315866f1",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/F/FE/FERREIRA/Carp-Always-0.16.tar.gz",
+         "version" : "0.16"
+      },
+      {
+         "archive" : "Class-Accessor-0.51.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Class-Accessor-0.51",
+         "sha256" : "bf12a3e5de5a2c6e8a447b364f4f5a050bf74624c56e315022ae7992ff2f411c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KA/KASEI/Class-Accessor-0.51.tar.gz",
+         "version" : "0.51"
+      },
+      {
+         "archive" : "Class-Accessor-Lite-0.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Class-Accessor-Lite-0.08",
+         "sha256" : "75b3b8ec8efe687677b63f0a10eef966e01f60735c56656ce75cbb44caba335a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KA/KAZUHO/Class-Accessor-Lite-0.08.tar.gz",
+         "version" : "0.08"
+      },
+      {
+         "archive" : "Class-ErrorHandler-0.04.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Class-ErrorHandler-0.04",
+         "sha256" : "342d2dcfc797a20bee8179b1b96b85c0ae7a5b48827359523cd8c74c3e704502",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TOKUHIROM/Class-ErrorHandler-0.04.tar.gz",
+         "version" : "0.04"
+      },
+      {
+         "archive" : "Class-XSAccessor-1.27.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Class-XSAccessor-1.27",
+         "sha256" : "370807ff500e2405e8cdeebe48bd4ee6805d3443dd1ae0e6e74cd694536d8235",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/Class-XSAccessor-1.27.tar.gz",
+         "version" : "1.27"
+      },
+      {
+         "archive" : "Compress-Raw-Bzip2-2.225.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Compress-Raw-Bzip2-2.225",
+         "sha256" : "5547dd4101411630e33fa04e9f43dfda06f55d6f3c3420d6207efaac7bc43633",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Bzip2-2.225.tar.gz",
+         "version" : "2.225"
+      },
+      {
+         "archive" : "Compress-Raw-Lzma-2.225.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Compress-Raw-Lzma-2.225",
+         "native" : "xz",
+         "sha256" : "1292b126d831822f6b45c6c02c4fc69cc5ffbf6dc8f2515ff4f301cfcfcf684d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Lzma-2.225.tar.gz",
+         "version" : "2.225"
+      },
+      {
+         "archive" : "Compress-Raw-Zlib-2.226.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Compress-Raw-Zlib-2.226",
+         "sha256" : "80dc104a733976eba40dbe9272cd32ebf183195204e0bdd30e214a37d2ac42cb",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Zlib-2.226.tar.gz",
+         "version" : "2.226"
+      },
+      {
+         "archive" : "Compress-unLZMA-0.05.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Compress-unLZMA-0.05",
+         "sha256" : "4de801a28d92d5e90947465ceb48d4e39fd6409385e9c230e4c04829d96517b8",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/F/FE/FERREIRA/Compress-unLZMA-0.05.tar.gz",
+         "version" : "0.05"
+      },
+      {
+         "archive" : "Convert-ASN1-0.39.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Convert-ASN1-0.39",
+         "sha256" : "2973765a23719017bf7a3e8c0682335381478167d3ea2c5d44e7979ec3653e43",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Convert-ASN1-0.39.tar.gz",
+         "version" : "0.39"
+      },
+      {
+         "archive" : "Crypt-DES_EDE3-0.03.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-DES_EDE3-0.03",
+         "sha256" : "28592db7b9e34745aa91f3e19e5dbbb83aaf472a29e707b9791d0d02b3e227f5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-DES_EDE3-0.03.tar.gz",
+         "version" : "0.03"
+      },
+      {
+         "archive" : "Convert-PEM-0.13.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Convert-PEM-0.13",
+         "sha256" : "799fa32c270081f4e6292b0ddf5180952710a8a4be132e907bda3176a7bd1c23",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Convert-PEM-0.13.tar.gz",
+         "version" : "0.13"
+      },
+      {
+         "archive" : "Cpanel-JSON-XS-4.86.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Cpanel-JSON-XS-4.86",
+         "sha256" : "602bc04ec499712e3efabb523cc655bdb71c6801325a56555e91f74c26a9c150",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/Cpanel-JSON-XS-4.86.tar.gz",
+         "version" : "4.86"
+      },
+      {
+         "archive" : "Crypt-CAST5_PP-1.04.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-CAST5_PP-1.04",
+         "sha256" : "cba98a80403fb898a14c928f237f44816b4848641840ce2517363c2c071b5327",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BO/BOBMATH/Crypt-CAST5_PP-1.04.tar.gz",
+         "version" : "1.04"
+      },
+      {
+         "archive" : "Crypt-SysRandom-0.009.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-SysRandom-0.009",
+         "sha256" : "74e8f292af8512ef83fb65fb17f6132503ce9a8d85fee6c3dd71539428c8058c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Crypt-SysRandom-0.009.tar.gz",
+         "version" : "0.009"
+      },
+      {
+         "archive" : "Crypt-DSA-1.24.tar.gz",
+         "deprecated" : true,
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-DSA-1.24",
+         "sha256" : "0a1638b6f2b4efe92d6ee2f4901cca02d7a70567f6bb0f486a9bb5f69be76766",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-DSA-1.24.tar.gz",
+         "version" : "1.24"
+      },
+      {
+         "archive" : "Crypt-DSA-GMP-0.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-DSA-GMP-0.02",
+         "native" : "gmp",
+         "sha256" : "3d0ee57ac179c77f0f7e2578acb0ffbfc3802314083c9eb226e5eda3662209c5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DANAJ/Crypt-DSA-GMP-0.02.tar.gz",
+         "version" : "0.02"
+      },
+      {
+         "archive" : "Crypt-IDEA-1.10.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-IDEA-1.10",
+         "sha256" : "33bd78c11924a0fc1ff3eedde94078cbbf6b6ca9ede046d2b2f561e9e9a72019",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DP/DPARIS/Crypt-IDEA-1.10.tar.gz",
+         "version" : "1.10"
+      },
+      {
+         "archive" : "Crypt-Rijndael-1.16.tar.gz",
+         "license" : [
+            "open_source"
+         ],
+         "name" : "Crypt-Rijndael-1.16",
+         "sha256" : "6540085e3804b82a6f0752c1122cf78cadd221990136dd6fd4c097d056c84d40",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Crypt-Rijndael-1.16.tar.gz",
+         "version" : "1.16"
+      },
+      {
+         "archive" : "Crypt-Twofish-2.18.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-Twofish-2.18",
+         "sha256" : "5881555d6187972a2382aa0d4db2d74c970b06774c621b6ca523739236d2d501",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AM/AMS/Crypt-Twofish-2.18.tar.gz",
+         "version" : "2.18"
+      },
+      {
+         "archive" : "Crypt-RIPEMD160-0.14.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-RIPEMD160-0.14",
+         "sha256" : "676ae30eab1461e7cfd2a75c7f7654c6040183fe793e0852f161e4d3b1c4a287",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TODDR/Crypt-RIPEMD160-0.14.tar.gz",
+         "version" : "0.14"
+      },
+      {
+         "archive" : "Crypt-OpenPGP-1.24.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenPGP-1.24",
+         "sha256" : "fc5fed3ba878a8b4088c4b174c5a56c1ace3fbec59bf6415f4b36f5a91b8114b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-OpenPGP-1.24.tar.gz",
+         "version" : "1.24"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-Guess-0.15.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-Guess-0.15",
+         "sha256" : "1c5033381819fdb4c9087dd291b90ec70e7810d31d57eade9b388eccfd70386d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AK/AKIYM/Crypt-OpenSSL-Guess-0.15.tar.gz",
+         "version" : "0.15"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-AES-0.23.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-AES-0.23",
+         "sha256" : "a70bc89c8d5eabde9b83dec7131b756c247b5c1fb8980f23a42bdd47751d4887",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-OpenSSL-AES-0.23.tar.gz",
+         "version" : "0.23"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-Bignum-0.09.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-Bignum-0.09",
+         "sha256" : "234e72fb8396d45527e6fd45e43759c5c3f3a208cf8f29e6a22161a996fd42dc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/Crypt-OpenSSL-Bignum-0.09.tar.gz",
+         "version" : "0.09"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-DSA-0.20.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-DSA-0.20",
+         "sha256" : "e4575d787d44e49b3b59cc39eda2e461fe0606dd0e87d3a9c3df5011b133e702",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/Crypt-OpenSSL-DSA-0.20.tar.gz",
+         "version" : "0.20"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-Random-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-Random-0.17",
+         "sha256" : "a571b24181baaa76c96704e92acffc6934ff593e380dade274db4e43c140ad51",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/Crypt-OpenSSL-Random-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-RSA-0.42.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-RSA-0.42",
+         "sha256" : "301d49537528bdfff34464dac2b10e81cc0a7aa38beb9720319a1f0c78350ac0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/Crypt-OpenSSL-RSA-0.42.tar.gz",
+         "version" : "0.42"
+      },
+      {
+         "archive" : "Crypt-OpenSSL-X509-2.1.6.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Crypt-OpenSSL-X509-2.1.6",
+         "sha256" : "c1dab9a24031d3c10f63fdadbfaa9aec1bd9a887bcb8afa1db82b7ef2bb9568a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JO/JONASBN/Crypt-OpenSSL-X509-2.1.6.tar.gz",
+         "version" : "2.1.6"
+      },
+      {
+         "archive" : "Crypt-RC4-2.02.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-RC4-2.02",
+         "sha256" : "5ec4425c6bc22207889630be7350d99686e62a44c6136960110203cd594ae0ea",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SI/SIFUKURT/Crypt-RC4-2.02.tar.gz",
+         "version" : "2.02"
+      },
+      {
+         "archive" : "Crypt-RC6-1.0.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-RC6-1.0",
+         "sha256" : "c86b2e8a4450e1b52a897a7ef6ddbd7121cf73a5277fd7e3c738cbbceb6f03a4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JH/JHUGHES/Crypt-RC6-1.0.tar.gz",
+         "version" : "1.0"
+      },
+      {
+         "archive" : "Crypt-SSLeay-0.72.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Crypt-SSLeay-0.72",
+         "sha256" : "f5d34f813677829857cf8a0458623db45b4d9c2311daaebe446f9e01afa9ffe8",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NA/NANIS/Crypt-SSLeay-0.72.tar.gz",
+         "version" : "0.72"
+      },
+      {
+         "archive" : "Crypt-Serpent-1.01.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Crypt-Serpent-1.01",
+         "sha256" : "030e7293a1921fe03f833ecf7bee3e7f2ac4f533dc7f481711bb8964ed484f2a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JH/JHUGHES/Crypt-Serpent-1.01.tar.gz",
+         "version" : "1.01"
+      },
+      {
+         "archive" : "Win32-OLE-0.1713.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-OLE-0.1713",
+         "sha256" : "1114717917c45863b2d2f98cfba1986a9230464964416f1b6ea0aebf0a055c80",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-OLE-0.1713.tar.gz",
+         "version" : "0.1713"
+      },
+      {
+         "archive" : "DBD-ADO-2.99.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "DBD-ADO-2.99",
+         "sha256" : "d8d15a2fa57a9dfe69fda96a75afc3bf9c450b7099ed1833fa48dbb2d5813a9b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SG/SGOELDNER/DBD-ADO-2.99.tar.gz",
+         "version" : "2.99"
+      },
+      {
+         "archive" : "Text-CSV_XS-1.65.tgz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Text-CSV_XS-1.65",
+         "sha256" : "4f0c16457c87def295a994e9c4ba397a8baafad96cefaf2d61483125f90ff974",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HM/HMBRAND/Text-CSV_XS-1.65.tgz",
+         "version" : "1.65"
+      },
+      {
+         "archive" : "Text-Soundex-3.05.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Text-Soundex-3.05",
+         "sha256" : "f6dd55b4280b25dea978221839864382560074e1d6933395faee2510c2db60ed",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Text-Soundex-3.05.tar.gz",
+         "version" : "3.05"
+      },
+      {
+         "archive" : "Math-Base-Convert-0.13.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Math-Base-Convert-0.13",
+         "sha256" : "289c0c33bc9886db3dc2cf949d8e0ab24e36c67b9e833355941d70aaf3519ed2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MI/MIKER/Math-Base-Convert-0.13.tar.gz",
+         "version" : "0.13"
+      },
+      {
+         "archive" : "SQL-Statement-1.414.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "SQL-Statement-1.414",
+         "sha256" : "dde8bdcfa6a136eedda06519ba0f3efaec085c39db0df9c472dc0ec6cd781a49",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/SQL-Statement-1.414.tar.gz",
+         "version" : "1.414"
+      },
+      {
+         "archive" : "DBD-CSV-0.64.tgz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DBD-CSV-0.64",
+         "sha256" : "7d4d8e54957c75fb374ab27d4e8729affe62e2e13da0c347e9a9088f39c735ae",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HM/HMBRAND/DBD-CSV-0.64.tgz",
+         "version" : "0.64"
+      },
+      {
+         "archive" : "DBD-ODBC-1.61.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DBD-ODBC-1.61",
+         "sha256" : "96def438c9610d72d0e24d007ea0eacd0059b5203c17eadb623bdea22fa9f40a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MJ/MJEVANS/DBD-ODBC-1.61.tar.gz",
+         "version" : "1.61"
+      },
+      {
+         "archive" : "DBIx-Simple-1.37.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "DBIx-Simple-1.37",
+         "sha256" : "46d311aa2ce08907401c56119658426dbb044c5a40de73d9a7b79bf50390cae3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JU/JUERD/DBIx-Simple-1.37.tar.gz",
+         "version" : "1.37"
+      },
+      {
+         "archive" : "DBM-Deep-2.0019.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DBM-Deep-2.0019",
+         "sha256" : "5d61a5e6b4e4afc16d33e5290d5248b04a4fc4ee4c0a7dfc7fdd625968fba340",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DC/DCANTRELL/DBM-Deep-2.0019.tar.gz",
+         "version" : "2.0019"
+      },
+      {
+         "archive" : "DB_File-1.861.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DB_File-1.861",
+         "native" : "berkeley-db",
+         "sha256" : "608bc6ff234ae08ac5bf6b85887882965aaa89554cf09d09fb926fd4e389094f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/DB_File-1.861.tar.gz",
+         "version" : "1.861"
+      },
+      {
+         "archive" : "Data-Dump-Streamer-3.002.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Data-Dump-Streamer-3.002",
+         "sha256" : "28bd1d6d007a2e7ef2c0f40dad3e2f921c33896c1629df7ff8345215a36ae58d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/Y/YV/YVES/Data-Dump-Streamer-3.002.tar.gz",
+         "version" : "3.002"
+      },
+      {
+         "archive" : "Data-Printer-1.002001.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Data-Printer-1.002001",
+         "sha256" : "96292d29edf85eca10724a00e0af509c40b17b9b5638c00332d703599b6f3b74",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GA/GARU/Data-Printer-1.002001.tar.gz",
+         "version" : "1.002001"
+      },
+      {
+         "archive" : "DateTime-Format-DateParse-0.05.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DateTime-Format-DateParse-0.05",
+         "sha256" : "f6eca4c8be66ce9992ee150932f8fcf07809fd3d1664caf200b8a5fd3a7e5ebc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JH/JHOBLITT/DateTime-Format-DateParse-0.05.tar.gz",
+         "version" : "0.05"
+      },
+      {
+         "archive" : "DateTime-TimeZone-Local-Win32-2.10.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DateTime-TimeZone-Local-Win32-2.10",
+         "sha256" : "05f4d9534236de3329a0e4a808d29466854b8f6bc0d549d2560176c2e9c2ed15",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAPINK/DateTime-TimeZone-Local-Win32-2.10.tar.gz",
+         "version" : "2.10"
+      },
+      {
+         "archive" : "Devel-Cycle-1.12.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Devel-Cycle-1.12",
+         "sha256" : "fd3365c4d898b2b2bddbb78a46d507a18cca8490a290199547dab7f1e7390bc2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LD/LDS/Devel-Cycle-1.12.tar.gz",
+         "version" : "1.12"
+      },
+      {
+         "archive" : "Test-Warnings-0.038.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Warnings-0.038",
+         "sha256" : "3da27e003a3c3cafed3c09b42be05cf9bdbff0bee5c8590a731b02853880a273",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Test-Warnings-0.038.tar.gz",
+         "version" : "0.038"
+      },
+      {
+         "archive" : "Devel-PartialDump-0.20.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Devel-PartialDump-0.20",
+         "sha256" : "aef0ff3ea59a9691967c2885118ff667156084957089c4388f49db646fd3d907",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Devel-PartialDump-0.20.tar.gz",
+         "version" : "0.20"
+      },
+      {
+         "archive" : "Devel-Refcount-0.10.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Devel-Refcount-0.10",
+         "sha256" : "b654d46963d1a881426ba15994f28f52eb839b0d135bf239b4d1bf38b1caca4a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Devel-Refcount-0.10.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "JSON-4.12.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "JSON-4.12",
+         "sha256" : "9a91c1ce0920c141c932bea0ed1dc7e9230e3a443b0da1c315b8086f1b3092cc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.12.tar.gz",
+         "version" : "4.12"
+      },
+      {
+         "archive" : "Devel-vscode-0.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Devel-vscode-0.02",
+         "sha256" : "559f62ebd19514d831d88ea5707c234281fd54f3788ba54a48930526b7c971b5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BJ/BJOERN/Devel-vscode-0.02.tar.gz",
+         "version" : "0.02"
+      },
+      {
+         "archive" : "Digest-CMAC-0.04.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Digest-CMAC-0.04",
+         "sha256" : "e2a553b6f5f91ef9ed70508d0684ef4a238f8d5b2bf68958711681d1c17fe8dd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NU/NUFFIN/Digest-CMAC-0.04.tar.gz",
+         "version" : "0.04"
+      },
+      {
+         "archive" : "Digest-Perl-MD5-1.91.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Digest-Perl-MD5-1.91",
+         "sha256" : "718e41717fb82a9ab3f0809d211fddcdbdef91dc198887d82b88723aa54afcd5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DE/DELTA/Digest-Perl-MD5-1.91.tar.gz",
+         "version" : "1.91"
+      },
+      {
+         "archive" : "Digest-SHA1-2.13.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Digest-SHA1-2.13",
+         "sha256" : "68c1dac2187421f0eb7abf71452a06f190181b8fc4b28ededf5b90296fb943cc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GA/GAAS/Digest-SHA1-2.13.tar.gz",
+         "version" : "2.13"
+      },
+      {
+         "archive" : "Digest-Whirlpool-2.04.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Digest-Whirlpool-2.04",
+         "sha256" : "c62755a0fc39401046d7e42ab2fd03407914739ec96f906ee1c2cbf516b2f1d1",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AV/AVAR/Digest-Whirlpool-2.04.tar.gz",
+         "version" : "2.04"
+      },
+      {
+         "archive" : "Email-MIME-Encodings-1.317.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-MIME-Encodings-1.317",
+         "sha256" : "4a9a41671a9d1504c4da241be419a9503fa3486262526edb81eca9e2ebea0baf",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-MIME-Encodings-1.317.tar.gz",
+         "version" : "1.317"
+      },
+      {
+         "archive" : "MIME-Types-2.30.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MIME-Types-2.30",
+         "sha256" : "f31b1666bdf420b4b65c373ce0129ee349dd24bab4cd16c7f01b698fe450be6f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/MIME-Types-2.30.tar.gz",
+         "version" : "2.30"
+      },
+      {
+         "archive" : "Email-MessageID-1.408.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-MessageID-1.408",
+         "sha256" : "1f3d5b4ff0b1c7b39e9ac7c318fb37adcd0bac9556036546494d14f06dc5643c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-MessageID-1.408.tar.gz",
+         "version" : "1.408"
+      },
+      {
+         "archive" : "Text-Unidecode-1.30.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Text-Unidecode-1.30",
+         "sha256" : "6c24f14ddc1d20e26161c207b73ca184eed2ef57f08b5fb2ee196e6e2e88b1c6",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SB/SBURKE/Text-Unidecode-1.30.tar.gz",
+         "version" : "1.30"
+      },
+      {
+         "archive" : "Email-MIME-ContentType-1.029.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-MIME-ContentType-1.029",
+         "sha256" : "73ec9c5bc4b0862f976b696d08369c95aad5dd4763e7eef7071b184c2eb6351f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-MIME-ContentType-1.029.tar.gz",
+         "version" : "1.029"
+      },
+      {
+         "archive" : "Email-MIME-1.955.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-MIME-1.955",
+         "sha256" : "cb0ceaac8f03b0f78ff34b06f5d56dc9cbc142e56c5d94aa4c6492b5dd2b3081",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-MIME-1.955.tar.gz",
+         "version" : "1.955"
+      },
+      {
+         "archive" : "Email-MIME-Kit-3.000008.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-MIME-Kit-3.000008",
+         "sha256" : "39373e092a52f0bd75c216006f48567a141aeb51cfce3e26321d0c55fb72718c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-MIME-Kit-3.000008.tar.gz",
+         "version" : "3.000008"
+      },
+      {
+         "archive" : "Email-Stuffer-0.020.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-Stuffer-0.020",
+         "sha256" : "0a1efb7f2dedd39052b126f718ca2d3b5845a4123a39392fd9dfa0c76e6057c7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-Stuffer-0.020.tar.gz",
+         "version" : "0.020"
+      },
+      {
+         "archive" : "Net-DNS-1.58.tar.gz",
+         "license" : [
+            "mit"
+         ],
+         "name" : "Net-DNS-1.58",
+         "sha256" : "6335e9e253bc457c7f7e26aaef673c613f62bde26ab8d1cbdd3ddfeb402871a7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NL/NLNETLABS/Net-DNS-1.58.tar.gz",
+         "version" : "1.58"
+      },
+      {
+         "archive" : "MailTools-2.22.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MailTools-2.22",
+         "sha256" : "3bf68bb212298fa699a52749dddff35583a74f36a92ca89c843b854f29d87c77",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/MailTools-2.22.tar.gz",
+         "version" : "2.22"
+      },
+      {
+         "archive" : "Net-Domain-TLD-1.75.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Net-Domain-TLD-1.75",
+         "sha256" : "4c37f811184d68ac4179d48c10ea31922dd5fca2c1bffcdcd95c5a2a3b4002ee",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AL/ALEXP/Net-Domain-TLD-1.75.tar.gz",
+         "version" : "1.75"
+      },
+      {
+         "archive" : "Email-Valid-1.204.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Email-Valid-1.204",
+         "sha256" : "1c37a9b1bc76304859572b150a82c26bd4f12ec63d2d0b76505ac392104cb47f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Email-Valid-1.204.tar.gz",
+         "version" : "1.204"
+      },
+      {
+         "archive" : "Excel-Writer-XLSX-1.16.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Excel-Writer-XLSX-1.16",
+         "sha256" : "67d7963d9c289fb1ec006cb1853d340a525a6626a66597b33bd8413fcb7889f3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JM/JMCNAMARA/Excel-Writer-XLSX-1.16.tar.gz",
+         "version" : "1.16"
+      },
+      {
+         "archive" : "ExtUtils-F77-1.26.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "ExtUtils-F77-1.26",
+         "sha256" : "abdd1d3eec4ca4fcae5f152b40bcaa862e3c806e07e4aa9123757f6aa48b9dd6",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETJ/ExtUtils-F77-1.26.tar.gz",
+         "version" : "1.26"
+      },
+      {
+         "archive" : "ExtUtils-PkgConfig-1.16.tar.gz",
+         "license" : [
+            "unknown",
+            "lgpl_2_1"
+         ],
+         "name" : "ExtUtils-PkgConfig-1.16",
+         "sha256" : "bbeaced995d7d8d10cfc51a3a5a66da41ceb2bc04fedcab50e10e6300e801c6e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/X/XA/XAOC/ExtUtils-PkgConfig-1.16.tar.gz",
+         "version" : "1.16"
+      },
+      {
+         "archive" : "FCGI-Client-0.09.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "FCGI-Client-0.09",
+         "sha256" : "d537cb09ce5aab3f447a6bb4415e46cc06efe01611cd56289b5582bdb46221e8",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TOKUHIROM/FCGI-Client-0.09.tar.gz",
+         "version" : "0.09"
+      },
+      {
+         "archive" : "FCGI-0.82.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "FCGI-0.82",
+         "sha256" : "4c7d60e26da2c07f058a4e345021e92505273b33c9542215977e084611f09ecf",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/FCGI-0.82.tar.gz",
+         "version" : "0.82"
+      },
+      {
+         "archive" : "FFI-Raw-0.32.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "FFI-Raw-0.32",
+         "native" : "libffi",
+         "sha256" : "449b0ab5b539c711cf2fa586090d068d028fecb157da8573992319e5d4bc69b7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AL/ALEXBIO/FFI-Raw-0.32.tar.gz",
+         "version" : "0.32"
+      },
+      {
+         "archive" : "File-CheckTree-4.42.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "File-CheckTree-4.42",
+         "sha256" : "66fb417f8ff8a5e5b7ea25606156e70e204861c59fa8c3831925b4dd3f155f8a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/File-CheckTree-4.42.tar.gz",
+         "version" : "4.42"
+      },
+      {
+         "archive" : "File-Remove-1.61.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "File-Remove-1.61",
+         "sha256" : "fd857f585908fc503461b9e48b3c8594e6535766bc14beb17c90ba58d5dc4975",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/File-Remove-1.61.tar.gz",
+         "version" : "1.61"
+      },
+      {
+         "archive" : "File-Slurp-9999.32.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "File-Slurp-9999.32",
+         "sha256" : "4c3c21992a9d42be3a79dd74a3c83d27d38057269d65509a2f555ea0fb2bc5b0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CA/CAPOEIRAB/File-Slurp-9999.32.tar.gz",
+         "version" : "9999.32"
+      },
+      {
+         "archive" : "File-Slurper-0.014.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "File-Slurper-0.014",
+         "sha256" : "d5a36487339888c3cd758e648160ee1d70eb4153cacbaff57846dbcefb344b0c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LE/LEONT/File-Slurper-0.014.tar.gz",
+         "version" : "0.014"
+      },
+      {
+         "archive" : "Test-Fork-0.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Fork-0.02",
+         "sha256" : "fcfefbfb24f885abe827c2ad07ac3d4e1fecf213a14717fcaf3c37175045d03e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MS/MSCHWERN/Test-Fork-0.02.tar.gz",
+         "version" : "0.02"
+      },
+      {
+         "archive" : "GD-2.92.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "GD-2.92",
+         "native" : "libgd",
+         "sha256" : "9ad14a13b8e99cc1c63ed9eec46954f53704f96e513de3934df1cd8fb83684a4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/GD-2.92.tar.gz",
+         "version" : "2.92"
+      },
+      {
+         "archive" : "Getopt-ArgvFile-1.11.tar.gz",
+         "license" : [
+            "artistic_1"
+         ],
+         "name" : "Getopt-ArgvFile-1.11",
+         "sha256" : "3709aa513ce6fd71d1a55a02e34d2f090017d5350a9bd447005653c9b0835b22",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSTENZEL/Getopt-ArgvFile-1.11.tar.gz",
+         "version" : "1.11"
+      },
+      {
+         "archive" : "Graphics-ColorUtils-0.17.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Graphics-ColorUtils-0.17",
+         "sha256" : "3cd61bac56a9cf78fc132941df876292db70b872a7220ccde6eefcb36ed63604",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JA/JANERT/Graphics-ColorUtils-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "HTML-Form-6.13.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "HTML-Form-6.13",
+         "sha256" : "ae5ad0f6fe70b1a382789d5e83a9b669cc541ee9d459e1bfa89b43ae0c014cdd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTML-Form-6.13.tar.gz",
+         "version" : "6.13"
+      },
+      {
+         "archive" : "HTML-Tree-5.07.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "HTML-Tree-5.07",
+         "sha256" : "f0374db84731c204b86c1d5b90975fef0d30a86bd9def919343e554e31a9dbbf",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KE/KENTNL/HTML-Tree-5.07.tar.gz",
+         "version" : "5.07"
+      },
+      {
+         "archive" : "HTTP-Server-Simple-0.52.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "HTTP-Server-Simple-0.52",
+         "sha256" : "d8939fa4f12bd6b8c043537fd0bf96b055ac3686b9cdd9fa773dca6ae679cb4c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BP/BPS/HTTP-Server-Simple-0.52.tar.gz",
+         "version" : "0.52"
+      },
+      {
+         "archive" : "IO-All-0.87.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IO-All-0.87",
+         "sha256" : "54e21d250c0229127e30b77a3461e10077854ec244f26fb670f1b445ed4c4d5b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/F/FR/FREW/IO-All-0.87.tar.gz",
+         "version" : "0.87"
+      },
+      {
+         "archive" : "IO-Compress-2.225.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IO-Compress-2.225",
+         "sha256" : "5244279bc5aa29637e4c77f45b5e54d9bc8c29e2f07d22180783cc7b06e58b5f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/IO-Compress-2.225.tar.gz",
+         "version" : "2.225"
+      },
+      {
+         "archive" : "IO-Compress-Lzma-2.225.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IO-Compress-Lzma-2.225",
+         "sha256" : "bf3fb4b4b20a9cac8c1c85f3ae678a6117df16b59b62b8ffdd0ab2752ea3d4ba",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PM/PMQS/IO-Compress-Lzma-2.225.tar.gz",
+         "version" : "2.225"
+      },
+      {
+         "archive" : "IO-SessionData-1.03.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "IO-SessionData-1.03",
+         "sha256" : "64a4712a3edbb3fd10230db296c29c8c66f066adfbc0c3df6a48258fef392ddd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PH/PHRED/IO-SessionData-1.03.tar.gz",
+         "version" : "1.03"
+      },
+      {
+         "archive" : "Socket6-0.29.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Socket6-0.29",
+         "sha256" : "468915fa3a04dcf6574fc957eff495915e24569434970c91ee8e4e1459fc9114",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/U/UM/UMEMOTO/Socket6-0.29.tar.gz",
+         "version" : "0.29"
+      },
+      {
+         "archive" : "IO-Socket-INET6-2.73.tar.gz",
+         "deprecated" : true,
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IO-Socket-INET6-2.73",
+         "sha256" : "b6da746853253d5b4ac43191b4f69a4719595ee13a7ca676a8054cf36e6d16bb",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/IO-Socket-INET6-2.73.tar.gz",
+         "version" : "2.73"
+      },
+      {
+         "archive" : "IO-Socket-Socks-0.74.tar.gz",
+         "license" : [
+            "open_source"
+         ],
+         "name" : "IO-Socket-Socks-0.74",
+         "sha256" : "37f071a2cf4ba8f090a2297c6482b7a2c509eb52dcd6ce5d8035d4ee2c6824b1",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/O/OL/OLEG/IO-Socket-Socks-0.74.tar.gz",
+         "version" : "0.74"
+      },
+      {
+         "archive" : "IO-String-1.08.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "IO-String-1.08",
+         "sha256" : "2a3f4ad8442d9070780e58ef43722d19d1ee21a803bf7c8206877a10482de5a0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GA/GAAS/IO-String-1.08.tar.gz",
+         "version" : "1.08"
+      },
+      {
+         "archive" : "IO-Stringy-2.113.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IO-Stringy-2.113",
+         "sha256" : "51220fcaf9f66a639b69d251d7b0757bf4202f4f9debd45bdd341a6aca62fe4e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CA/CAPOEIRAB/IO-Stringy-2.113.tar.gz",
+         "version" : "2.113"
+      },
+      {
+         "archive" : "IPC-Run-20260402.0.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IPC-Run-20260402.0",
+         "sha256" : "d6a326a8b1ffb19495dea4ff5a09ef138bf3562ab1b069d3fb7efbc77b9f6aca",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TODDR/IPC-Run-20260402.0.tar.gz",
+         "version" : "20260402.0"
+      },
+      {
+         "archive" : "IPC-System-Simple-1.30.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "IPC-System-Simple-1.30",
+         "sha256" : "22e6f5222b505ee513058fdca35ab7a1eab80539b98e5ca4a923a70a8ae9ba9e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JK/JKEENAN/IPC-System-Simple-1.30.tar.gz",
+         "version" : "1.30"
+      },
+      {
+         "archive" : "Imager-1.041.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "makefile_args" : [
+            "--enable=W32"
+         ],
+         "name" : "Imager-1.041",
+         "sha256" : "dea4cf44ab21933012a57a66bb8c9cd12025f14d3c4c06257c6c353eb90509d4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TONYC/Imager-1.041.tar.gz",
+         "version" : "1.041"
+      },
+      {
+         "archive" : "LWP-Online-1.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "LWP-Online-1.08",
+         "sha256" : "e26f91b7781f2a6d3b8c364961d5e74fae660d202dc97e3c88288030d736ce9c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AD/ADAMK/LWP-Online-1.08.tar.gz",
+         "version" : "1.08"
+      },
+      {
+         "archive" : "List-MoreUtils-XS-0.430.tar.gz",
+         "license" : [
+            "apache_2_0"
+         ],
+         "name" : "List-MoreUtils-XS-0.430",
+         "sha256" : "e8ce46d57c179eecd8758293e9400ff300aaf20fefe0a9d15b9fe2302b9cb242",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/List-MoreUtils-XS-0.430.tar.gz",
+         "version" : "0.430"
+      },
+      {
+         "archive" : "Test-LeakTrace-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-LeakTrace-0.17",
+         "sha256" : "777d64d2938f5ea586300eef97ef03eacb43d4c1853c9c3b1091eb3311467970",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LE/LEEJO/Test-LeakTrace-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "List-MoreUtils-0.430.tar.gz",
+         "license" : [
+            "apache_2_0"
+         ],
+         "name" : "List-MoreUtils-0.430",
+         "sha256" : "63b1f7842cd42d9b538d1e34e0330de5ff1559e4c2737342506418276f646527",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RE/REHSACK/List-MoreUtils-0.430.tar.gz",
+         "version" : "0.430"
+      },
+      {
+         "archive" : "MIME-Charset-1.013.1.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MIME-Charset-1.013.1",
+         "sha256" : "1bb7a6e0c0d251f23d6e60bf84c9adefc5b74eec58475bfee4d39107e60870f0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEZUMI/MIME-Charset-1.013.1.tar.gz",
+         "version" : "1.013.1"
+      },
+      {
+         "archive" : "Unicode-LineBreak-2019.001.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Unicode-LineBreak-2019.001",
+         "sha256" : "486762e4cacddcc77b13989f979a029f84630b8175e7fef17989e157d4b6318a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEZUMI/Unicode-LineBreak-2019.001.tar.gz",
+         "version" : "2019.001"
+      },
+      {
+         "archive" : "String-Print-1.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "String-Print-1.02",
+         "sha256" : "3049536486459e38e1d791c07ce022326a91a302beaf01dcdb0e7b703a5da6cc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/String-Print-1.02.tar.gz",
+         "version" : "1.02"
+      },
+      {
+         "archive" : "Log-Report-Optional-1.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Log-Report-Optional-1.08",
+         "sha256" : "77b248d4cf7fecaa7e865930e72df0b9d5b333358d00c5bd45e2c71d5df113ad",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/Log-Report-Optional-1.08.tar.gz",
+         "version" : "1.08"
+      },
+      {
+         "archive" : "Log-Report-1.46.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Log-Report-1.46",
+         "sha256" : "9d5a72563d9056364579d022cc317c1726e905c70d26f06720e498dc05910e86",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MA/MARKOV/Log-Report-1.46.tar.gz",
+         "version" : "1.46"
+      },
+      {
+         "archive" : "Math-GMP-2.25.tar.gz",
+         "license" : [
+            "lgpl_2_1"
+         ],
+         "name" : "Math-GMP-2.25",
+         "native" : "gmp",
+         "sha256" : "382b71e54762f639e9a42a9b06934151987ba57d11bb70d35e3bec88d50450ce",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/Math-GMP-2.25.tar.gz",
+         "version" : "2.25"
+      },
+      {
+         "archive" : "Math-MPFR-4.47.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-MPFR-4.47",
+         "native" : "mpfr",
+         "sha256" : "9dd0caa8eca8c01412d1bcb049cf9051965ea140b6df49e87fc0669397095b90",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SI/SISYPHUS/Math-MPFR-4.47.tar.gz",
+         "version" : "4.47"
+      },
+      {
+         "archive" : "Math-MPC-1.43.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-MPC-1.43",
+         "native" : "mpc",
+         "sha256" : "1cbda3ff1edcb61b4849b11cd2a86e9b5d2d650bd23e6be34c690b3ec2ecf31c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SI/SISYPHUS/Math-MPC-1.43.tar.gz",
+         "version" : "1.43"
+      },
+      {
+         "archive" : "Math-Round-0.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Math-Round-0.08",
+         "sha256" : "7b4d2775ad3b859a5fd61f7f3fc5cfba42b1a10df086d2ed15a0ae712c8fd402",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Math-Round-0.08.tar.gz",
+         "version" : "0.08"
+      },
+      {
+         "archive" : "Mock-Config-0.05.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Mock-Config-0.05",
+         "sha256" : "20017096c6464fbd59ae7549fbc663bfb0c9014d7ac3a457a81a7e408268f62c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/Mock-Config-0.05.tar.gz",
+         "version" : "0.05"
+      },
+      {
+         "archive" : "Modern-Perl-1.20250607.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Modern-Perl-1.20250607",
+         "sha256" : "38ed7eb7b91aeed153887483e49a9a807a2e8962ab227cc6fdb5ea4dc41df128",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/Modern-Perl-1.20250607.tar.gz",
+         "version" : "1.20250607"
+      },
+      {
+         "archive" : "Test-Requires-0.11.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-Requires-0.11",
+         "sha256" : "4b88de549597eecddf7c3c38a4d0204a16f59ad804577b671896ac04e24e040f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TOKUHIROM/Test-Requires-0.11.tar.gz",
+         "version" : "0.11"
+      },
+      {
+         "archive" : "Module-ScanDeps-1.37.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Module-ScanDeps-1.37",
+         "sha256" : "1f5e119cade1466c39c71e5bc35a8d4f4e672635db03d79a5a0dcf08c4e2b5a3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/Module-ScanDeps-1.37.tar.gz",
+         "version" : "1.37"
+      },
+      {
+         "archive" : "MooseX-ClassAttribute-0.29.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "MooseX-ClassAttribute-0.29",
+         "sha256" : "6144c77c52770d4f831cadb6cada37125c80b3e4ffcb246da7ee9d55922ee725",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/MooseX-ClassAttribute-0.29.tar.gz",
+         "version" : "0.29"
+      },
+      {
+         "archive" : "MooseX-NonMoose-0.27.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MooseX-NonMoose-0.27",
+         "sha256" : "6fc7893b47a7db812a3c1fe8bb90d9c235143c6937251e570e27bdbd0d844ece",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/MooseX-NonMoose-0.27.tar.gz",
+         "version" : "0.27"
+      },
+      {
+         "archive" : "MooseX-Types-Structured-0.36.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MooseX-Types-Structured-0.36",
+         "sha256" : "43cdb652f9638723e3577cb0f8b5468620244c9636e7659811e5b4a801603d57",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-Types-Structured-0.36.tar.gz",
+         "version" : "0.36"
+      },
+      {
+         "archive" : "Net-IMAP-Client-0.9511.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Net-IMAP-Client-0.9511",
+         "sha256" : "88383a38f50371c4f11031e0d45bfe73ffa6579fdab1c467586253a5491d24e7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GA/GANGLION/Net-IMAP-Client-0.9511.tar.gz",
+         "version" : "0.9511"
+      },
+      {
+         "archive" : "Net-SMTPS-0.10.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Net-SMTPS-0.10",
+         "sha256" : "a9fffa8e4fde1d643ab67c08da5529167b716907ebf56ca2ef4899b9a43fd0f0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TOMO/src/Net-SMTPS-0.10.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "Net-SSH2-0.74.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Net-SSH2-0.74",
+         "native" : "libssh2",
+         "sha256" : "1c124699745eeb40ed636097fdcc3e722c94cfd7704ebc0acfb0f05541d2809c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RK/RKITOVER/Net-SSH2-0.74.tar.gz",
+         "version" : "0.74"
+      },
+      {
+         "archive" : "Net-Telnet-3.05.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Net-Telnet-3.05",
+         "sha256" : "677f68ba2cd2a824fae323fa82e183bf7e3d03c3c499c91d923bd6283796a743",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JR/JROGERS/Net-Telnet-3.05.tar.gz",
+         "version" : "3.05"
+      },
+      {
+         "archive" : "OLE-Storage_Lite-0.24.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "OLE-Storage_Lite-0.24",
+         "sha256" : "71c3b6ef082176c9585e620dd48f0f4782c282be73f2a653ea4b618f757bb3fd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JM/JMCNAMARA/OLE-Storage_Lite-0.24.tar.gz",
+         "version" : "0.24"
+      },
+      {
+         "archive" : "Object-Accessor-0.48.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Object-Accessor-0.48",
+         "sha256" : "76cb824a27b6b4e560409fcf6fd5b3bfbbd38b72f1f3d37ed0b54bd9c0baeade",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/Object-Accessor-0.48.tar.gz",
+         "version" : "0.48"
+      },
+      {
+         "archive" : "Object-Tiny-1.09.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Object-Tiny-1.09",
+         "sha256" : "7819ccdd18ee18b0e5ce660c084e4e04be3f2f34341302925581d21b53cac6bd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Object-Tiny-1.09.tar.gz",
+         "version" : "1.09"
+      },
+      {
+         "archive" : "PAR-Dist-0.53.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Dist-0.53",
+         "sha256" : "04cbc81e786968f9a4109ad6c2f9b81e879ac0c6b6080a9d217443b61dfd2498",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/PAR-Dist-0.53.tar.gz",
+         "version" : "0.53"
+      },
+      {
+         "archive" : "PAR-1.021.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-1.021",
+         "sha256" : "732fcfd3c1ba8bb314d7df92d14209e066d19b4c45f8451e58d684f0ddfe6bf3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/PAR-1.021.tar.gz",
+         "version" : "1.021"
+      },
+      {
+         "archive" : "PAR-Dist-FromPPD-0.03.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Dist-FromPPD-0.03",
+         "sha256" : "e5fb90d5a2a864e2e7539a0fe144d76c2966c89ef81db71c825766810ac4d4fb",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/PAR-Dist-FromPPD-0.03.tar.gz",
+         "version" : "0.03"
+      },
+      {
+         "archive" : "PAR-Dist-InstallPPD-0.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Dist-InstallPPD-0.02",
+         "sha256" : "24fbcb062e5c63ad182b68d4a022fbbfe342a57785fb1e14df0d57ebe4f1ff52",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/PAR-Dist-InstallPPD-0.02.tar.gz",
+         "version" : "0.02"
+      },
+      {
+         "archive" : "PAR-Packer-1.064.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Packer-1.064",
+         "scripts" : [
+            "pp"
+         ],
+         "sha256" : "0fc063e448e34f7cb5c69c6be5b2258f7150187b33140dedabd53a2c34ca3cba",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/PAR-Packer-1.064.tar.gz",
+         "version" : "1.064"
+      },
+      {
+         "archive" : "PAR-Repository-Query-0.14.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Repository-Query-0.14",
+         "sha256" : "46bc73711bb61b658f674c06a834044a7e6d6efdc73bbab568c5605640b4db40",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/PAR-Repository-Query-0.14.tar.gz",
+         "version" : "0.14"
+      },
+      {
+         "archive" : "PAR-Repository-Client-0.25.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "PAR-Repository-Client-0.25",
+         "sha256" : "2beeb5e63ca5ccece2dd3c5d42219db69eaa88d5be301af86aafd452738afc53",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SM/SMUELLER/PAR-Repository-Client-0.25.tar.gz",
+         "version" : "0.25"
+      },
+      {
+         "archive" : "XML-Parser-Lite-0.722.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "XML-Parser-Lite-0.722",
+         "sha256" : "6f90a027e1531a0e5406cf1de13c709b5216966df8f73d0bab9ab919209763ee",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PH/PHRED/XML-Parser-Lite-0.722.tar.gz",
+         "version" : "0.722"
+      },
+      {
+         "archive" : "SOAP-Lite-1.27.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "SOAP-Lite-1.27",
+         "sha256" : "e359106bab1a45a16044a4c2f8049fad034e5ded1517990bc9b5f8d86dddd301",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PH/PHRED/SOAP-Lite-1.27.tar.gz",
+         "version" : "1.27"
+      },
+      {
+         "archive" : "PPM-2.1.9.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "PPM-2.1.9",
+         "scripts" : [
+            "ppm"
+         ],
+         "sha256" : "15c41e92eec2b5a7ea28e8642e9a00bcd9b3a6e07c716a3b893eb5c44c46b128",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MU/MURRAY/PPM-2.1.9.tar.gz",
+         "version" : "v2.1.9"
+      },
+      {
+         "archive" : "Package-Constants-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Package-Constants-0.06",
+         "sha256" : "0b58be78706ccc4e4bd9bbad41767470427fd7b2cfad749489de101f85bc5df5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/Package-Constants-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "Parse-Binary-0.11.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Parse-Binary-0.11",
+         "sha256" : "d55eaca4bc3ac26bd6b3972005e5870f598c09f2b2a89e1388d7876e46154297",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AU/AUDREYT/Parse-Binary-0.11.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "Parse-RecDescent-1.967015.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Parse-RecDescent-1.967015",
+         "sha256" : "1943336a4cb54f1788a733f0827c0c55db4310d5eae15e542639c9dd85656e37",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JT/JTBRAUN/Parse-RecDescent-1.967015.tar.gz",
+         "version" : "1.967015"
+      },
+      {
+         "archive" : "Portable-1.23.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Portable-1.23",
+         "sha256" : "66479bdd320103a7785c6b1fc412ecf901705fac085130d20fefbb0d5e831a66",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/Portable-1.23.tar.gz",
+         "version" : "1.23"
+      },
+      {
+         "archive" : "Spreadsheet-ParseExcel-0.66.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Spreadsheet-ParseExcel-0.66",
+         "sha256" : "bfd76acfba988601dc051bda73b4bb25f6839a006dd960b6a7401c249245f65b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JM/JMCNAMARA/Spreadsheet-ParseExcel-0.66.tar.gz",
+         "version" : "0.66"
+      },
+      {
+         "archive" : "XML-Twig-3.55.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "XML-Twig-3.55",
+         "sha256" : "69326e5edc05c759ccc78fbe05ca63759a035fe7a5337b8ddba6c3dd42f64f6c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MI/MIROD/XML-Twig-3.55.tar.gz",
+         "version" : "3.55"
+      },
+      {
+         "archive" : "Spreadsheet-ParseXLSX-0.38.tar.gz",
+         "license" : [
+            "mit"
+         ],
+         "name" : "Spreadsheet-ParseXLSX-0.38",
+         "sha256" : "0d6d93a414601fb410e88186b03524918a4b6aebb8d890432196712fee166398",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NU/NUDDLEGG/Spreadsheet-ParseXLSX-0.38.tar.gz",
+         "version" : "0.38"
+      },
+      {
+         "archive" : "Spreadsheet-WriteExcel-2.40.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Spreadsheet-WriteExcel-2.40",
+         "sha256" : "e356aad6866cf135731268ee0e979a197443c15a04878e9cf3e80d022ad6c07e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JM/JMCNAMARA/Spreadsheet-WriteExcel-2.40.tar.gz",
+         "version" : "2.40"
+      },
+      {
+         "archive" : "String-Escape-2010.002.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "String-Escape-2010.002",
+         "sha256" : "fd645f8b336224d20a85ae7fb1a384576eac329f7adc3923c3241e828e3b9a8a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/EV/EVO/String-Escape-2010.002.tar.gz",
+         "version" : "2010.002"
+      },
+      {
+         "archive" : "superclass-0.003.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "superclass-0.003",
+         "sha256" : "783d4750f12434814c9618ac4cf6b9bd851c22bc58f4d583f78ae38cef37dfef",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/superclass-0.003.tar.gz",
+         "version" : "0.003"
+      },
+      {
+         "archive" : "Test-FailWarnings-0.008.tar.gz",
+         "license" : [
+            "apache_2_0"
+         ],
+         "name" : "Test-FailWarnings-0.008",
+         "sha256" : "da34ef9029f6849d6026201d49127d054ee6ac4b979c82210315f5721964a96f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-FailWarnings-0.008.tar.gz",
+         "version" : "0.008"
+      },
+      {
+         "archive" : "TAP-Harness-Restricted-0.004.tar.gz",
+         "license" : [
+            "apache_2_0"
+         ],
+         "name" : "TAP-Harness-Restricted-0.004",
+         "sha256" : "3a42a00c0836973e25f5a66327a5d3497fa105de759e660dcb0ea09b8d8dd60b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/TAP-Harness-Restricted-0.004.tar.gz",
+         "version" : "0.004"
+      },
+      {
+         "archive" : "Term-ReadLine-Perl-1.0303.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Term-ReadLine-Perl-1.0303",
+         "sha256" : "314b9f8df7e89e77eaac200b9bbcbe28e01e0dab2646ada83c5b26584839095d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IL/ILYAZ/modules/Term-ReadLine-Perl-1.0303.tar.gz",
+         "version" : "1.0303"
+      },
+      {
+         "archive" : "Test-File-1.995.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Test-File-1.995",
+         "sha256" : "8f1cc36b871493dfdac29bda459763711b5fd828895c0f326b6c8654babd5f09",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Test-File-1.995.tar.gz",
+         "version" : "1.995"
+      },
+      {
+         "archive" : "Test-File-ShareDir-1.001002.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-File-ShareDir-1.001002",
+         "sha256" : "b33647cbb4b2f2fcfbde4f8bb4383d0ac95c2f89c4c5770eb691f1643a337aad",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KE/KENTNL/Test-File-ShareDir-1.001002.tar.gz",
+         "version" : "1.001002"
+      },
+      {
+         "archive" : "Test-Memory-Cycle-1.06.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Test-Memory-Cycle-1.06",
+         "sha256" : "9d53ddfdc964cd8454cb0da4c695b6a3ae47b45839291c34cb9d8d1cfaab3202",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Test-Memory-Cycle-1.06.tar.gz",
+         "version" : "1.06"
+      },
+      {
+         "archive" : "UNIVERSAL-isa-1.20171012.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "UNIVERSAL-isa-1.20171012",
+         "sha256" : "d16956036cb01c819dec7d294f6ef891be0bb64876989601354b293164da7f2b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/UNIVERSAL-isa-1.20171012.tar.gz",
+         "version" : "1.20171012"
+      },
+      {
+         "archive" : "UNIVERSAL-can-1.20140328.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "UNIVERSAL-can-1.20140328",
+         "sha256" : "522da9f274786fe2cba99bc77cc1c81d2161947903d7fad10bd62dfb7f11990f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/UNIVERSAL-can-1.20140328.tar.gz",
+         "version" : "1.20140328"
+      },
+      {
+         "archive" : "Test-MockObject-1.20200122.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-MockObject-1.20200122",
+         "sha256" : "2b7f80da87f5a6fe0360d9ee521051053017442c3a26e85db68dfac9f8307623",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/Test-MockObject-1.20200122.tar.gz",
+         "version" : "1.20200122"
+      },
+      {
+         "archive" : "Test-Number-Delta-1.06.tar.gz",
+         "license" : [
+            "apache_2_0"
+         ],
+         "name" : "Test-Number-Delta-1.06",
+         "sha256" : "535430919e6fdf6ce55ff76e9892afccba3b7d4160db45f3ac43b0f92ffcd049",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-Number-Delta-1.06.tar.gz",
+         "version" : "1.06"
+      },
+      {
+         "archive" : "Test-Output-1.036.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Test-Output-1.036",
+         "sha256" : "a3a95cb8c4d387fe079add4490757e69927ef0488bbb18b4d55e7fc6d25f1a63",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Test-Output-1.036.tar.gz",
+         "version" : "1.036"
+      },
+      {
+         "archive" : "Test-Without-Module-0.23.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Test-Without-Module-0.23",
+         "sha256" : "8289e1cd7f57017a816ab4127e29ecd7a754ae7cd5c037c41b3b3bf849c21d21",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CO/CORION/Test-Without-Module-0.23.tar.gz",
+         "version" : "0.23"
+      },
+      {
+         "archive" : "Test-YAML-1.07.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Test-YAML-1.07",
+         "sha256" : "1f300d034f46298cb92960912cc04bac33fb27f05b8852d8f051e110b9cd995f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TI/TINITA/Test-YAML-1.07.tar.gz",
+         "version" : "1.07"
+      },
+      {
+         "archive" : "Test2-Plugin-NoWarnings-0.10.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Test2-Plugin-NoWarnings-0.10",
+         "sha256" : "c97cb1122cc6e3e4a079059da71e12f65760bfb0671d19d25a7ec7c5f1f240fb",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Test2-Plugin-NoWarnings-0.10.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "Text-CSV-2.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Text-CSV-2.06",
+         "sha256" : "dfcaec925a788b0ba41e51bc6d16e21b0e98b4c7af9b79395090add75f5e506f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/Text-CSV-2.06.tar.gz",
+         "version" : "2.06"
+      },
+      {
+         "archive" : "Text-Patch-1.8.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Text-Patch-1.8",
+         "sha256" : "eaf18e61ba6a3e143846a7cc66f08ce58a0c4fbda92acb31aede25cb3b5c3dcc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CA/CADE/Text-Patch-1.8.tar.gz",
+         "version" : "1.8"
+      },
+      {
+         "archive" : "Tie-Array-CSV-0.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Tie-Array-CSV-0.08",
+         "sha256" : "8855c00ce75d4d5f076ab9f232bd80f85afa288166486990bec17ca4ebc87f5b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JB/JBERGER/Tie-Array-CSV-0.08.tar.gz",
+         "version" : "0.08"
+      },
+      {
+         "archive" : "Time-Moment-0.46.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Time-Moment-0.46",
+         "sha256" : "e1ec4c0b8bac451490f60ddb21b6e4849db49febb681e1cb04737e2d2731e5ad",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHANSEN/Time-Moment-0.46.tar.gz",
+         "version" : "0.46"
+      },
+      {
+         "archive" : "Tree-DAG_Node-1.39.tgz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Tree-DAG_Node-1.39",
+         "sha256" : "2d3aa0d85a0c2c391d940ff928bc44f48538be50f9bf7415fbc4899e808bb93f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RS/RSAVAGE/Tree-DAG_Node-1.39.tgz",
+         "version" : "1.39"
+      },
+      {
+         "archive" : "Unicode-UTF8-0.75.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Unicode-UTF8-0.75",
+         "sha256" : "55a990d3f939dca56e38d7070c53b413b513f701bff36ded0dd32f9840ccad53",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHANSEN/Unicode-UTF8-0.75.tar.gz",
+         "version" : "0.75"
+      },
+      {
+         "archive" : "V-0.23.tgz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "V-0.23",
+         "sha256" : "f125edb557f48ec9b798098b9276bdafe3d60e801e1e0be4e57fe4e1da8f2891",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HM/HMBRAND/V-0.23.tgz",
+         "version" : "0.23"
+      },
+      {
+         "archive" : "Variable-Magic-0.65.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Variable-Magic-0.65",
+         "sha256" : "457bfb1b2369e44c0e2ef3e7b61580831107cbeebf0f5d8c4b9b02368550b91e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VP/VPIT/Variable-Magic-0.65.tar.gz",
+         "version" : "0.65"
+      },
+      {
+         "archive" : "WWW-Mechanize-2.22.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "WWW-Mechanize-2.22",
+         "sha256" : "2ed28cbeea54de40d08e88eb52f4dd5fcb05062efb6b2feb9da8376ca4308e60",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/WWW-Mechanize-2.22.tar.gz",
+         "version" : "2.22"
+      },
+      {
+         "archive" : "Win32-Clipboard-0.58.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-Clipboard-0.58",
+         "sha256" : "ec2d7ea1b490d67e2977dce317c3bdd379a7e2da3b5cce33accd88d25432135f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-Clipboard-0.58.tar.gz",
+         "version" : "0.58"
+      },
+      {
+         "archive" : "Win32-Daemon-20200728.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-Daemon-20200728",
+         "sha256" : "74ef813d77608ba18b0df6cdb527f3d63c3f459ecfe3e0ff086e54bbe67fd61e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/X/XE/XENU/Win32-Daemon-20200728.tar.gz",
+         "version" : "20200728"
+      },
+      {
+         "archive" : "Win32-EventLog-0.079.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-EventLog-0.079",
+         "sha256" : "6794d5bb2be34e368f1a55cab3431ba36922f00f9a8145dac4547b297cc4365d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-EventLog-0.079.tar.gz",
+         "version" : "0.079"
+      },
+      {
+         "archive" : "Win32-Exe-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-Exe-0.17",
+         "sha256" : "5ade3c27ba62dbdf48f29aaf1f40344bce46583e9c9deff7212e8c0008e12d1b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MD/MDOOTSON/Win32-Exe-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "Win32-File-0.07.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-File-0.07",
+         "sha256" : "e057cdb3d7885eefa25528177663bd06e7359eff5dae56acb84567e07738b92a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-File-0.07.tar.gz",
+         "version" : "0.07"
+      },
+      {
+         "archive" : "Win32-File-Object-0.02.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-File-Object-0.02",
+         "sha256" : "fc5e5b95aae152543653eb641420f31275b47258ef7677ecd995f411591b0df3",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AD/ADAMK/Win32-File-Object-0.02.tar.gz",
+         "version" : "0.02"
+      },
+      {
+         "archive" : "Win32-GuiTest-1.64.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Win32-GuiTest-1.64",
+         "selection_reason" : "Latest released 1.64 builds and loads under target MSVC Perl; MetaCPAN distribution authorization flag is false",
+         "sha256" : "0ebd1538f66f021afe25a65fdeb77e6cbbd3ddb24af4c63c4bd67f1223b4932c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KA/KARASIK/Win32-GuiTest-1.64.tar.gz",
+         "version" : "1.64"
+      },
+      {
+         "archive" : "enum-1.12.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "enum-1.12",
+         "sha256" : "69a7a891cd3888ed8b02c5e99a1f489f92a62ec351c0bc7894fd7bd7d1447ea9",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEILB/enum-1.12.tar.gz",
+         "version" : "1.12"
+      },
+      {
+         "archive" : "Win32-IPHelper-0.08.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Win32-IPHelper-0.08",
+         "sha256" : "51f47fd8ff62bb45bdf095f5f8130b44271dd924b076371a98e08af52274619b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/L/LM/LMASARA/Win32-IPHelper-0.08.tar.gz",
+         "version" : "0.08"
+      },
+      {
+         "archive" : "Win32-LongPath-2.3.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Win32-LongPath-2.3",
+         "sha256" : "764a9c87562a108478cbfd50edad06f0b4ea13476b40b5f093d1ae251a09a6d0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RB/RBOISVERT/Win32-LongPath-2.3.tar.gz",
+         "version" : "2.3"
+      },
+      {
+         "archive" : "Win32-SerialPort-0.22.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-SerialPort-0.22",
+         "sha256" : "4ce555c5941f391667d93b1d833c385be9aa580fc24eb611b713815665aefc93",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BB/BBIRTH/Win32-SerialPort-0.22.tar.gz",
+         "version" : "0.22"
+      },
+      {
+         "archive" : "Win32-Service-0.07.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-Service-0.07",
+         "sha256" : "150cfa20b054a645a7b6dec42cf282bdcba375ab6959d1450341439dce794536",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JD/JDB/Win32-Service-0.07.tar.gz",
+         "version" : "0.07"
+      },
+      {
+         "archive" : "Win32-ServiceManager-0.003000.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-ServiceManager-0.003000",
+         "sha256" : "43207cd970035aaba312dc5ebe2cff157981545a60dd69dbe1d30db03d32c69f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/W/WE/WESM/Win32-ServiceManager-0.003000.tar.gz",
+         "version" : "0.003000"
+      },
+      {
+         "archive" : "Win32-UTCFileTime-1.60.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Win32-UTCFileTime-1.60",
+         "sha256" : "50618744efb2be8ae52e510cc729fc2f12d7468255ffc49480b34f7b9bb7adb4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHAY/Win32-UTCFileTime-1.60.tar.gz",
+         "version" : "1.60"
+      },
+      {
+         "archive" : "XML-LibXML-2.0213.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "XML-LibXML-2.0213",
+         "native" : "libxml2",
+         "sha256" : "2af21c5d61ac34ea26a5fabf15ba5a5841e648f7189db3e33b6f28b5489802ab",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-LibXML-2.0213.tar.gz",
+         "version" : "2.0213"
+      },
+      {
+         "archive" : "XML-LibXSLT-2.003000.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "XML-LibXSLT-2.003000",
+         "native" : "libxslt",
+         "sha256" : "7caa5aee72f53be59d8b84eecb6864a07c612a12ea6b27d5c706960edcd54587",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/XML-LibXSLT-2.003000.tar.gz",
+         "version" : "2.003000"
+      },
+      {
+         "archive" : "XString-0.005.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "XString-0.005",
+         "sha256" : "f247f55c19aee6ba4a1ae73c0804259452e02ea85a9be07f8acf700a5138f884",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/XString-0.005.tar.gz",
+         "version" : "0.005"
+      },
+      {
+         "archive" : "bareword-filehandles-0.007.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "bareword-filehandles-0.007",
+         "sha256" : "4134533716d87af8fff56e250c488ad06df0a7bff48e7cf7de63ff6bc8d9c17f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IL/ILMARI/bareword-filehandles-0.007.tar.gz",
+         "version" : "0.007"
+      },
+      {
+         "archive" : "cpan-outdated-0.32.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "cpan-outdated-0.32",
+         "scripts" : [
+            "cpan-outdated"
+         ],
+         "sha256" : "eb4106d33fd747a2ba4276d1628da1bb5f0b9eaf25e6761a449cb9060a582153",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DO/DOLMEN/cpan-outdated-0.32.tar.gz",
+         "version" : "0.32"
+      },
+      {
+         "archive" : "indirect-0.39.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "indirect-0.39",
+         "sha256" : "71733c4c348e98fdd575b44a52042428c39888a18c25656efe59ef3d7d0d27e5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VP/VPIT/indirect-0.39.tar.gz",
+         "version" : "0.39"
+      },
+      {
+         "archive" : "multidimensional-0.014.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "multidimensional-0.014",
+         "sha256" : "12eb14317447bd15ab9799677db9eda20e784d8b113e44a5f6f11f529e862c5f",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/I/IL/ILMARI/multidimensional-0.014.tar.gz",
+         "version" : "0.014"
+      },
+      {
+         "archive" : "pler-1.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "pler-1.06",
+         "scripts" : [
+            "pler"
+         ],
+         "sha256" : "e291a06086f87d0e692faaac436c5ff7ea32e41a836d87a1da0e2bbf6945ac95",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AD/ADAMK/pler-1.06.tar.gz",
+         "version" : "1.06"
+      },
+      {
+         "archive" : "Win32-GUI-1.14.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "makefile_args" : [
+            "USERESOURCE=0"
+         ],
+         "name" : "Win32-GUI-1.14",
+         "sha256" : "790b40afd71c60acc34a6680e7a955f35d03be7586f07ba89a0ef171518faaa3",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KM/KMX/Win32-GUI-1.14.tar.gz",
+         "version" : "1.14"
+      },
+      {
+         "archive" : "Tk-804.036.tar.gz",
+         "license" : [
+            "unrestricted"
+         ],
+         "name" : "Tk-804.036",
+         "notice_files" : [
+            "Tk/license.terms",
+            "pTk/license.terms",
+            "pTk/Tix.license",
+            "pTk/mTk/license.terms",
+            "pTk/mTk/xlib/license.terms",
+            "pTk/mTk/xlib/X11/license.terms",
+            "pTk/mTk/unix/license.terms",
+            "pTk/mTk/win/license.terms",
+            "pTk/mTk/tclWin/license.terms",
+            "JPEG/jpeg/README",
+            "PNG/libpng/LICENSE",
+            "PNG/zlib/README"
+         ],
+         "sha256" : "32aa7271a6bdfedc3330119b3825daddd0aa4b5c936f84ad74eabb932a200a5e",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SR/SREZIC/Tk-804.036.tar.gz",
+         "version" : "804.036"
+      },
+      {
+         "archive" : "Prima-1.78.tar.gz",
+         "license" : [
+            "freebsd"
+         ],
+         "name" : "Prima-1.78",
+         "native" : "prima",
+         "sha256" : "66194a5f700c5b75b6a08e1bffee21b4fbbe6c4a17c1b7c2425a519b222eb9bc",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KA/KARASIK/Prima-1.78.tar.gz",
+         "version" : "1.78"
+      },
+      {
+         "archive" : "Tcl-1.54.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Tcl-1.54",
+         "native" : "tcl86",
+         "sha256" : "7c17d53d788de30f124975ec56c9a3a4958986c191075d6ba39a27565e432661",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VK/VKON/Tcl-1.54.tar.gz",
+         "version" : "1.54"
+      },
+      {
+         "archive" : "Tcl-Tk-1.53.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Tcl-Tk-1.53",
+         "native" : "tk86",
+         "sha256" : "26252998e63a7e68dc18b799dcb7fb02fc0f2a61a54f6705e0a522084855e9fb",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/V/VK/VKON/Tcl-Tk-1.53.tar.gz",
+         "version" : "1.53"
       }
    ],
    "schema" : 1

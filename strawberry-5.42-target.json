@@ -1,0 +1,2216 @@
+{
+  "schema": 1,
+  "distributions": [
+    {
+      "id": 1,
+      "name": "Algorithm-C3",
+      "module": "Algorithm::C3"
+    },
+    {
+      "id": 2,
+      "name": "Algorithm-Diff",
+      "module": "Algorithm::Diff"
+    },
+    {
+      "id": 3,
+      "name": "Alien-Build",
+      "module": "Alien::Build"
+    },
+    {
+      "id": 4,
+      "name": "Alien-Build-Plugin-Download-GitLab",
+      "module": "Alien::Build::Plugin::Download::GitLab"
+    },
+    {
+      "id": 5,
+      "name": "Alien-GMP",
+      "module": "Alien::GMP"
+    },
+    {
+      "id": 6,
+      "name": "Alien-Libxml2",
+      "module": "Alien::Libxml2"
+    },
+    {
+      "id": 7,
+      "name": "Alt-Crypt-RSA-BigInt",
+      "module": "Crypt::RSA"
+    },
+    {
+      "id": 8,
+      "name": "App-cpanminus",
+      "module": "App::cpanminus"
+    },
+    {
+      "id": 9,
+      "name": "App-local-lib-Win32Helper",
+      "module": "App::local::lib::Win32Helper"
+    },
+    {
+      "id": 10,
+      "name": "App-module-version",
+      "module": "App::module::version",
+      "script": "module-version.bat"
+    },
+    {
+      "id": 11,
+      "name": "App-pmuninstall",
+      "module": "App::pmuninstall",
+      "script": "pm-uninstall.bat"
+    },
+    {
+      "id": 12,
+      "name": "AppConfig",
+      "module": "AppConfig"
+    },
+    {
+      "id": 13,
+      "name": "Archive-Extract",
+      "module": "Archive::Extract"
+    },
+    {
+      "id": 14,
+      "name": "Archive-Zip",
+      "module": "Archive::Zip"
+    },
+    {
+      "id": 15,
+      "name": "Authen-SASL",
+      "module": "Authen::SASL"
+    },
+    {
+      "id": 16,
+      "name": "B-Hooks-EndOfScope",
+      "module": "B::Hooks::EndOfScope"
+    },
+    {
+      "id": 17,
+      "name": "B-Hooks-OP-Check",
+      "module": "B::Hooks::OP::Check"
+    },
+    {
+      "id": 18,
+      "name": "B-Lint",
+      "module": "B::Lint"
+    },
+    {
+      "id": 19,
+      "name": "B-Utils",
+      "module": "B::Utils"
+    },
+    {
+      "id": 20,
+      "name": "bareword-filehandles",
+      "module": "bareword::filehandles"
+    },
+    {
+      "id": 21,
+      "name": "BerkeleyDB",
+      "module": "BerkeleyDB"
+    },
+    {
+      "id": 22,
+      "name": "Bytes-Random-Secure",
+      "module": "Bytes::Random::Secure"
+    },
+    {
+      "id": 23,
+      "name": "Canary-Stability",
+      "module": "Canary::Stability"
+    },
+    {
+      "id": 24,
+      "name": "Capture-Tiny",
+      "module": "Capture::Tiny"
+    },
+    {
+      "id": 25,
+      "name": "Carp-Always",
+      "module": "Carp::Always"
+    },
+    {
+      "id": 26,
+      "name": "Carp-Clan",
+      "module": "Carp::Clan"
+    },
+    {
+      "id": 27,
+      "name": "CGI",
+      "module": "CGI"
+    },
+    {
+      "id": 28,
+      "name": "Class-Accessor",
+      "module": "Class::Accessor"
+    },
+    {
+      "id": 29,
+      "name": "Class-Accessor-Grouped",
+      "module": "Class::Accessor::Grouped"
+    },
+    {
+      "id": 30,
+      "name": "Class-Accessor-Lite",
+      "module": "Class::Accessor::Lite"
+    },
+    {
+      "id": 31,
+      "name": "Class-C3",
+      "module": "Class::C3"
+    },
+    {
+      "id": 32,
+      "name": "Class-C3-Componentised",
+      "module": "Class::C3::Componentised"
+    },
+    {
+      "id": 33,
+      "name": "Class-Data-Inheritable",
+      "module": "Class::Data::Inheritable"
+    },
+    {
+      "id": 34,
+      "name": "Class-ErrorHandler",
+      "module": "Class::ErrorHandler"
+    },
+    {
+      "id": 35,
+      "name": "Class-Inspector",
+      "module": "Class::Inspector"
+    },
+    {
+      "id": 36,
+      "name": "Class-Load",
+      "module": "Class::Load"
+    },
+    {
+      "id": 37,
+      "name": "Class-Load-XS",
+      "module": "Class::Load::XS"
+    },
+    {
+      "id": 38,
+      "name": "Class-Loader",
+      "module": "Class::Loader"
+    },
+    {
+      "id": 39,
+      "name": "Class-Method-Modifiers",
+      "module": "Class::Method::Modifiers"
+    },
+    {
+      "id": 40,
+      "name": "Class-Singleton",
+      "module": "Class::Singleton"
+    },
+    {
+      "id": 41,
+      "name": "Class-Tiny",
+      "module": "Class::Tiny"
+    },
+    {
+      "id": 42,
+      "name": "Class-XSAccessor",
+      "module": "Class::XSAccessor"
+    },
+    {
+      "id": 43,
+      "name": "Clone",
+      "module": "Clone"
+    },
+    {
+      "id": 44,
+      "name": "Clone-Choose",
+      "module": "Clone::Choose"
+    },
+    {
+      "id": 45,
+      "name": "Clone-PP",
+      "module": "Clone::PP"
+    },
+    {
+      "id": 46,
+      "name": "common-sense",
+      "module": "common::sense"
+    },
+    {
+      "id": 47,
+      "name": "Compress-Raw-Lzma",
+      "module": "Compress::Raw::Lzma"
+    },
+    {
+      "id": 48,
+      "name": "Compress-unLZMA",
+      "module": "Compress::unLZMA"
+    },
+    {
+      "id": 49,
+      "name": "Config-Any",
+      "module": "Config::Any"
+    },
+    {
+      "id": 50,
+      "name": "Config-Perl-V",
+      "module": "Config::Perl::V"
+    },
+    {
+      "id": 51,
+      "name": "Context-Preserve",
+      "module": "Context::Preserve"
+    },
+    {
+      "id": 52,
+      "name": "Convert-ASCII-Armour",
+      "module": "Convert::ASCII::Armour"
+    },
+    {
+      "id": 53,
+      "name": "Convert-ASN1",
+      "module": "Convert::ASN1"
+    },
+    {
+      "id": 54,
+      "name": "Convert-PEM",
+      "module": "Convert::PEM"
+    },
+    {
+      "id": 55,
+      "name": "CPAN-DistnameInfo",
+      "module": "CPAN::DistnameInfo"
+    },
+    {
+      "id": 56,
+      "name": "CPAN-Meta",
+      "module": "CPAN::Meta"
+    },
+    {
+      "id": 57,
+      "name": "CPAN-Meta-Check",
+      "module": "CPAN::Meta::Check"
+    },
+    {
+      "id": 58,
+      "name": "CPAN-Meta-Requirements",
+      "module": "CPAN::Meta::Requirements"
+    },
+    {
+      "id": 59,
+      "name": "CPAN-Mini",
+      "module": "CPAN::Mini"
+    },
+    {
+      "id": 60,
+      "name": "cpan-outdated",
+      "module": "App::cpanoutdated",
+      "script": "cpan-outdated.bat"
+    },
+    {
+      "id": 61,
+      "name": "CPAN-SQLite",
+      "module": "CPAN::SQLite"
+    },
+    {
+      "id": 62,
+      "name": "Cpanel-JSON-XS",
+      "module": "Cpanel::JSON::XS"
+    },
+    {
+      "id": 63,
+      "name": "CPANPLUS",
+      "module": "CPANPLUS"
+    },
+    {
+      "id": 64,
+      "name": "CPANPLUS-Dist-Build",
+      "module": "CPANPLUS::Dist::Build"
+    },
+    {
+      "id": 65,
+      "name": "Crypt-Blowfish",
+      "module": "Crypt::Blowfish"
+    },
+    {
+      "id": 66,
+      "name": "Crypt-CAST5_PP",
+      "module": "Crypt::CAST5_PP"
+    },
+    {
+      "id": 67,
+      "name": "Crypt-CBC",
+      "module": "Crypt::CBC"
+    },
+    {
+      "id": 68,
+      "name": "Crypt-DES",
+      "module": "Crypt::DES"
+    },
+    {
+      "id": 69,
+      "name": "Crypt-DES_EDE3",
+      "module": "Crypt::DES_EDE3"
+    },
+    {
+      "id": 70,
+      "name": "Crypt-DSA",
+      "module": "Crypt::DSA"
+    },
+    {
+      "id": 71,
+      "name": "Crypt-DSA-GMP",
+      "module": "Crypt::DSA::GMP"
+    },
+    {
+      "id": 72,
+      "name": "Crypt-IDEA",
+      "module": "Crypt::IDEA"
+    },
+    {
+      "id": 73,
+      "name": "Crypt-OpenPGP",
+      "module": "Crypt::OpenPGP"
+    },
+    {
+      "id": 74,
+      "name": "Crypt-OpenSSL-AES",
+      "module": "Crypt::OpenSSL::AES"
+    },
+    {
+      "id": 75,
+      "name": "Crypt-OpenSSL-Bignum",
+      "module": "Crypt::OpenSSL::Bignum"
+    },
+    {
+      "id": 76,
+      "name": "Crypt-OpenSSL-DSA",
+      "module": "Crypt::OpenSSL::DSA"
+    },
+    {
+      "id": 77,
+      "name": "Crypt-OpenSSL-Guess",
+      "module": "Crypt::OpenSSL::Guess"
+    },
+    {
+      "id": 78,
+      "name": "Crypt-OpenSSL-Random",
+      "module": "Crypt::OpenSSL::Random"
+    },
+    {
+      "id": 79,
+      "name": "Crypt-OpenSSL-RSA",
+      "module": "Crypt::OpenSSL::RSA"
+    },
+    {
+      "id": 80,
+      "name": "Crypt-OpenSSL-X509",
+      "module": "Crypt::OpenSSL::X509"
+    },
+    {
+      "id": 81,
+      "name": "Crypt-PBKDF2",
+      "module": "Crypt::PBKDF2"
+    },
+    {
+      "id": 82,
+      "name": "Crypt-Random-Seed",
+      "module": "Crypt::Random::Seed"
+    },
+    {
+      "id": 83,
+      "name": "Crypt-Random-TESHA2",
+      "module": "Crypt::Random::TESHA2"
+    },
+    {
+      "id": 84,
+      "name": "Crypt-RC4",
+      "module": "Crypt::RC4"
+    },
+    {
+      "id": 85,
+      "name": "Crypt-RC6",
+      "module": "Crypt::RC6"
+    },
+    {
+      "id": 86,
+      "name": "Crypt-Rijndael",
+      "module": "Crypt::Rijndael"
+    },
+    {
+      "id": 87,
+      "name": "Crypt-RIPEMD160",
+      "module": "Crypt::RIPEMD160"
+    },
+    {
+      "id": 88,
+      "name": "Crypt-Serpent",
+      "module": "Crypt::Serpent"
+    },
+    {
+      "id": 89,
+      "name": "Crypt-SSLeay",
+      "module": "Crypt::SSLeay"
+    },
+    {
+      "id": 90,
+      "name": "Crypt-SysRandom",
+      "module": "Crypt::SysRandom"
+    },
+    {
+      "id": 91,
+      "name": "Crypt-Twofish",
+      "module": "Crypt::Twofish"
+    },
+    {
+      "id": 92,
+      "name": "Crypt-URandom",
+      "module": "Crypt::URandom"
+    },
+    {
+      "id": 93,
+      "name": "CryptX",
+      "module": "Crypt::Cipher::AES"
+    },
+    {
+      "id": 94,
+      "name": "Data-Buffer",
+      "module": "Data::Buffer"
+    },
+    {
+      "id": 95,
+      "name": "Data-Dump",
+      "module": "Data::Dump"
+    },
+    {
+      "id": 96,
+      "name": "Data-Dump-Streamer",
+      "module": "Data::Dump::Streamer"
+    },
+    {
+      "id": 97,
+      "name": "Data-Dumper-Concise",
+      "module": "Data::Dumper::Concise"
+    },
+    {
+      "id": 98,
+      "name": "Data-OptList",
+      "module": "Data::OptList"
+    },
+    {
+      "id": 99,
+      "name": "Data-Printer",
+      "module": "Data::Printer"
+    },
+    {
+      "id": 100,
+      "name": "DateTime",
+      "module": "DateTime"
+    },
+    {
+      "id": 101,
+      "name": "DateTime-Format-DateParse",
+      "module": "DateTime::Format::DateParse"
+    },
+    {
+      "id": 102,
+      "name": "DateTime-Locale",
+      "module": "DateTime::Locale"
+    },
+    {
+      "id": 103,
+      "name": "DateTime-TimeZone",
+      "module": "DateTime::TimeZone"
+    },
+    {
+      "id": 104,
+      "name": "DateTime-TimeZone-Local-Win32",
+      "module": "DateTime::TimeZone::Local::Win32"
+    },
+    {
+      "id": 105,
+      "name": "DB_File",
+      "module": "DB_File"
+    },
+    {
+      "id": 106,
+      "name": "DBD-ADO",
+      "module": "DBD::ADO"
+    },
+    {
+      "id": 107,
+      "name": "DBD-CSV",
+      "module": "DBD::CSV"
+    },
+    {
+      "id": 108,
+      "name": "DBD-ODBC",
+      "module": "DBD::ODBC"
+    },
+    {
+      "id": 109,
+      "name": "DBD-Pg",
+      "module": "DBD::Pg"
+    },
+    {
+      "id": 110,
+      "name": "DBD-SQLite",
+      "module": "DBD::SQLite"
+    },
+    {
+      "id": 111,
+      "name": "DBI",
+      "module": "DBI"
+    },
+    {
+      "id": 112,
+      "name": "DBIx-Class",
+      "module": "DBIx::Class"
+    },
+    {
+      "id": 113,
+      "name": "DBIx-Simple",
+      "module": "DBIx::Simple"
+    },
+    {
+      "id": 114,
+      "name": "DBM-Deep",
+      "module": "DBM::Deep"
+    },
+    {
+      "id": 115,
+      "name": "Devel-CheckLib",
+      "module": "Devel::CheckLib"
+    },
+    {
+      "id": 116,
+      "name": "Devel-GlobalDestruction",
+      "module": "Devel::GlobalDestruction"
+    },
+    {
+      "id": 117,
+      "name": "Devel-NYTProf",
+      "module": "Devel::NYTProf"
+    },
+    {
+      "id": 118,
+      "name": "Devel-OverloadInfo",
+      "module": "Devel::OverloadInfo"
+    },
+    {
+      "id": 119,
+      "name": "Devel-PartialDump",
+      "module": "Devel::PartialDump"
+    },
+    {
+      "id": 120,
+      "name": "Devel-Refcount",
+      "module": "Devel::Refcount"
+    },
+    {
+      "id": 121,
+      "name": "Devel-StackTrace",
+      "module": "Devel::StackTrace"
+    },
+    {
+      "id": 122,
+      "name": "Devel-Symdump",
+      "module": "Devel::Symdump"
+    },
+    {
+      "id": 123,
+      "name": "Devel-vscode",
+      "module": "Devel::vscode"
+    },
+    {
+      "id": 124,
+      "name": "Digest-CMAC",
+      "module": "Digest::CMAC"
+    },
+    {
+      "id": 125,
+      "name": "Digest-HMAC",
+      "module": "Digest::HMAC"
+    },
+    {
+      "id": 126,
+      "name": "Digest-MD2",
+      "module": "Digest::MD2"
+    },
+    {
+      "id": 127,
+      "name": "Digest-Perl-MD5",
+      "module": "Digest::Perl::MD5"
+    },
+    {
+      "id": 128,
+      "name": "Digest-SHA1",
+      "module": "Digest::SHA1"
+    },
+    {
+      "id": 129,
+      "name": "Digest-SHA3",
+      "module": "Digest::SHA3"
+    },
+    {
+      "id": 130,
+      "name": "Digest-Whirlpool",
+      "module": "Digest::Whirlpool"
+    },
+    {
+      "id": 131,
+      "name": "Dist-CheckConflicts",
+      "module": "Dist::CheckConflicts"
+    },
+    {
+      "id": 132,
+      "name": "Email-Abstract",
+      "module": "Email::Abstract"
+    },
+    {
+      "id": 133,
+      "name": "Email-Address-XS",
+      "module": "Email::Address::XS"
+    },
+    {
+      "id": 134,
+      "name": "Email-Date-Format",
+      "module": "Email::Date::Format"
+    },
+    {
+      "id": 135,
+      "name": "Email-MessageID",
+      "module": "Email::MessageID"
+    },
+    {
+      "id": 136,
+      "name": "Email-MIME",
+      "module": "Email::MIME"
+    },
+    {
+      "id": 137,
+      "name": "Email-MIME-ContentType",
+      "module": "Email::MIME::ContentType"
+    },
+    {
+      "id": 138,
+      "name": "Email-MIME-Encodings",
+      "module": "Email::MIME::Encodings"
+    },
+    {
+      "id": 139,
+      "name": "Email-MIME-Kit",
+      "module": "Email::MIME::Kit"
+    },
+    {
+      "id": 140,
+      "name": "Email-Sender",
+      "module": "Email::Sender"
+    },
+    {
+      "id": 141,
+      "name": "Email-Simple",
+      "module": "Email::Simple"
+    },
+    {
+      "id": 142,
+      "name": "Email-Stuffer",
+      "module": "Email::Stuffer"
+    },
+    {
+      "id": 143,
+      "name": "Email-Valid",
+      "module": "Email::Valid"
+    },
+    {
+      "id": 144,
+      "name": "Encode",
+      "module": "Encode"
+    },
+    {
+      "id": 145,
+      "name": "Encode-compat",
+      "module": "Encode::compat"
+    },
+    {
+      "id": 146,
+      "name": "Encode-Locale",
+      "module": "Encode::Locale"
+    },
+    {
+      "id": 147,
+      "name": "enum",
+      "module": "enum"
+    },
+    {
+      "id": 148,
+      "name": "Eval-Closure",
+      "module": "Eval::Closure"
+    },
+    {
+      "id": 149,
+      "name": "Excel-Writer-XLSX",
+      "module": "Excel::Writer::XLSX"
+    },
+    {
+      "id": 150,
+      "name": "Exception-Class",
+      "module": "Exception::Class"
+    },
+    {
+      "id": 151,
+      "name": "experimental",
+      "module": "experimental"
+    },
+    {
+      "id": 152,
+      "name": "Exporter-Tiny",
+      "module": "Exporter::Tiny"
+    },
+    {
+      "id": 153,
+      "name": "ExtUtils-Config",
+      "module": "ExtUtils::Config"
+    },
+    {
+      "id": 154,
+      "name": "ExtUtils-Depends",
+      "module": "ExtUtils::Depends"
+    },
+    {
+      "id": 155,
+      "name": "ExtUtils-F77",
+      "module": "ExtUtils::F77"
+    },
+    {
+      "id": 156,
+      "name": "ExtUtils-Helpers",
+      "module": "ExtUtils::Helpers"
+    },
+    {
+      "id": 157,
+      "name": "ExtUtils-InstallPaths",
+      "module": "ExtUtils::InstallPaths"
+    },
+    {
+      "id": 158,
+      "name": "ExtUtils-PkgConfig",
+      "module": "ExtUtils::PkgConfig"
+    },
+    {
+      "id": 159,
+      "name": "FCGI",
+      "module": "FCGI"
+    },
+    {
+      "id": 160,
+      "name": "FCGI-Client",
+      "module": "FCGI::Client"
+    },
+    {
+      "id": 161,
+      "name": "FFI-CheckLib",
+      "module": "FFI::CheckLib"
+    },
+    {
+      "id": 162,
+      "name": "FFI-Platypus",
+      "module": "FFI::Platypus"
+    },
+    {
+      "id": 163,
+      "name": "FFI-Raw",
+      "module": "FFI::Raw"
+    },
+    {
+      "id": 164,
+      "name": "File-chdir",
+      "module": "File::chdir"
+    },
+    {
+      "id": 165,
+      "name": "File-CheckTree",
+      "module": "File::CheckTree"
+    },
+    {
+      "id": 166,
+      "name": "File-Copy-Recursive",
+      "module": "File::Copy::Recursive"
+    },
+    {
+      "id": 167,
+      "name": "File-Fetch",
+      "module": "File::Fetch"
+    },
+    {
+      "id": 168,
+      "name": "File-Find-Rule",
+      "module": "File::Find::Rule"
+    },
+    {
+      "id": 169,
+      "name": "File-HomeDir",
+      "module": "File::HomeDir"
+    },
+    {
+      "id": 170,
+      "name": "File-Listing",
+      "module": "File::Listing"
+    },
+    {
+      "id": 171,
+      "name": "File-Map",
+      "module": "File::Map"
+    },
+    {
+      "id": 172,
+      "name": "File-pushd",
+      "module": "File::pushd"
+    },
+    {
+      "id": 173,
+      "name": "File-Remove",
+      "module": "File::Remove"
+    },
+    {
+      "id": 174,
+      "name": "File-ShareDir",
+      "module": "File::ShareDir"
+    },
+    {
+      "id": 175,
+      "name": "File-ShareDir-Install",
+      "module": "File::ShareDir::Install"
+    },
+    {
+      "id": 176,
+      "name": "File-Slurp",
+      "module": "File::Slurp"
+    },
+    {
+      "id": 177,
+      "name": "File-Slurper",
+      "module": "File::Slurper"
+    },
+    {
+      "id": 178,
+      "name": "File-Temp",
+      "module": "File::Temp"
+    },
+    {
+      "id": 179,
+      "name": "File-Which",
+      "module": "File::Which"
+    },
+    {
+      "id": 180,
+      "name": "Filter",
+      "module": "Filter::Util::Call"
+    },
+    {
+      "id": 181,
+      "name": "GD",
+      "module": "GD"
+    },
+    {
+      "id": 182,
+      "name": "Getopt-ArgvFile",
+      "module": "Getopt::ArgvFile"
+    },
+    {
+      "id": 183,
+      "name": "Graphics-ColorUtils",
+      "module": "Graphics::ColorUtils"
+    },
+    {
+      "id": 184,
+      "name": "Hash-Merge",
+      "module": "Hash::Merge"
+    },
+    {
+      "id": 185,
+      "name": "HTML-Form",
+      "module": "HTML::Form"
+    },
+    {
+      "id": 186,
+      "name": "HTML-Parser",
+      "module": "HTML::Parser"
+    },
+    {
+      "id": 187,
+      "name": "HTML-Tagset",
+      "module": "HTML::Tagset"
+    },
+    {
+      "id": 188,
+      "name": "HTML-Tree",
+      "module": "HTML::Tree"
+    },
+    {
+      "id": 189,
+      "name": "HTTP-Cookies",
+      "module": "HTTP::Cookies"
+    },
+    {
+      "id": 190,
+      "name": "HTTP-Daemon",
+      "module": "HTTP::Daemon"
+    },
+    {
+      "id": 191,
+      "name": "HTTP-Date",
+      "module": "HTTP::Date"
+    },
+    {
+      "id": 192,
+      "name": "HTTP-Message",
+      "module": "HTTP::Message"
+    },
+    {
+      "id": 193,
+      "name": "HTTP-Negotiate",
+      "module": "HTTP::Negotiate"
+    },
+    {
+      "id": 194,
+      "name": "HTTP-Server-Simple",
+      "module": "HTTP::Server::Simple"
+    },
+    {
+      "id": 195,
+      "name": "Imager",
+      "module": "Imager"
+    },
+    {
+      "id": 196,
+      "name": "indirect",
+      "module": "indirect"
+    },
+    {
+      "id": 197,
+      "name": "IO-All",
+      "module": "IO::All"
+    },
+    {
+      "id": 198,
+      "name": "IO-Compress-Lzma",
+      "module": "IO::Compress::Lzma"
+    },
+    {
+      "id": 199,
+      "name": "IO-HTML",
+      "module": "IO::HTML"
+    },
+    {
+      "id": 200,
+      "name": "IO-Interactive",
+      "module": "IO::Interactive"
+    },
+    {
+      "id": 201,
+      "name": "IO-SessionData",
+      "module": "IO::SessionData"
+    },
+    {
+      "id": 202,
+      "name": "IO-Socket-INET6",
+      "module": "IO::Socket::INET6"
+    },
+    {
+      "id": 203,
+      "name": "IO-Socket-IP",
+      "module": "IO::Socket::IP"
+    },
+    {
+      "id": 204,
+      "name": "IO-Socket-Socks",
+      "module": "IO::Socket::Socks"
+    },
+    {
+      "id": 205,
+      "name": "IO-Socket-SSL",
+      "module": "IO::Socket::SSL"
+    },
+    {
+      "id": 206,
+      "name": "IO-String",
+      "module": "IO::String"
+    },
+    {
+      "id": 207,
+      "name": "IO-Stringy",
+      "module": "IO::Stringy"
+    },
+    {
+      "id": 208,
+      "name": "IPC-Run",
+      "module": "IPC::Run"
+    },
+    {
+      "id": 209,
+      "name": "IPC-Run3",
+      "module": "IPC::Run3"
+    },
+    {
+      "id": 210,
+      "name": "IPC-System-Simple",
+      "module": "IPC::System::Simple"
+    },
+    {
+      "id": 211,
+      "name": "JSON",
+      "module": "JSON"
+    },
+    {
+      "id": 212,
+      "name": "JSON-MaybeXS",
+      "module": "JSON::MaybeXS"
+    },
+    {
+      "id": 213,
+      "name": "JSON-PP",
+      "module": "JSON::PP"
+    },
+    {
+      "id": 214,
+      "name": "JSON-XS",
+      "module": "JSON::XS"
+    },
+    {
+      "id": 215,
+      "name": "libwww-perl",
+      "module": "LWP"
+    },
+    {
+      "id": 216,
+      "name": "List-MoreUtils",
+      "module": "List::MoreUtils"
+    },
+    {
+      "id": 217,
+      "name": "List-MoreUtils-XS",
+      "module": "List::MoreUtils::XS"
+    },
+    {
+      "id": 218,
+      "name": "local-lib",
+      "module": "local::lib"
+    },
+    {
+      "id": 219,
+      "name": "Log-Message",
+      "module": "Log::Message"
+    },
+    {
+      "id": 220,
+      "name": "Log-Message-Simple",
+      "module": "Log::Message::Simple"
+    },
+    {
+      "id": 221,
+      "name": "Log-Report",
+      "module": "Log::Report"
+    },
+    {
+      "id": 222,
+      "name": "Log-Report-Optional",
+      "module": "Log::Report::Optional"
+    },
+    {
+      "id": 223,
+      "name": "LWP-MediaTypes",
+      "module": "LWP::MediaTypes"
+    },
+    {
+      "id": 224,
+      "name": "LWP-Online",
+      "module": "LWP::Online"
+    },
+    {
+      "id": 225,
+      "name": "LWP-Protocol-https",
+      "module": "LWP::Protocol::https"
+    },
+    {
+      "id": 226,
+      "name": "MailTools",
+      "module": "Mail::Send"
+    },
+    {
+      "id": 227,
+      "name": "Math-Base-Convert",
+      "module": "Math::Base::Convert"
+    },
+    {
+      "id": 228,
+      "name": "Math-BigInt",
+      "module": "Math::BigInt"
+    },
+    {
+      "id": 229,
+      "name": "Math-BigInt-GMP",
+      "module": "Math::BigInt::GMP"
+    },
+    {
+      "id": 230,
+      "name": "Math-GMP",
+      "module": "Math::GMP"
+    },
+    {
+      "id": 231,
+      "name": "Math-Int64",
+      "module": "Math::Int64"
+    },
+    {
+      "id": 232,
+      "name": "Math-MPC",
+      "module": "Math::MPC"
+    },
+    {
+      "id": 233,
+      "name": "Math-MPFR",
+      "module": "Math::MPFR"
+    },
+    {
+      "id": 234,
+      "name": "Math-Prime-Util",
+      "module": "Math::Prime::Util"
+    },
+    {
+      "id": 235,
+      "name": "Math-Prime-Util-GMP",
+      "module": "Math::Prime::Util::GMP"
+    },
+    {
+      "id": 236,
+      "name": "Math-Random-ISAAC",
+      "module": "Math::Random::ISAAC"
+    },
+    {
+      "id": 237,
+      "name": "Math-Round",
+      "module": "Math::Round"
+    },
+    {
+      "id": 238,
+      "name": "MIME-Base32",
+      "module": "MIME::Base32"
+    },
+    {
+      "id": 239,
+      "name": "MIME-Charset",
+      "module": "MIME::Charset"
+    },
+    {
+      "id": 240,
+      "name": "MIME-Types",
+      "module": "MIME::Types"
+    },
+    {
+      "id": 241,
+      "name": "Mixin-Linewise",
+      "module": "Mixin::Linewise::Readers"
+    },
+    {
+      "id": 242,
+      "name": "Mock-Config",
+      "module": "Mock::Config"
+    },
+    {
+      "id": 243,
+      "name": "Modern-Perl",
+      "module": "Modern::Perl"
+    },
+    {
+      "id": 244,
+      "name": "Module-Build",
+      "module": "Module::Build"
+    },
+    {
+      "id": 245,
+      "name": "Module-Build-Tiny",
+      "module": "Module::Build::Tiny"
+    },
+    {
+      "id": 246,
+      "name": "Module-CoreList",
+      "module": "Module::CoreList"
+    },
+    {
+      "id": 247,
+      "name": "Module-Find",
+      "module": "Module::Find"
+    },
+    {
+      "id": 248,
+      "name": "Module-Implementation",
+      "module": "Module::Implementation"
+    },
+    {
+      "id": 249,
+      "name": "Module-Metadata",
+      "module": "Module::Metadata"
+    },
+    {
+      "id": 250,
+      "name": "Module-Pluggable",
+      "module": "Module::Pluggable"
+    },
+    {
+      "id": 251,
+      "name": "Module-Runtime",
+      "module": "Module::Runtime"
+    },
+    {
+      "id": 252,
+      "name": "Module-Runtime-Conflicts",
+      "module": "Module::Runtime::Conflicts"
+    },
+    {
+      "id": 253,
+      "name": "Module-ScanDeps",
+      "module": "Module::ScanDeps"
+    },
+    {
+      "id": 254,
+      "name": "Mojolicious",
+      "module": "Mojolicious"
+    },
+    {
+      "id": 255,
+      "name": "Moo",
+      "module": "Moo"
+    },
+    {
+      "id": 256,
+      "name": "Moose",
+      "module": "Moose"
+    },
+    {
+      "id": 257,
+      "name": "MooseX-ClassAttribute",
+      "module": "MooseX::ClassAttribute"
+    },
+    {
+      "id": 258,
+      "name": "MooseX-NonMoose",
+      "module": "MooseX::NonMoose"
+    },
+    {
+      "id": 259,
+      "name": "MooseX-Role-Parameterized",
+      "module": "MooseX::Role::Parameterized"
+    },
+    {
+      "id": 260,
+      "name": "MooseX-Types",
+      "module": "MooseX::Types"
+    },
+    {
+      "id": 261,
+      "name": "MooseX-Types-Structured",
+      "module": "MooseX::Types::Structured"
+    },
+    {
+      "id": 262,
+      "name": "MooX-Types-MooseLike",
+      "module": "MooX::Types::MooseLike"
+    },
+    {
+      "id": 263,
+      "name": "Mozilla-CA",
+      "module": "Mozilla::CA"
+    },
+    {
+      "id": 264,
+      "name": "MRO-Compat",
+      "module": "MRO::Compat"
+    },
+    {
+      "id": 265,
+      "name": "multidimensional",
+      "module": "multidimensional"
+    },
+    {
+      "id": 266,
+      "name": "namespace-autoclean",
+      "module": "namespace::autoclean"
+    },
+    {
+      "id": 267,
+      "name": "namespace-clean",
+      "module": "namespace::clean"
+    },
+    {
+      "id": 268,
+      "name": "Net-DNS",
+      "module": "Net::DNS"
+    },
+    {
+      "id": 269,
+      "name": "Net-Domain-TLD",
+      "module": "Net::Domain::TLD"
+    },
+    {
+      "id": 270,
+      "name": "Net-HTTP",
+      "module": "Net::HTTP"
+    },
+    {
+      "id": 271,
+      "name": "Net-IMAP-Client",
+      "module": "Net::IMAP::Client"
+    },
+    {
+      "id": 272,
+      "name": "Net-Ping",
+      "module": "Net::Ping"
+    },
+    {
+      "id": 273,
+      "name": "Net-SMTPS",
+      "module": "Net::SMTPS"
+    },
+    {
+      "id": 274,
+      "name": "Net-SSH2",
+      "module": "Net::SSH2"
+    },
+    {
+      "id": 275,
+      "name": "Net-SSLeay",
+      "module": "Net::SSLeay"
+    },
+    {
+      "id": 276,
+      "name": "Net-Telnet",
+      "module": "Net::Telnet"
+    },
+    {
+      "id": 277,
+      "name": "Number-Compare",
+      "module": "Number::Compare"
+    },
+    {
+      "id": 278,
+      "name": "Object-Accessor",
+      "module": "Object::Accessor"
+    },
+    {
+      "id": 279,
+      "name": "Object-Tiny",
+      "module": "Object::Tiny"
+    },
+    {
+      "id": 280,
+      "name": "OLE-Storage_Lite",
+      "module": "OLE::Storage_Lite"
+    },
+    {
+      "id": 281,
+      "name": "Package-Constants",
+      "module": "Package::Constants"
+    },
+    {
+      "id": 282,
+      "name": "Package-DeprecationManager",
+      "module": "Package::DeprecationManager"
+    },
+    {
+      "id": 283,
+      "name": "Package-Stash",
+      "module": "Package::Stash"
+    },
+    {
+      "id": 284,
+      "name": "Package-Stash-XS",
+      "module": "Package::Stash::XS"
+    },
+    {
+      "id": 285,
+      "name": "PadWalker",
+      "module": "PadWalker"
+    },
+    {
+      "id": 286,
+      "name": "PAR",
+      "module": "PAR"
+    },
+    {
+      "id": 287,
+      "name": "PAR-Dist",
+      "module": "PAR::Dist"
+    },
+    {
+      "id": 288,
+      "name": "PAR-Dist-FromPPD",
+      "module": "PAR::Dist::FromPPD"
+    },
+    {
+      "id": 289,
+      "name": "PAR-Dist-InstallPPD",
+      "module": "PAR::Dist::InstallPPD"
+    },
+    {
+      "id": 290,
+      "name": "PAR-Packer",
+      "module": "PAR::Packer",
+      "script": "pp.bat"
+    },
+    {
+      "id": 291,
+      "name": "PAR-Repository-Client",
+      "module": "PAR::Repository::Client"
+    },
+    {
+      "id": 292,
+      "name": "PAR-Repository-Query",
+      "module": "PAR::Repository::Query"
+    },
+    {
+      "id": 293,
+      "name": "Params-Util",
+      "module": "Params::Util"
+    },
+    {
+      "id": 294,
+      "name": "Params-ValidationCompiler",
+      "module": "Params::ValidationCompiler"
+    },
+    {
+      "id": 295,
+      "name": "Parse-Binary",
+      "module": "Parse::Binary"
+    },
+    {
+      "id": 296,
+      "name": "Parse-RecDescent",
+      "module": "Parse::RecDescent"
+    },
+    {
+      "id": 297,
+      "name": "Path-Class",
+      "module": "Path::Class"
+    },
+    {
+      "id": 298,
+      "name": "Path-Tiny",
+      "module": "Path::Tiny"
+    },
+    {
+      "id": 299,
+      "name": "Perl-Tidy",
+      "module": "Perl::Tidy"
+    },
+    {
+      "id": 300,
+      "name": "PerlIO-utf8_strict",
+      "module": "PerlIO::utf8_strict"
+    },
+    {
+      "id": 301,
+      "name": "PkgConfig",
+      "module": "PkgConfig"
+    },
+    {
+      "id": 302,
+      "name": "pler",
+      "module": "pler",
+      "script": "pler.bat"
+    },
+    {
+      "id": 303,
+      "name": "Pod-Coverage",
+      "module": "Pod::Coverage"
+    },
+    {
+      "id": 304,
+      "name": "Pod-Coverage-TrustPod",
+      "module": "Pod::Coverage::TrustPod"
+    },
+    {
+      "id": 305,
+      "name": "Pod-Eventual",
+      "module": "Pod::Eventual"
+    },
+    {
+      "id": 306,
+      "name": "Pod-Parser",
+      "module": "Pod::Parser"
+    },
+    {
+      "id": 307,
+      "name": "Pod-Simple",
+      "module": "Pod::Simple"
+    },
+    {
+      "id": 308,
+      "name": "podlators",
+      "module": "Pod::Man"
+    },
+    {
+      "id": 309,
+      "name": "Portable",
+      "module": "Portable"
+    },
+    {
+      "id": 310,
+      "name": "PPM",
+      "module": "PPM",
+      "script": "ppm.bat"
+    },
+    {
+      "id": 311,
+      "name": "Probe-Perl",
+      "module": "Probe::Perl"
+    },
+    {
+      "id": 312,
+      "name": "Role-Tiny",
+      "module": "Role::Tiny"
+    },
+    {
+      "id": 313,
+      "name": "Scalar-List-Utils",
+      "module": "Scalar::Util"
+    },
+    {
+      "id": 314,
+      "name": "Scope-Guard",
+      "module": "Scope::Guard"
+    },
+    {
+      "id": 315,
+      "name": "SOAP-Lite",
+      "module": "SOAP::Lite"
+    },
+    {
+      "id": 316,
+      "name": "Socket",
+      "module": "Socket"
+    },
+    {
+      "id": 317,
+      "name": "Socket6",
+      "module": "Socket6"
+    },
+    {
+      "id": 318,
+      "name": "Sort-Versions",
+      "module": "Sort::Versions"
+    },
+    {
+      "id": 319,
+      "name": "Specio",
+      "module": "Specio"
+    },
+    {
+      "id": 320,
+      "name": "Spiffy",
+      "module": "Spiffy"
+    },
+    {
+      "id": 321,
+      "name": "Spreadsheet-ParseExcel",
+      "module": "Spreadsheet::ParseExcel"
+    },
+    {
+      "id": 322,
+      "name": "Spreadsheet-ParseXLSX",
+      "module": "Spreadsheet::ParseXLSX"
+    },
+    {
+      "id": 323,
+      "name": "Spreadsheet-WriteExcel",
+      "module": "Spreadsheet::WriteExcel"
+    },
+    {
+      "id": 324,
+      "name": "SQL-Abstract",
+      "module": "SQL::Abstract"
+    },
+    {
+      "id": 325,
+      "name": "SQL-Abstract-Classic",
+      "module": "SQL::Abstract::Classic"
+    },
+    {
+      "id": 326,
+      "name": "SQL-Statement",
+      "module": "SQL::Statement"
+    },
+    {
+      "id": 327,
+      "name": "Storable",
+      "module": "Storable"
+    },
+    {
+      "id": 328,
+      "name": "strictures",
+      "module": "strictures"
+    },
+    {
+      "id": 329,
+      "name": "String-Escape",
+      "module": "String::Escape"
+    },
+    {
+      "id": 330,
+      "name": "String-Print",
+      "module": "String::Print"
+    },
+    {
+      "id": 331,
+      "name": "String-RewritePrefix",
+      "module": "String::RewritePrefix"
+    },
+    {
+      "id": 332,
+      "name": "Sub-Exporter",
+      "module": "Sub::Exporter"
+    },
+    {
+      "id": 333,
+      "name": "Sub-Exporter-ForMethods",
+      "module": "Sub::Exporter::ForMethods"
+    },
+    {
+      "id": 334,
+      "name": "Sub-Exporter-Progressive",
+      "module": "Sub::Exporter::Progressive"
+    },
+    {
+      "id": 335,
+      "name": "Sub-Install",
+      "module": "Sub::Install"
+    },
+    {
+      "id": 336,
+      "name": "Sub-Name",
+      "module": "Sub::Name"
+    },
+    {
+      "id": 337,
+      "name": "Sub-Quote",
+      "module": "Sub::Quote"
+    },
+    {
+      "id": 338,
+      "name": "Sub-Uplevel",
+      "module": "Sub::Uplevel"
+    },
+    {
+      "id": 339,
+      "name": "superclass",
+      "module": "superclass"
+    },
+    {
+      "id": 340,
+      "name": "Sys-Syslog",
+      "module": "Sys::Syslog"
+    },
+    {
+      "id": 341,
+      "name": "TAP-Harness-Restricted",
+      "module": "TAP::Harness::Restricted"
+    },
+    {
+      "id": 342,
+      "name": "Task-Weaken",
+      "module": "Task::Weaken"
+    },
+    {
+      "id": 343,
+      "name": "Template-Tiny",
+      "module": "Template::Tiny"
+    },
+    {
+      "id": 344,
+      "name": "Template-Toolkit",
+      "module": "Template"
+    },
+    {
+      "id": 345,
+      "name": "Term-ReadLine-Perl",
+      "module": "Term::ReadLine::Perl"
+    },
+    {
+      "id": 346,
+      "name": "Term-Table",
+      "module": "Term::Table"
+    },
+    {
+      "id": 347,
+      "name": "Term-UI",
+      "module": "Term::UI"
+    },
+    {
+      "id": 348,
+      "name": "TermReadKey",
+      "module": "Term::ReadKey"
+    },
+    {
+      "id": 349,
+      "name": "Test-Base",
+      "module": "Test::Base"
+    },
+    {
+      "id": 350,
+      "name": "Test-Deep",
+      "module": "Test::Deep"
+    },
+    {
+      "id": 351,
+      "name": "Test-Differences",
+      "module": "Test::Differences"
+    },
+    {
+      "id": 352,
+      "name": "Test-Exception",
+      "module": "Test::Exception"
+    },
+    {
+      "id": 353,
+      "name": "Test-FailWarnings",
+      "module": "Test::FailWarnings"
+    },
+    {
+      "id": 354,
+      "name": "Test-Fatal",
+      "module": "Test::Fatal"
+    },
+    {
+      "id": 355,
+      "name": "Test-File",
+      "module": "Test::File"
+    },
+    {
+      "id": 356,
+      "name": "Test-File-ShareDir",
+      "module": "Test::File::ShareDir"
+    },
+    {
+      "id": 357,
+      "name": "Test-Fork",
+      "module": "Test::Fork"
+    },
+    {
+      "id": 358,
+      "name": "Test-Harness",
+      "module": "Test::Harness"
+    },
+    {
+      "id": 359,
+      "name": "Test-LeakTrace",
+      "module": "Test::LeakTrace"
+    },
+    {
+      "id": 360,
+      "name": "Test-MockObject",
+      "module": "Test::MockObject"
+    },
+    {
+      "id": 361,
+      "name": "Test-Needs",
+      "module": "Test::Needs"
+    },
+    {
+      "id": 362,
+      "name": "Test-NoWarnings",
+      "module": "Test::NoWarnings"
+    },
+    {
+      "id": 363,
+      "name": "Test-Number-Delta",
+      "module": "Test::Number::Delta"
+    },
+    {
+      "id": 364,
+      "name": "Test-Output",
+      "module": "Test::Output"
+    },
+    {
+      "id": 365,
+      "name": "Test-Pod",
+      "module": "Test::Pod"
+    },
+    {
+      "id": 366,
+      "name": "Test-Pod-Coverage",
+      "module": "Test::Pod::Coverage"
+    },
+    {
+      "id": 367,
+      "name": "Test-Requires",
+      "module": "Test::Requires"
+    },
+    {
+      "id": 368,
+      "name": "Test-Script",
+      "module": "Test::Script"
+    },
+    {
+      "id": 369,
+      "name": "Test-Simple",
+      "module": "Test::Simple"
+    },
+    {
+      "id": 370,
+      "name": "Test-Warn",
+      "module": "Test::Warn"
+    },
+    {
+      "id": 371,
+      "name": "Test-Warnings",
+      "module": "Test::Warnings"
+    },
+    {
+      "id": 372,
+      "name": "Test-Without-Module",
+      "module": "Test::Without::Module"
+    },
+    {
+      "id": 373,
+      "name": "Test-YAML",
+      "module": "Test::YAML"
+    },
+    {
+      "id": 374,
+      "name": "Test2-Plugin-NoWarnings",
+      "module": "Test2::Plugin::NoWarnings"
+    },
+    {
+      "id": 375,
+      "name": "Text-Balanced",
+      "module": "Text::Balanced"
+    },
+    {
+      "id": 376,
+      "name": "Text-CSV",
+      "module": "Text::CSV"
+    },
+    {
+      "id": 377,
+      "name": "Text-CSV_XS",
+      "module": "Text::CSV_XS"
+    },
+    {
+      "id": 378,
+      "name": "Text-Diff",
+      "module": "Text::Diff"
+    },
+    {
+      "id": 379,
+      "name": "Text-Glob",
+      "module": "Text::Glob"
+    },
+    {
+      "id": 380,
+      "name": "Text-Patch",
+      "module": "Text::Patch"
+    },
+    {
+      "id": 381,
+      "name": "Text-Soundex",
+      "module": "Text::Soundex"
+    },
+    {
+      "id": 382,
+      "name": "Text-Unidecode",
+      "module": "Text::Unidecode"
+    },
+    {
+      "id": 383,
+      "name": "Throwable",
+      "module": "Throwable"
+    },
+    {
+      "id": 384,
+      "name": "Tie-Array-CSV",
+      "module": "Tie::Array::CSV"
+    },
+    {
+      "id": 385,
+      "name": "Tie-EncryptedHash",
+      "module": "Tie::EncryptedHash"
+    },
+    {
+      "id": 386,
+      "name": "Time-Moment",
+      "module": "Time::Moment"
+    },
+    {
+      "id": 387,
+      "name": "Time-Piece",
+      "module": "Time::Piece"
+    },
+    {
+      "id": 388,
+      "name": "TimeDate",
+      "module": "Date::Parse"
+    },
+    {
+      "id": 389,
+      "name": "Tree-DAG_Node",
+      "module": "Tree::DAG_Node"
+    },
+    {
+      "id": 390,
+      "name": "Try-Tiny",
+      "module": "Try::Tiny"
+    },
+    {
+      "id": 391,
+      "name": "Type-Tiny",
+      "module": "Type::Tiny"
+    },
+    {
+      "id": 392,
+      "name": "Types-Serialiser",
+      "module": "Types::Serialiser"
+    },
+    {
+      "id": 393,
+      "name": "Unicode-LineBreak",
+      "module": "Unicode::LineBreak"
+    },
+    {
+      "id": 394,
+      "name": "Unicode-UTF8",
+      "module": "Unicode::UTF8"
+    },
+    {
+      "id": 395,
+      "name": "UNIVERSAL-can",
+      "module": "UNIVERSAL::can"
+    },
+    {
+      "id": 396,
+      "name": "UNIVERSAL-isa",
+      "module": "UNIVERSAL::isa"
+    },
+    {
+      "id": 397,
+      "name": "URI",
+      "module": "URI"
+    },
+    {
+      "id": 398,
+      "name": "V",
+      "module": "V"
+    },
+    {
+      "id": 399,
+      "name": "Variable-Magic",
+      "module": "Variable::Magic"
+    },
+    {
+      "id": 400,
+      "name": "version",
+      "module": "version"
+    },
+    {
+      "id": 401,
+      "name": "Win32",
+      "module": "Win32"
+    },
+    {
+      "id": 402,
+      "name": "Win32-API",
+      "module": "Win32::API"
+    },
+    {
+      "id": 403,
+      "name": "Win32-Clipboard",
+      "module": "Win32::Clipboard"
+    },
+    {
+      "id": 404,
+      "name": "Win32-Console",
+      "module": "Win32::Console"
+    },
+    {
+      "id": 405,
+      "name": "Win32-Console-ANSI",
+      "module": "Win32::Console::ANSI"
+    },
+    {
+      "id": 406,
+      "name": "Win32-Daemon",
+      "module": "Win32::Daemon"
+    },
+    {
+      "id": 407,
+      "name": "Win32-EventLog",
+      "module": "Win32::EventLog"
+    },
+    {
+      "id": 408,
+      "name": "Win32-Exe",
+      "module": "Win32::Exe"
+    },
+    {
+      "id": 409,
+      "name": "Win32-File",
+      "module": "Win32::File"
+    },
+    {
+      "id": 410,
+      "name": "Win32-File-Object",
+      "module": "Win32::File::Object"
+    },
+    {
+      "id": 411,
+      "name": "Win32-GuiTest",
+      "module": "Win32::GuiTest"
+    },
+    {
+      "id": 412,
+      "name": "Win32-IPHelper",
+      "module": "Win32::IPHelper"
+    },
+    {
+      "id": 413,
+      "name": "Win32-Job",
+      "module": "Win32::Job"
+    },
+    {
+      "id": 414,
+      "name": "Win32-LongPath",
+      "module": "Win32::LongPath"
+    },
+    {
+      "id": 415,
+      "name": "Win32-OLE",
+      "module": "Win32::OLE"
+    },
+    {
+      "id": 416,
+      "name": "Win32-Pipe",
+      "module": "Win32::Pipe"
+    },
+    {
+      "id": 417,
+      "name": "Win32-Process",
+      "module": "Win32::Process"
+    },
+    {
+      "id": 418,
+      "name": "Win32-SerialPort",
+      "module": "Win32::SerialPort"
+    },
+    {
+      "id": 419,
+      "name": "Win32-Service",
+      "module": "Win32::Service"
+    },
+    {
+      "id": 420,
+      "name": "Win32-ServiceManager",
+      "module": "Win32::ServiceManager"
+    },
+    {
+      "id": 421,
+      "name": "Win32-ShellQuote",
+      "module": "Win32::ShellQuote"
+    },
+    {
+      "id": 422,
+      "name": "Win32-TieRegistry",
+      "module": "Win32::TieRegistry"
+    },
+    {
+      "id": 423,
+      "name": "Win32-UTCFileTime",
+      "module": "Win32::UTCFileTime"
+    },
+    {
+      "id": 424,
+      "name": "Win32-WinError",
+      "module": "Win32::WinError"
+    },
+    {
+      "id": 425,
+      "name": "Win32API-Registry",
+      "module": "Win32API::Registry"
+    },
+    {
+      "id": 426,
+      "name": "WWW-Mechanize",
+      "module": "WWW::Mechanize"
+    },
+    {
+      "id": 427,
+      "name": "WWW-RobotRules",
+      "module": "WWW::RobotRules"
+    },
+    {
+      "id": 428,
+      "name": "XML-LibXML",
+      "module": "XML::LibXML"
+    },
+    {
+      "id": 429,
+      "name": "XML-LibXSLT",
+      "module": "XML::LibXSLT"
+    },
+    {
+      "id": 430,
+      "name": "XML-NamespaceSupport",
+      "module": "XML::NamespaceSupport"
+    },
+    {
+      "id": 431,
+      "name": "XML-Parser",
+      "module": "XML::Parser"
+    },
+    {
+      "id": 432,
+      "name": "XML-Parser-Lite",
+      "module": "XML::Parser::Lite"
+    },
+    {
+      "id": 433,
+      "name": "XML-SAX",
+      "module": "XML::SAX"
+    },
+    {
+      "id": 434,
+      "name": "XML-SAX-Base",
+      "module": "XML::SAX::Base"
+    },
+    {
+      "id": 435,
+      "name": "XML-SAX-Expat",
+      "module": "XML::SAX::Expat"
+    },
+    {
+      "id": 436,
+      "name": "XML-Simple",
+      "module": "XML::Simple"
+    },
+    {
+      "id": 437,
+      "name": "XML-Twig",
+      "module": "XML::Twig"
+    },
+    {
+      "id": 438,
+      "name": "XString",
+      "module": "XString"
+    },
+    {
+      "id": 439,
+      "name": "YAML",
+      "module": "YAML"
+    },
+    {
+      "id": 440,
+      "name": "YAML-LibYAML",
+      "module": "YAML::XS"
+    },
+    {
+      "id": 441,
+      "name": "YAML-Tiny",
+      "module": "YAML::Tiny"
+    }
+  ]
+}
