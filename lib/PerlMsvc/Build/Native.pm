@@ -206,6 +206,8 @@ sub _xml2_options {
         env    => {
             PATH            => $bin . q{;} . ( $ENV{PATH}            // q{} ),
             PKG_CONFIG_PATH => $pkg . q{;} . ( $ENV{PKG_CONFIG_PATH} // q{} ),
+            PERL_MSVC_LIBXML2_DLL =>
+                File::Spec->catfile( $bin, 'libxml2.dll' ),
         },
         unset_env     => [qw(VCPKG_ROOT VCPKG_DEFAULT_TRIPLET)],
         makefile_args => [],

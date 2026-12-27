@@ -270,6 +270,43 @@ sub prepare_portable_sources {
             . q{_) < 0;}
     );
 
+    # Windows can briefly retain handles to files created by nmake install.
+    # Retry the MakeMaker test cleanup so a transient sharing violation does
+    # not leave an old PREFIX directory for the next assertion.
+    my $make_maker_basic
+        = File::Spec->catfile( $tree, 'cpan', 'ExtUtils-MakeMaker', 't',
+        'basic.t' );
+    replace_once(
+        $make_maker_basic,
+        q{use File::Path;},
+        <<'MAKE_MAKER_CLEANUP'
+use File::Path;
+
+sub rmtree_windows_retry {
+    my ($path) = @_;
+    my $attempts = $^O eq 'MSWin32' ? 10 : 1;
+    for (1 .. $attempts) {
+        rmtree($path);
+        return if !-e $path;
+        select undef, undef, undef, 0.2;
+    }
+    die "Cannot remove $path after $attempts attempts: $!";
+}
+MAKE_MAKER_CLEANUP
+    );
+    replace_once( $make_maker_basic, q{rmtree('elsewhere');},
+        q{rmtree_windows_retry('elsewhere');} );
+    replace_once(
+        $make_maker_basic,
+        q{rmtree('other');} . "\n}\n\nSKIP: {",
+        q{rmtree_windows_retry('other');} . "\n}\n\nSKIP: {"
+    );
+    replace_once(
+        $make_maker_basic,
+        q{rmtree('other');} . "\n}\n\nmy (\$dist_test_out",
+        q{rmtree_windows_retry('other');} . "\n}\n\nmy (\$dist_test_out"
+    );
+
     # Core utilities and podlators both generate shell fallbacks from .PL.
     # Keep those fallbacks generic so no build directory enters a batch file.
     find(

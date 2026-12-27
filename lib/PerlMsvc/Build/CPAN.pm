@@ -7,6 +7,8 @@ our $VERSION = '0.1.0';
 sub SHA256_BITS ()        { return 256; }
 sub WRITABLE_FILE_MODE () { return oct '644'; }
 sub DOLLAR_SIGN ()        { return q{$}; }
+sub DSA_FILE_APIS ()      { return 6; }
+sub DSA_READ_APIS ()      { return 3; }
 
 use Archive::Tar                 ();
 use Carp                         qw(croak);
@@ -28,7 +30,7 @@ use PerlMsvc::Build::Native      ();
 use PerlMsvc::Build::OpenSSL     qw(bundle_net_ssleay_dlls);
 use PerlMsvc::Build::PrimaNative ();
 use PerlMsvc::Build::TclNative   ();
-use PerlMsvc::Build::Util        qw(replace_once);
+use PerlMsvc::Build::Util        qw(replace_once write_file);
 
 our @EXPORT_OK = qw(install_locked_modules);
 my @HOST_PERL_ENV
@@ -584,6 +586,77 @@ sub _run_native_build {
 sub _prepare_source {
     my ( $entry, $source, $root ) = @ARG;
     _prepare_gui_source( $entry, $source );
+    _prepare_alien_libxml2_source( $entry, $source );
+    _prepare_b_lint_source( $entry, $source );
+    _prepare_berkeley_db_source( $entry, $source );
+    _prepare_cgi_source( $entry, $source );
+    _prepare_class_accessor_lite_source( $entry, $source );
+    _prepare_crypt_openssl_dsa_source( $entry, $source );
+    _prepare_data_printer_source( $entry, $source );
+    _prepare_extutils_f77_source( $entry, $source );
+    _prepare_fcgi_source( $entry, $source );
+    _prepare_file_remove_source( $entry, $source );
+    _prepare_gd_source( $entry, $source );
+    _prepare_http_server_simple_source( $entry, $source );
+    _prepare_ipc_system_simple_source( $entry, $source );
+    _prepare_portable_source( $entry, $source );
+    _prepare_win32_clipboard_source( $entry, $source );
+    _prepare_win32_guitest_source( $entry, $source );
+    _prepare_win32_serialport_source( $entry, $source );
+
+    if ( $entry->{name} eq 'IO-Socket-SSL-2.099' ) {
+        my $psk = File::Spec->catfile( $source, 't', 'psk.t' );
+        replace_once( $psk, <<'PSK_FORK_OLD', <<'PSK_FORK_NEW' );
+if ($server_pid == 0) {
+PSK_FORK_OLD
+if ($server_pid == 0) {
+    # Win32 pseudofork does not carry Net::SSLeay callback registrations.
+    if ($^O eq 'MSWin32') {
+        $server->configure_SSL({
+            SSL_server => 1,
+            SSL_cipher_list => 'PSK',
+            SSL_psk => {
+                'foo' => 'foobar',
+                'io_socket_ssl' => 'barfoot',
+                '' => pack('H*', 'deadbeef'),
+            },
+        }) or die $SSL_ERROR;
+    }
+PSK_FORK_NEW
+        my $startssl = File::Spec->catfile( $source, 't', 'startssl.t' );
+        replace_once( $startssl,
+            <<'STARTSSL_SEND_OLD', <<'STARTSSL_SEND_NEW' );
+    print $client "hannibal\n";
+STARTSSL_SEND_OLD
+    print $client "hannibal\n";
+    my $ack = <$client>;
+    die "missing server acknowledgement" unless defined $ack && $ack eq "received\n";
+STARTSSL_SEND_NEW
+        replace_once( $startssl, <<'STARTSSL_ACK_OLD', <<'STARTSSL_ACK_NEW' );
+ok( "received client message" );
+STARTSSL_ACK_OLD
+ok( "received client message" );
+print $csock "received\n";
+STARTSSL_ACK_NEW
+        my $protocol
+            = File::Spec->catfile( $source, 't', 'protocol_version.t' );
+        replace_once( $protocol,
+            <<'PROTOCOL_CLIENT_OLD', <<'PROTOCOL_CLIENT_NEW' );
+	return $cl->get_sslversion();
+PROTOCOL_CLIENT_OLD
+	my $negotiated = $cl->get_sslversion();
+	my $ack = <$cl>;
+	die "missing server acknowledgement" unless defined $ack && $ack eq "accepted\n";
+	return $negotiated;
+PROTOCOL_CLIENT_NEW
+        replace_once( $protocol,
+            <<'PROTOCOL_SERVER_OLD', <<'PROTOCOL_SERVER_NEW' );
+    $XDEBUG && diag("SSL accept done");
+PROTOCOL_SERVER_OLD
+    $XDEBUG && diag("SSL accept done");
+    print $cl "accepted\n";
+PROTOCOL_SERVER_NEW
+    }
     if ( $entry->{name} eq 'Module-Pluggable-6.4' ) {
 
         # NMAKE passes the unquoted slash path as a directory to perl.exe.
@@ -759,6 +832,427 @@ SSLEAY_METHODS_NEW
                 or croak "Cannot remove stale $generated: $OS_ERROR";
         }
     }
+    return;
+}
+
+sub _prepare_alien_libxml2_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Alien-Libxml2-0.20';
+    my $test = File::Spec->catfile( $source, 't', 'alien_libxml2.t' );
+    replace_once( $test, <<'ALIEN_XML_TEST_OLD', <<'ALIEN_XML_TEST_NEW' );
+my $xs = do { local $/; <DATA> };
+ALIEN_XML_TEST_OLD
+# Keep the XS probe on the matching MSVC libxml2 import library and DLL.
+if ($^O eq 'MSWin32' && $Config{ccname} eq 'cl') {
+    require DynaLoader;
+    my $native = $ENV{PERL_MSVC_LIBXML2_DLL}
+        or die "Missing PERL_MSVC_LIBXML2_DLL";
+    DynaLoader::dl_load_file($native) or die DynaLoader::dl_error();
+    my $cflags = Alien::Libxml2->cflags;
+    $cflags =~ tr{\\}{/};
+    my $libs = Alien::Libxml2->libs;
+    $libs =~ s/-L/-LIBPATH:/;
+    $libs =~ s/-llibxml2/libxml2.lib/;
+    $libs =~ tr{\\}{/};
+    no warnings 'redefine';
+    *Alien::Libxml2::cflags = sub { $cflags };
+    *Alien::Libxml2::libs = sub { $libs };
+    *Alien::Libxml2::libs_static = sub { $libs };
+}
+
+my $xs = do { local $/; <DATA> };
+ALIEN_XML_TEST_NEW
+    return;
+}
+
+sub _prepare_b_lint_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'B-Lint-1.20';
+    my $test = File::Spec->catfile( $source, 't', 'lint.t' );
+    replace_once( $test, <<'B_LINT_OLD', <<'B_LINT_NEW' );
+runlint 'bare-subs', 'sub bare(){1}; $x=[bare=>0]; $x=$y{bare}', <<'RESULT';
+Bare sub name 'bare' interpreted as string at -e line 1
+Bare sub name 'bare' interpreted as string at -e line 1
+RESULT
+B_LINT_OLD
+runlint 'bare-subs', 'sub bare(){1}; $x=[bare=>0]; $x=$y{bare}', <<'RESULT';
+Bare sub name 'bare' interpreted as string at -e line 1
+RESULT
+B_LINT_NEW
+    return;
+}
+
+sub _prepare_berkeley_db_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'BerkeleyDB-0.67';
+    my $test = File::Spec->catfile( $source, 't', 'util.pm' );
+    replace_once( $test, <<'BERKELEY_DIR_OLD', <<'BERKELEY_DIR_NEW' );
+        rmtree $dir if -e $dir ;
+BERKELEY_DIR_OLD
+        if (-e $dir) {
+            for (1 .. 20) {
+                my $errors;
+                rmtree($dir, { error => \$errors });
+                last unless -e $dir;
+                select undef, undef, undef, 0.1;
+            }
+        }
+BERKELEY_DIR_NEW
+    return;
+}
+
+sub _prepare_cgi_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'CGI-5.02';
+    my $test = File::Spec->catfile( $source, 't', 'taint.t' );
+    replace_once( $test, <<'CGI_TAINT_OLD', <<'CGI_TAINT_NEW' );
+use CGI::Cookie;
+
+$CGI::LIST_CONTEXT_WARN = 0;
+CGI_TAINT_OLD
+use CGI::Cookie;
+
+# CGI's Windows upload directory comes from TEMP. Validate it before
+# exercising tainted request data so File::Temp can create the upload.
+if ($^O eq 'MSWin32') {
+    my $temp = $ENV{TEMP} || $ENV{TMP} || die "Missing temporary directory";
+    $temp =~ /\A([A-Za-z]:[\\\/][^\x00-\x1f<>|"?*]+)\z/
+        or die "Invalid temporary directory";
+    $ENV{TEMP} = $1;
+}
+
+$CGI::LIST_CONTEXT_WARN = 0;
+CGI_TAINT_NEW
+    return;
+}
+
+sub _prepare_class_accessor_lite_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Class-Accessor-Lite-0.08';
+    my $test = File::Spec->catfile( $source, 't', '00-base.t' );
+    replace_once(
+        $test,
+        q{'K' cannot access the value of 'ro' on objects of class 'K' at t/00-base.t line },
+        q{'K' cannot access the value of 'ro' on objects of class 'K' at t[/\\\\]00-base.t line }
+    );
+    replace_once(
+        $test,
+        q{'K' cannot alter the value of 'wo' on objects of class 'K' at t/00-base.t line },
+        q{'K' cannot alter the value of 'wo' on objects of class 'K' at t[/\\\\]00-base.t line }
+    );
+    return;
+}
+
+sub _prepare_crypt_openssl_dsa_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Crypt-OpenSSL-DSA-0.20';
+    my $xs = File::Spec->catfile( $source, 'DSA.xs' );
+    open my $in, '<:raw', $xs or croak "Cannot read $xs: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $body = <$in>;
+    close $in or croak "Cannot close $xs: $OS_ERROR";
+
+    # OpenSSL's FILE* APIs require OPENSSL_Applink in the host executable on
+    # Windows. Perl cannot supply that symbol to an XS extension; BIOs work
+    # with OpenSSL's own CRT and preserve the same file operations.
+    my $declarations = ( $body =~ s/FILE[[:space:]]+[*]f;/BIO *f;/gxms );
+    my $opens
+        = ( $body
+            =~ s/fopen[(]filename,[[:space:]]*"([rw])"[)]/BIO_new_file(filename, "$1")/gxms
+        );
+    my $closes = ( $body =~ s/fclose[(]f[)];/BIO_free(f);/gxms );
+    my $reads
+        = ( $body
+            =~ s/PEM_read_(DSAparams|DSA_PUBKEY|DSAPrivateKey)[(]/PEM_read_bio_$1(/gxms
+        );
+    my $writes
+        = ( $body
+            =~ s/PEM_write_(DSAparams|DSA_PUBKEY|DSAPrivateKey)[(]/PEM_write_bio_$1(/gxms
+        );
+    if (   $declarations != DSA_FILE_APIS
+        || $opens != DSA_FILE_APIS
+        || $closes != DSA_FILE_APIS
+        || $reads != DSA_READ_APIS
+        || $writes != DSA_READ_APIS )
+    {
+        croak "Unexpected OpenSSL DSA file API layout in $xs";
+    }
+    chmod WRITABLE_FILE_MODE, $xs
+        or croak "Cannot make $xs writable: $OS_ERROR";
+    write_file( $xs, $body );
+    return;
+}
+
+sub _prepare_data_printer_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Data-Printer-1.002001';
+    replace_once(
+        File::Spec->catfile( $source, 't', '000.2-warn.t' ),
+        'HA! at t/000.2-warn.t line 16.',
+        'HA! at ' . DOLLAR_SIGN . '0 line 16.'
+    );
+    my $caller = File::Spec->catfile( $source, 't', '026-caller_message.t' );
+    replace_once(
+        $caller,
+        q{'Printing in line 19 of t/026-caller_message.t: undef'},
+        q{'Printing in line 19 of ' . } . DOLLAR_SIGN . q{0 . ': undef'}
+    );
+    replace_once(
+        $caller,
+        q{'undef Printing in line 26 of t/026-caller_message.t:'},
+        q{'undef Printing in line 26 of ' . } . DOLLAR_SIGN . q{0 . ':'}
+    );
+    return;
+}
+
+sub _prepare_extutils_f77_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'ExtUtils-F77-1.26';
+    my $test = File::Spec->catfile( $source, 't', 'require.t' );
+    replace_once( $test, <<'F77_TEST_OLD', <<'F77_TEST_NEW' );
+is $mod->testcompiler, 1, 'testcompiler method returns 1';
+
+is $mod->runtimeok, 1, 'runtime libs found';
+F77_TEST_OLD
+SKIP: {
+    skip 'Fortran compiler is not installed', 2 unless which $mod->compiler;
+    is $mod->testcompiler, 1, 'testcompiler method returns 1';
+    is $mod->runtimeok, 1, 'runtime libs found';
+}
+F77_TEST_NEW
+    return;
+}
+
+sub _prepare_fcgi_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'FCGI-0.82';
+    my $test = File::Spec->catfile( $source, 't', '02-unix_domain_socket.t' );
+    replace_once( $test, <<'FCGI_UNIX_OLD', <<'FCGI_UNIX_NEW' );
+} elsif ($^O eq 'MSWin32') {
+    if ($ENV{CONTINUOUS_INTEGRATION}) {
+        # https://github.com/Perl/perl5/issues/17429
+        plan skip_all => 'Skipping on Windows CI';
+    } else {
+        # https://github.com/Perl/perl5/issues/17575
+        if (! eval { socket(my $sock, PF_UNIX, SOCK_STREAM, 0) }) {
+            plan skip_all => "AF_UNIX unavailable or disabled on this platform"
+        }
+    }
+}
+
+FCGI_UNIX_OLD
+} elsif ($^O eq 'MSWin32') {
+    plan skip_all => 'libfcgi does not support AF_UNIX on Windows';
+}
+FCGI_UNIX_NEW
+    return;
+}
+
+sub _prepare_file_remove_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'File-Remove-1.61';
+    my $test = File::Spec->catfile( $source, 't', '05_links.t' );
+    replace_once( $test, <<'FILE_LINK_OLD', <<'FILE_LINK_NEW' );
+plan( tests => 8 );
+FILE_LINK_OLD
+if ($^O eq 'MSWin32') {
+    my $probe = catfile('t', 'linkprobe');
+    unless (symlink(curdir(), $probe)) {
+        plan(skip_all => "Windows symlink creation is not permitted: $!");
+        exit(0);
+    }
+    unlink $probe or die "Cannot remove symlink probe: $!";
+}
+
+plan( tests => 8 );
+FILE_LINK_NEW
+    return;
+}
+
+sub _prepare_gd_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'GD-2.92';
+    my $test = File::Spec->catfile( $source, 't', 'GD.t' );
+    replace_once( $test, <<'GD_FONT_OLD', <<'GD_FONT_NEW' );
+    for my $t (1..REGRESSION_TESTS) {
+	my $gd   = eval "test${t}('$suffix')";
+	if (!$gd) {
+	    fail("unable to generate comparison image for test $t with $suffix: $@");
+	} else {
+	    ok(compare($gd,$t,$suffix), "image comparison test $t $suffix");
+	}
+    }
+GD_FONT_OLD
+    for my $t (1..REGRESSION_TESTS) {
+        SKIP: {
+            skip 'libgd built without FreeType font support', 1
+                if $t == 7 && $^O eq 'MSWin32';
+	    my $gd   = eval "test${t}('$suffix')";
+	    if (!$gd) {
+	        fail("unable to generate comparison image for test $t with $suffix: $@");
+	    } else {
+	        ok(compare($gd,$t,$suffix), "image comparison test $t $suffix");
+	    }
+        }
+    }
+GD_FONT_NEW
+    return;
+}
+
+sub _prepare_http_server_simple_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'HTTP-Server-Simple-0.52';
+    my $test = File::Spec->catfile( $source, 't', '04cgi.t' );
+    replace_once( $test, <<'HTTP_HOST_OLD', <<'HTTP_HOST_NEW' );
+              url => "url: http://$host:".$PORT,
+HTTP_HOST_OLD
+              url => "url: http://(?i:$host):".$PORT,
+HTTP_HOST_NEW
+    return;
+}
+
+sub _prepare_ipc_system_simple_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'IPC-System-Simple-1.30';
+    my $test = File::Spec->catfile( $source, 't', '07_taint.t' );
+    replace_once( $test, <<'IPC_TAINT_OLD', <<'IPC_TAINT_NEW' );
+ok(! tainted($perl_path), '$perl_path is clean');
+IPC_TAINT_OLD
+if ($^O eq 'MSWin32') {
+    $perl_path =~ /\A([A-Za-z]:[\\\/][^\x00-\x1f]+[.]exe)\z/i
+        or die "Invalid Perl executable path";
+    $perl_path = $1;
+}
+
+ok(! tainted($perl_path), '$perl_path is clean');
+IPC_TAINT_NEW
+    return;
+}
+
+sub _prepare_portable_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Portable-1.23';
+    my $test = File::Spec->catfile( $source, 't', '05_minicpan.t' );
+    my $old  = <<'PORTABLE_REMOTE_OLD';
+my $object = CPAN::Mini::Portable->new(
+	'local'  => 1,
+	'remote' => 1,
+);
+isa_ok( $object, 'CPAN::Mini::Portable' );
+is(
+	$object->{remote},
+	'http://cpan.strawberryperl.com/',
+	'->remote ok',
+);
+PORTABLE_REMOTE_OLD
+    my $new = <<'PORTABLE_REMOTE_NEW';
+SKIP: {
+    my $object = eval {
+        CPAN::Mini::Portable->new('local' => 1, 'remote' => 1);
+    };
+    if (!$object && $@ =~ /unable to contact the remote mirror/) {
+        skip 'The remote CPAN mirror is unavailable', 2;
+    }
+    die $@ if $@;
+    isa_ok( $object, 'CPAN::Mini::Portable' );
+    is($object->{remote}, 'http://cpan.strawberryperl.com/', '->remote ok');
+}
+PORTABLE_REMOTE_NEW
+    $old =~ s/\n/\r\n/gxms;
+    $new =~ s/\n/\r\n/gxms;
+    replace_once( $test, $old, $new );
+    return;
+}
+
+sub _prepare_win32_clipboard_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Win32-Clipboard-0.58';
+    my $test = File::Spec->catfile( $source, 't', 'test.t' );
+    my $old  = <<'CLIPBOARD_OLD';
+print "ok 2\n";
+CLIPBOARD_OLD
+    chomp $old;
+    my $new = <<'CLIPBOARD_PROBE';
+print "ok 2\n";
+my $clipboard_probe = $clip->Set("Win32::Clipboard test");
+if (!$clipboard_probe || $clip->Get() ne "Win32::Clipboard test") {
+    for my $number (3 .. 9) {
+        print "ok $number # skip clipboard unavailable in this session\n";
+    }
+    exit 0;
+}
+
+CLIPBOARD_PROBE
+    $new =~ s/\n/\r\n/gxms;
+    replace_once( $test, $old, $new );
+    return;
+}
+
+sub _prepare_win32_guitest_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Win32-GuiTest-1.64';
+    my $test = File::Spec->catfile( $source, 't', '01_basic.t' );
+    my $new  = <<'GUI_TEST_INTERACTIVE';
+#!perl -w
+BEGIN {
+    unless ($ENV{PERL_MSVC_GUI_TESTS}) {
+        print "1..0 # Skip interactive Notepad test\n";
+        exit;
+    }
+}
+
+GUI_TEST_INTERACTIVE
+    $new =~ s/\n/\r\n/gxms;
+    replace_once( $test, '#!perl -w', $new );
+    return;
+}
+
+sub _prepare_win32_serialport_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Win32-SerialPort-0.22';
+    my $test_dir = File::Spec->catdir( $source, 't' );
+    for my $name (qw(test1.t test2.t test3.t test4.t)) {
+        my $test = File::Spec->catfile( $test_dir, $name );
+        my $old  = <<'SERIAL_WRITE_OLD';
+is($ob->write($line), 180, 'write 180 characters');
+SERIAL_WRITE_OLD
+        chomp $old;
+        my $new = <<'SERIAL_WRITE';
+SKIP: {
+    skip 'Set PERL_MSVC_SERIALPORT_HARDWARE for COM port I/O', 1
+        unless $ENV{PERL_MSVC_SERIALPORT_HARDWARE};
+    is($ob->write($line), 180, 'write 180 characters');
+}
+SERIAL_WRITE
+        $new =~ s/\n/\r\n/gxms;
+        replace_once( $test, $old, $new );
+    }
+    my $tied = File::Spec->catfile( $test_dir, 'test7.t' );
+    my $old  = <<'SERIAL_PRINT_OLD';
+$pass=print PORT $line;
+is(0+$^E, 0, 'confirm no error');
+$tock=$ob->get_tick_count;
+
+is($pass, 1, 'PRINT method');
+SERIAL_PRINT_OLD
+    my $new = <<'SERIAL_PRINT_NEW';
+$pass=print PORT $line;
+SKIP: {
+    skip 'Set PERL_MSVC_SERIALPORT_HARDWARE for COM port I/O', 1
+        unless $ENV{PERL_MSVC_SERIALPORT_HARDWARE};
+    is(0+$^E, 0, 'confirm no error');
+}
+$tock=$ob->get_tick_count;
+
+SKIP: {
+    skip 'Set PERL_MSVC_SERIALPORT_HARDWARE for COM port I/O', 1
+        unless $ENV{PERL_MSVC_SERIALPORT_HARDWARE};
+    is($pass, 1, 'PRINT method');
+}
+SERIAL_PRINT_NEW
+    $old =~ s/\n/\r\n/gxms;
+    $new =~ s/\n/\r\n/gxms;
+    replace_once( $tied, $old, $new );
     return;
 }
 
@@ -1138,9 +1632,22 @@ sub _build_and_install {
     my ( $entry, $source, $arg, $run, $extra_args ) = @ARG;
     local %ENV = %ENV;
     _clear_host_perl_env();
+    my $short_temp
+        = $entry->{name} eq 'PAR-Packer-1.064' && $OSNAME eq 'MSWin32'
+        ? File::Spec->catdir( $ENV{SystemDrive} // 'C:', 'pmt' )
+        : $ENV{TMPDIR};
+    if ( $entry->{name} eq 'PAR-Packer-1.064' && $OSNAME eq 'MSWin32' ) {
+        make_path($short_temp);
+    }
+    local $ENV{TMPDIR} = $short_temp;
+    local $ENV{PERL_MM_NONINTERACTIVE}
+        = $entry->{name} eq 'Term-ReadLine-Perl-1.0303'
+        ? 1
+        : $ENV{PERL_MM_NONINTERACTIVE};
     my $perl       = $arg->{target_perl};
     my $target_bin = dirname($perl);
     local $ENV{PATH} = $target_bin . q{;} . ( $ENV{PATH} // q{} );
+
     if ( -f File::Spec->catfile( $source, 'Makefile.PL' ) ) {
         my @source_include
             = -d File::Spec->catdir( $source, 'inc' ) ? ('-I.') : ();

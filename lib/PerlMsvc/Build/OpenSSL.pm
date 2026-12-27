@@ -115,6 +115,7 @@ sub _required_path {
 
 sub _check_revision {
     my ($source) = @ARG;
+    local $ENV{GIT_CONFIG_COUNT} = 0;
     open my $fh, q{-|}, 'git', '-C', $source, 'rev-parse', 'HEAD'
         or croak "Cannot inspect OpenSSL revision: $OS_ERROR";
     my $revision = <$fh>;

@@ -36,6 +36,9 @@ main();
 
 sub main {
     parse_options();
+    my @locale_keys = grep {/\A(?:LANG|LC_)/xms} keys %ENV;
+    local @ENV{@locale_keys} = @ENV{@locale_keys};
+    delete @ENV{@locale_keys};
     if ( $target eq 'msi' ) {
         verify_stage( $stage, $out );
         build_msi( $root, $out, $stage );
