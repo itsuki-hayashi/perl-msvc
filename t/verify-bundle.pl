@@ -2,6 +2,8 @@ package main;
 
 use strict;
 use warnings;
+use Cwd        qw(getcwd);
+use File::Temp qw(tempdir);
 
 require HTTP::Tiny;
 require LWP::UserAgent;
@@ -27,12 +29,16 @@ require Log::Log4perl;
 require Term::ReadKey;
 require Term::ReadLine;
 require Test::Simple;
+require Test::Differences;
 require Test2::Suite;
 require Getopt::Long;
 require Type::Tiny;
 {
     local $ENV{NYTPROF} = 'start=no';
     require Devel::NYTProf;
+    die "Devel::NYTProf has no zlib compression support\n"
+        if Devel::NYTProf::Constants::NYTP_DEFAULT_COMPRESSION() != 6
+        || Devel::NYTProf::Constants::NYTP_ZLIB_VERSION() eq '0';
 }
 require AnyEvent;
 require Dancer2;
@@ -53,6 +59,7 @@ require FFI::Platypus;
 require XML::Parser;
 
 verify_pdl();
+verify_nytprof_zlib();
 
 my $term = Term::ReadLine->new('Perl MSVC bundle test');
 die "GNU ReadLine backend unavailable\n"
@@ -132,6 +139,52 @@ sub verify_pdl {
         'complex arc cosine real' );
     assert_close( $arc_cosine->im->sclr, -2.30550903124348,
         'complex arc cosine imaginary' );
+    return;
+}
+
+sub verify_nytprof_zlib {
+    require Devel::NYTProf::Data;
+    require Devel::NYTProf::ReadStream;
+
+    my $old_dir  = getcwd();
+    my $temp_dir = tempdir( CLEANUP => 1 );
+    chdir $temp_dir
+        or die "Cannot enter NYTProf test directory $temp_dir: $!\n";
+
+    local $ENV{NYTPROF} = 'file=nytprof-zlib-smoke.out:compress=6:start=init';
+    local $ENV{PERL5LIB} = undef;
+
+    open my $workload, '>', 'workload.pl'
+        or die "Cannot create NYTProf workload: $!\n";
+    print {$workload}
+        'my $sum = 0; $sum += $_ for 1 .. 1000; die 1 unless $sum == 500500;',
+        "\n";
+    close $workload or die "Cannot close NYTProf workload: $!\n";
+
+    my $status = system $^X, '-d:NYTProf', 'workload.pl';
+    die "Profiled Perl failed with status $status\n" if $status != 0;
+
+    my ( $compressed, $after_compression ) = ( 0, 0 );
+    Devel::NYTProf::ReadStream::for_chunks(
+        sub {
+            my ($tag) = @_;
+            $compressed        = 1 if $tag eq 'START_DEFLATE';
+            $after_compression = 1 if $compressed && $tag eq 'PID_START';
+        },
+        filename => 'nytprof-zlib-smoke.out',
+        quiet    => 1,
+    );
+    die "NYTProf did not write a compressed profile section\n"
+        unless $compressed;
+    die "NYTProf could not read compressed profile data\n"
+        unless $after_compression;
+
+    my $profile = Devel::NYTProf::Data->new(
+        { filename => 'nytprof-zlib-smoke.out', quiet => 1 } );
+    my @files = $profile->all_fileinfos;
+    die "NYTProf compressed profile has no file data\n" unless @files;
+
+    chdir $old_dir or die "Cannot return to $old_dir: $!\n";
     return;
 }
 

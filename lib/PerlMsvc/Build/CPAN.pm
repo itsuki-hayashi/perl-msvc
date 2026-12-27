@@ -109,6 +109,17 @@ sub _build_native_entry {
             );
         };
     }
+    elsif ( $kind eq 'zlib' ) {
+        require PerlMsvc::Build::Zlib;
+        $options = PerlMsvc::Build::Zlib::build_options( prefix => $prefix );
+        $bundle  = sub {
+            PerlMsvc::Build::Zlib::verify_nytprof(
+                stage   => $arg->{stage},
+                source  => $source,
+                version => '1.4',
+            );
+        };
+    }
     else {
         require PerlMsvc::Build::Database;
         $options = PerlMsvc::Build::Database::dbd_build_options(
@@ -157,6 +168,10 @@ sub _prepare_source {
             source => $source,
         );
     }
+    elsif ( $entry->{name} eq 'Devel-NYTProf-6.16' ) {
+        require PerlMsvc::Build::Zlib;
+        PerlMsvc::Build::Zlib::prepare_nytprof_source( source => $source, );
+    }
     return;
 }
 
@@ -203,7 +218,8 @@ sub _validate_lock_entry {
             unless $entry->{native} eq 'postgresql'
             || $entry->{native} eq 'mysql'
             || $entry->{native} eq 'expat'
-            || $entry->{native} eq 'libffi';
+            || $entry->{native} eq 'libffi'
+            || $entry->{native} eq 'zlib';
     }
     return;
 }

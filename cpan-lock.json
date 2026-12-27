@@ -2802,16 +2802,49 @@
          "version" : "2.07"
       },
       {
+         "archive" : "Algorithm-Diff-1.201.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Algorithm-Diff-1.201",
+         "sha256" : "0022da5982645d9ef0207f3eb9ef63e70e9713ed2340ed7b3850779b0d842a7d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Algorithm-Diff-1.201.tar.gz",
+         "version" : "1.201"
+      },
+      {
+         "archive" : "Text-Diff-1.46.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Text-Diff-1.46",
+         "sha256" : "3fc983e3140fa2580250bbcf2b52e2acbdbc5abda4374c3be78235905d8ca8eb",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Text-Diff-1.46.tar.gz",
+         "version" : "1.46"
+      },
+      {
+         "archive" : "Test-Differences-0.73.tar.gz",
+         "license" : [
+            "unknown",
+            "artistic_1",
+            "gpl_1"
+         ],
+         "name" : "Test-Differences-0.73",
+         "sha256" : "3c113f4e25c38323a3fe5992d30c337264d00ef872aecfd2d9431ca8ea0083e2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DC/DCANTRELL/Test-Differences-0.73.tar.gz",
+         "version" : "0.73"
+      },
+      {
          "archive" : "Devel-NYTProf-6.16.tar.gz",
          "license" : [
             "perl_5"
          ],
-         "makefile_args" : [
-            "--nozlib"
-         ],
          "name" : "Devel-NYTProf-6.16",
+         "native" : "zlib",
          "sha256" : "c5553739fbcdf0699df47554fc5e32c4e68ca7876511eef7aceffb6db27badda",
-         "test" : false,
+         "test" : true,
          "url" : "https://cpan.metacpan.org/authors/id/J/JK/JKEENAN/Devel-NYTProf-6.16.tar.gz",
          "version" : "6.16"
       },

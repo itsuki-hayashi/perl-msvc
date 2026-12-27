@@ -74,6 +74,7 @@ sub build_bundled_modules {
     require PerlMsvc::Build::Database;
     require PerlMsvc::Build::Expat;
     require PerlMsvc::Build::FFI;
+    require PerlMsvc::Build::Zlib;
     require PerlMsvc::Build::CPAN;
     require PerlMsvc::Build::ReadLine;
     my $openssl_prefix
@@ -110,6 +111,12 @@ sub build_bundled_modules {
         run   => \&run_in,
     );
     $client_prefixes->{libffi} = PerlMsvc::Build::FFI::prepare_libffi(
+        root  => $root,
+        out   => $out,
+        stage => $stage,
+        run   => \&run_in,
+    );
+    $client_prefixes->{zlib} = PerlMsvc::Build::Zlib::prepare_zlib(
         root  => $root,
         out   => $out,
         stage => $stage,
