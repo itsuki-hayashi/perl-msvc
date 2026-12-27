@@ -2,6 +2,12 @@ package PerlMsvc::Build::Native;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub SHA256_BITS ()               { return 256; }
+sub SHARED_WRITABLE_FILE_MODE () { return oct '666'; }
+sub AT_SIGN ()                   { return q{@}; }
+sub BACKSLASH ()                 { return q{\\}; }
+our $VERSION = '0.1.0';
 
 use Archive::Tar          ();
 use Carp                  qw(croak);
@@ -30,13 +36,18 @@ my %preparers = (
 );
 
 sub prepare_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage entry target_perl openssl_prefix run)) {
-        croak "Missing $key for native CPAN build" unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for native CPAN build";
+        }
     }
-    croak 'run must be a code reference' unless ref $arg{run} eq 'CODE';
-    croak 'Invalid CPAN entry for native build'
-        unless ref $arg{entry} eq 'HASH';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'run must be a code reference';
+    }
+    if ( !( ref $arg{entry} eq 'HASH' ) ) {
+        croak 'Invalid CPAN entry for native build';
+    }
     my $kind    = $arg{entry}{native} // croak 'Missing native kind';
     my $prepare = $preparers{$kind}
         or croak "Unsupported native kind $kind";
@@ -44,7 +55,7 @@ sub prepare_for_entry {
     my $work   = File::Spec->catdir( $arg{out}, 'work', 'native' );
     my $prefix = File::Spec->catdir( $work,     $kind );
     my $key    = join q{|}, $kind, File::Spec->rel2abs( $arg{stage} );
-    unless ( $prepared{$key} ) {
+    if ( !( $prepared{$key} ) ) {
         $prepare->( \%arg, $work, $prefix );
         $prepared{$key} = 1;
     }
@@ -67,7 +78,7 @@ sub prepare_for_entry {
             env    => {
                 LIBLZMA_INCLUDE => File::Spec->catdir( $prefix, 'include' ),
                 LIBLZMA_LIB     => File::Spec->catdir( $prefix, 'lib' ),
-                PATH            => File::Spec->catdir( $prefix, 'bin' ) . ';'
+                PATH            => File::Spec->catdir( $prefix, 'bin' ) . q{;}
                     . ( $ENV{PATH} // q{} ),
             },
             unset_env     => [],
@@ -87,7 +98,7 @@ sub prepare_for_entry {
             DB_FILE_INCLUDE    => $include,
             DB_FILE_LIB        => $lib,
             DB_FILE_NAME       => '-llibdb53',
-            PATH               => $bin . ';' . ( $ENV{PATH} // q{} ),
+            PATH               => $bin . q{;} . ( $ENV{PATH} // q{} ),
         },
         unset_env     => [],
         makefile_args => [],
@@ -95,16 +106,19 @@ sub prepare_for_entry {
 }
 
 sub bundle_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(stage entry prefix)) {
-        croak "Missing $key for native DLL bundling"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for native DLL bundling";
+        }
     }
-    croak 'Invalid CPAN entry for native DLL bundling'
-        unless ref $arg{entry} eq 'HASH';
+    if ( !( ref $arg{entry} eq 'HASH' ) ) {
+        croak 'Invalid CPAN entry for native DLL bundling';
+    }
     my $kind = $arg{entry}{native} // croak 'Missing native kind';
-    croak "Unsupported native kind $kind"
-        unless $preparers{$kind};
+    if ( !( $preparers{$kind} ) ) {
+        croak "Unsupported native kind $kind";
+    }
     if ( $kind eq 'xz' ) {
         return _bundle_xz(%arg);
     }
@@ -117,23 +131,29 @@ sub bundle_for_entry {
     _check_berkeley_db( $arg{prefix} );
     my $name = $arg{entry}{name} // croak 'Missing CPAN distribution name';
     my $module
-        = $name =~ /\ADB_File-/x    ? 'DB_File'
-        : $name =~ /\ABerkeleyDB-/x ? 'BerkeleyDB'
+        = $name =~ /\ADB_File-/xms    ? 'DB_File'
+        : $name =~ /\ABerkeleyDB-/xms ? 'BerkeleyDB'
         :         croak "No Berkeley DB XS mapping for $name";
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]\Q$module\E[\\/]\Q$module\E\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]\Q$module\E[\\/]\Q$module\E[.]dll\z}ixms
+                    )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak "Expected one $module XS DLL, found " . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak "Expected one $module XS DLL, found " . scalar @xs;
+    }
     my $source = File::Spec->catfile( $arg{prefix}, 'bin', 'libdb53.dll' );
     my $dest   = File::Spec->catfile( dirname( $xs[0] ), 'libdb53.dll' );
     _copy_required( $source, $dest );
@@ -141,25 +161,32 @@ sub bundle_for_entry {
 }
 
 sub _bundle_xz {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     _check_xz( $arg{prefix} );
     my $name = $arg{entry}{name} // croak 'Missing CPAN distribution name';
-    croak "No liblzma XS mapping for $name"
-        unless $name =~ /\ACompress-Raw-Lzma-/x;
+    if ( !( $name =~ /\ACompress-Raw-Lzma-/xms ) ) {
+        croak "No liblzma XS mapping for $name";
+    }
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]Compress[\\/]Raw[\\/]Lzma[\\/]Lzma\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]Compress[\\/]Raw[\\/]Lzma[\\/]Lzma[.]dll\z}ixms
+                    )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak 'Expected one Compress::Raw::Lzma XS DLL, found ' . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak 'Expected one Compress::Raw::Lzma XS DLL, found ' . scalar @xs;
+    }
     my $source = File::Spec->catfile( $arg{prefix}, 'bin', 'liblzma.dll' );
     my $dest   = File::Spec->catfile( dirname( $xs[0] ), 'liblzma.dll' );
     _copy_required( $source, $dest );
@@ -167,17 +194,18 @@ sub _bundle_xz {
 }
 
 sub _xml2_options {
-    my ( $prefix, $entry ) = @_;
+    my ( $prefix, $entry ) = @ARG;
     my $name = $entry->{name} // croak 'Missing CPAN distribution name';
-    croak "No libxml2 build mapping for $name"
-        unless $name =~ /\A(?:Alien-Libxml2|XML-LibXML)-/x;
+    if ( !( $name =~ /\A(?:Alien-Libxml2|XML-LibXML)-/xms ) ) {
+        croak "No libxml2 build mapping for $name";
+    }
     my $bin = File::Spec->catdir( $prefix, 'bin' );
     my $pkg = File::Spec->catdir( $prefix, 'lib', 'pkgconfig' );
     return {
         prefix => $prefix,
         env    => {
-            PATH            => $bin . ';' . ( $ENV{PATH}            // q{} ),
-            PKG_CONFIG_PATH => $pkg . ';' . ( $ENV{PKG_CONFIG_PATH} // q{} ),
+            PATH            => $bin . q{;} . ( $ENV{PATH}            // q{} ),
+            PKG_CONFIG_PATH => $pkg . q{;} . ( $ENV{PKG_CONFIG_PATH} // q{} ),
         },
         unset_env     => [qw(VCPKG_ROOT VCPKG_DEFAULT_TRIPLET)],
         makefile_args => [],
@@ -185,10 +213,11 @@ sub _xml2_options {
 }
 
 sub _xslt_options {
-    my ( $prefix, $arg ) = @_;
+    my ( $prefix, $arg ) = @ARG;
     my $name = $arg->{entry}{name} // croak 'Missing CPAN distribution name';
-    croak "No libxslt build mapping for $name"
-        unless $name =~ /\AXML-LibXSLT-/x;
+    if ( !( $name =~ /\AXML-LibXSLT-/xms ) ) {
+        croak "No libxslt build mapping for $name";
+    }
     my $xml = File::Spec->catdir( $arg->{out}, 'work', 'native', 'libxml2' );
     _check_libxml2($xml);
     my $inc = join q{ },
@@ -201,7 +230,7 @@ sub _xslt_options {
     return {
         prefix => $prefix,
         env    => {
-            PATH => join( ';',
+            PATH => join( q{;},
                 File::Spec->catdir( $prefix, 'bin' ),
                 File::Spec->catdir( $xml,    'bin' ),
                 ( $ENV{PATH} // q{} ) ),
@@ -212,16 +241,17 @@ sub _xslt_options {
 }
 
 sub _ssh2_options {
-    my ( $prefix, $arg ) = @_;
+    my ( $prefix, $arg ) = @ARG;
     my $name = $arg->{entry}{name} // croak 'Missing CPAN distribution name';
-    croak "No libssh2 build mapping for $name"
-        unless $name =~ /\ANet-SSH2-/x;
+    if ( !( $name =~ /\ANet-SSH2-/xms ) ) {
+        croak "No libssh2 build mapping for $name";
+    }
     my $staged
         = File::Spec->catdir( $arg->{stage}, 'site', 'native', 'libssh2' );
     return {
         prefix => $prefix,
         env    => {
-            PATH => File::Spec->catdir( $prefix, 'bin' ) . ';'
+            PATH => File::Spec->catdir( $prefix, 'bin' ) . q{;}
                 . ( $ENV{PATH} // q{} ),
         },
         unset_env     => [qw(LIBSSH2_INC LIBSSH2_LIB LIBSSH2_LDARGS)],
@@ -233,25 +263,31 @@ sub _ssh2_options {
 }
 
 sub _bundle_ssh2 {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     _check_libssh2( $arg{prefix} );
     my $name = $arg{entry}{name} // croak 'Missing CPAN distribution name';
-    croak "No libssh2 XS mapping for $name"
-        unless $name =~ /\ANet-SSH2-/x;
+    if ( !( $name =~ /\ANet-SSH2-/xms ) ) {
+        croak "No libssh2 XS mapping for $name";
+    }
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]Net[\\/]SSH2[\\/]SSH2\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]Net[\\/]SSH2[\\/]SSH2[.]dll\z}ixms )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak 'Expected one Net::SSH2 XS DLL, found ' . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak 'Expected one Net::SSH2 XS DLL, found ' . scalar @xs;
+    }
     my $dest_dir = dirname( $xs[0] );
     for my $name (qw(libssh2.dll libcrypto-3-x64.dll)) {
         _copy_required(
@@ -263,31 +299,37 @@ sub _bundle_ssh2 {
 }
 
 sub _bundle_xml {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $name  = $arg{entry}{name} // croak 'Missing CPAN distribution name';
     my $kind  = $arg{entry}{native};
-    if ( $name =~ /\AAlien-Libxml2-/x && $kind eq 'libxml2' ) {
+    if ( $name =~ /\AAlien-Libxml2-/xms && $kind eq 'libxml2' ) {
         return _patch_alien_libxml2(%arg);
     }
     my $module
-        = $name =~ /\AXML-LibXML-/x  ? 'LibXML'
-        : $name =~ /\AXML-LibXSLT-/x ? 'LibXSLT'
-        :                              croak "No XML XS mapping for $name";
+        = $name =~ /\AXML-LibXML-/xms  ? 'LibXML'
+        : $name =~ /\AXML-LibXSLT-/xms ? 'LibXSLT'
+        :                                croak "No XML XS mapping for $name";
     my $xs_name = $module eq 'LibXSLT' ? 'LibXSLT.xs' : 'LibXML';
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]XML[\\/]\Q$module\E[\\/]\Q$xs_name\E\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]XML[\\/]\Q$module\E[\\/]\Q$xs_name\E[.]dll\z}ixms
+                    )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak "Expected one XML::$module XS DLL, found " . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak "Expected one XML::$module XS DLL, found " . scalar @xs;
+    }
     my $xml
         = $kind eq 'libxml2'
         ? $arg{prefix}
@@ -302,7 +344,7 @@ sub _bundle_xml {
             File::Spec->catfile( $arg{prefix}, 'bin', 'libexslt.dll' );
     }
     for my $source (@sources) {
-        my ($filename) = $source =~ m{([^\\/]+)\z}x;
+        my ($filename) = $source =~ m{([^\\/]+)\z}xms;
         my $dest = File::Spec->catfile( dirname( $xs[0] ), $filename );
         _copy_required( $source, $dest );
     }
@@ -310,21 +352,24 @@ sub _bundle_xml {
 }
 
 sub _patch_alien_libxml2 {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $module = File::Spec->catfile( $arg{stage}, 'site', 'lib',
         'Alien', 'Libxml2.pm' );
-    croak "Missing Alien::Libxml2 module $module" unless -s $module;
-    open my $fh, '<:raw', $module or croak "Cannot read $module: $!";
-    local $/ = undef;
+    if ( !( -s $module ) ) {
+        croak "Missing Alien::Libxml2 module $module";
+    }
+    open my $fh, '<:raw', $module or croak "Cannot read $module: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $module: $!";
-    unless ( $body =~ /sub\s+_msvc_native_prefix\b/x ) {
+    close $fh or croak "Cannot close $module: $OS_ERROR";
+    if ( !( $body =~ /sub\s+_msvc_native_prefix\b/xms ) ) {
         my $root
             = dirname( dirname( dirname( dirname( $arg{prefix} ) ) ) );
         my $patch = File::Spec->catfile( $root, 'patches',
             'Alien-Libxml2-0.20-relocatable.patch' );
-        croak "Missing Alien::Libxml2 relocation patch $patch"
-            unless -s $patch;
+        if ( !( -s $patch ) ) {
+            croak "Missing Alien::Libxml2 relocation patch $patch";
+        }
         my $relative = File::Spec->abs2rel(
             File::Spec->catdir( $arg{stage}, 'site', 'lib' ), $root );
         $relative =~ tr{\\}{/};
@@ -338,21 +383,25 @@ sub _patch_alien_libxml2 {
 }
 
 sub _sanitize_alien_xml_metadata {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $path = File::Spec->catfile(
         $arg{stage}, 'site', 'lib',           'auto',
         'share',     'dist', 'Alien-Libxml2', '_alien',
         'alien.json'
     );
-    open my $in, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    open my $in, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$in>;
-    close $in or croak "Cannot close $path: $!";
+    close $in or croak "Cannot close $path: $OS_ERROR";
     my $data = eval { decode_json($body) }
-        or croak "Invalid Alien::Libxml2 metadata $path: $@";
-    croak 'Alien::Libxml2 did not select the pinned system library'
-        unless ( $data->{install_type} // q{} ) eq 'system'
-        && ( $data->{version} // q{} ) =~ /\A2\.14\.6\s*\z/x;
+        or croak "Invalid Alien::Libxml2 metadata $path: $EVAL_ERROR";
+    if (!(     ( $data->{install_type} // q{} ) eq 'system'
+            && ( $data->{version} // q{} ) =~ /\A2[.]14[.]6\s*\z/xms
+        )
+        )
+    {
+        croak 'Alien::Libxml2 did not select the pinned system library';
+    }
 
     if (   ( $data->{cflags} // q{} ) ne q{}
         || ( $data->{libs} // q{} ) ne q{} )
@@ -360,25 +409,31 @@ sub _sanitize_alien_xml_metadata {
         my $prefix = lc _cmake_path( $arg{prefix} );
         for my $key (qw(cflags libs)) {
             my $value = lc _cmake_path( $data->{$key} // q{} );
-            croak "Alien::Libxml2 $key uses a different library"
-                if index( $value, $prefix ) < 0;
+            if ( index( $value, $prefix ) < 0 ) {
+                croak "Alien::Libxml2 $key uses a different library";
+            }
         }
     }
     for my $key (qw(cflags cflags_static libs libs_static prefix)) {
         $data->{$key} = q{};
     }
-    $data->{legacy}{original_prefix} = q{}
-        if ref $data->{legacy} eq 'HASH';
-    chmod 0666, $path or croak "Cannot make $path writable: $!";
-    open my $out, '>:raw', $path or croak "Cannot write $path: $!";
-    print {$out} JSON::PP->new->canonical->pretty->encode($data)
-        or croak "Cannot write $path: $!";
-    close $out or croak "Cannot close $path: $!";
+    if ( ref $data->{legacy} eq 'HASH' ) {
+        $data->{legacy}{original_prefix} = q{};
+    }
+    chmod SHARED_WRITABLE_FILE_MODE, $path
+        or croak "Cannot make $path writable: $OS_ERROR";
+    my $encoder = JSON::PP->new;
+    $encoder->canonical;
+    $encoder->pretty;
+    open my $out, '>:raw', $path or croak "Cannot write $path: $OS_ERROR";
+    print {$out} $encoder->encode($data)
+        or croak "Cannot write $path: $OS_ERROR";
+    close $out or croak "Cannot close $path: $OS_ERROR";
     return;
 }
 
 sub _prepare_berkeley_db {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $lock_file = File::Spec->catfile( $arg->{root}, 'native-lock.json' );
     my $entry     = _read_berkeley_db_entry($lock_file);
     my $cache     = File::Spec->catdir( $arg->{out}, 'native-cache' );
@@ -434,7 +489,7 @@ sub _prepare_berkeley_db {
 }
 
 sub _prepare_xz {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $lock_file = File::Spec->catfile( $arg->{root}, 'native-lock.json' );
     my $entry     = _read_xz_entry($lock_file);
     my $cache     = File::Spec->catdir( $arg->{out}, 'native-cache' );
@@ -491,13 +546,15 @@ sub _prepare_xz {
 }
 
 sub _prepare_libxml2 {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $lock_file = File::Spec->catfile( $arg->{root}, 'native-lock.json' );
     my $entry = _read_gnome_entry( $lock_file, 'libxml2', '2.14.6', '2.14' );
     my $zlib  = File::Spec->catdir( $work, 'zlib' );
     for my $name (qw(include/zlib.h lib/zlib.lib)) {
-        my $file = File::Spec->catfile( $zlib, split m{/}x, $name );
-        croak "Missing libxml2 build dependency $file" unless -s $file;
+        my $file = File::Spec->catfile( $zlib, split m{/}xms, $name );
+        if ( !( -s $file ) ) {
+            croak "Missing libxml2 build dependency $file";
+        }
     }
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path( $work, $cache );
@@ -547,7 +604,7 @@ sub _prepare_libxml2 {
 }
 
 sub _prepare_libxslt {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     prepare_for_entry( %{$arg},
         entry => { name => 'XML-LibXML-2.0213', native => 'libxml2' }, );
     my $lock_file = File::Spec->catfile( $arg->{root}, 'native-lock.json' );
@@ -602,21 +659,25 @@ sub _prepare_libxslt {
 }
 
 sub _prepare_libssh2 {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $lock_file = File::Spec->catfile( $arg->{root}, 'native-lock.json' );
     my $entry     = _read_libssh2_entry($lock_file);
     my $zlib      = File::Spec->catdir( $work, 'zlib' );
     for my $name (qw(include/zlib.h lib/zlib.lib)) {
-        my $file = File::Spec->catfile( $zlib, split m{/}x, $name );
-        croak "Missing libssh2 build dependency $file" unless -s $file;
+        my $file = File::Spec->catfile( $zlib, split m{/}xms, $name );
+        if ( !( -s $file ) ) {
+            croak "Missing libssh2 build dependency $file";
+        }
     }
     my $openssl = $arg->{openssl_prefix};
     for my $name (
         qw(include/openssl/crypto.h lib/libssl.lib lib/libcrypto.lib bin/libcrypto-3-x64.dll)
         )
     {
-        my $file = File::Spec->catfile( $openssl, split m{/}x, $name );
-        croak "Missing libssh2 build dependency $file" unless -s $file;
+        my $file = File::Spec->catfile( $openssl, split m{/}xms, $name );
+        if ( !( -s $file ) ) {
+            croak "Missing libssh2 build dependency $file";
+        }
     }
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path( $work, $cache );
@@ -698,10 +759,12 @@ sub _prepare_libssh2 {
 }
 
 sub _patch_berkeley_db {
-    my ( $source, $arg ) = @_;
+    my ( $source, $arg ) = @ARG;
     my $patch = File::Spec->catfile( $arg->{root}, 'patches',
         'berkeley-db-5.3.28-msvc-v145.patch' );
-    croak "Missing Berkeley DB MSVC patch $patch" unless -s $patch;
+    if ( !( -s $patch ) ) {
+        croak "Missing Berkeley DB MSVC patch $patch";
+    }
     my $relative = File::Spec->abs2rel( $source, $arg->{root} );
     $relative =~ tr{\\}{/};
     local $ENV{GIT_CONFIG_COUNT} = 0;
@@ -715,157 +778,207 @@ sub _patch_berkeley_db {
 }
 
 sub _read_berkeley_db_entry {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @entries
-        = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq 'berkeley-db' }
-        @{ $lock->{libraries} };
-    croak 'Native lock needs exactly one Berkeley DB entry'
-        unless @entries == 1;
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @entries = grep {
+        ref $ARG eq 'HASH'
+            && ( $ARG->{id} // q{} ) eq 'berkeley-db'
+    } @{ $lock->{libraries} };
+    if ( !( @entries == 1 ) ) {
+        croak 'Native lock needs exactly one Berkeley DB entry';
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for Berkeley DB in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for Berkeley DB in native lock";
+        }
     }
-    croak 'Berkeley DB source must target x64'
-        unless $entry->{architecture} eq 'x64';
-    croak 'Unexpected Berkeley DB source version'
-        unless $entry->{version} eq '5.3.28';
-    croak 'Unsafe Berkeley DB archive name'
-        unless $entry->{archive} eq 'db-' . $entry->{version} . '.tar.gz';
-    croak 'Invalid Berkeley DB SHA-256'
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak 'Invalid Berkeley DB source URL'
-        unless $entry->{url} eq 'https://download.oracle.com/berkeley-db/'
-        . $entry->{archive};
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak 'Berkeley DB source must target x64';
+    }
+    if ( !( $entry->{version} eq '5.3.28' ) ) {
+        croak 'Unexpected Berkeley DB source version';
+    }
+    if ( !( $entry->{archive} eq 'db-' . $entry->{version} . '.tar.gz' ) ) {
+        croak 'Unsafe Berkeley DB archive name';
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak 'Invalid Berkeley DB SHA-256';
+    }
+    if (!(    $entry->{url} eq 'https://download.oracle.com/berkeley-db/'
+            . $entry->{archive}
+        )
+        )
+    {
+        croak 'Invalid Berkeley DB source URL';
+    }
     return $entry;
 }
 
 sub _read_xz_entry {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @entries = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq 'xz' }
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @entries = grep { ref $ARG eq 'HASH' && ( $ARG->{id} // q{} ) eq 'xz' }
         @{ $lock->{libraries} };
-    croak 'Native lock needs exactly one xz entry' unless @entries == 1;
+    if ( !( @entries == 1 ) ) {
+        croak 'Native lock needs exactly one xz entry';
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for xz in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for xz in native lock";
+        }
     }
-    croak 'xz source must target x64'
-        unless $entry->{architecture} eq 'x64';
-    croak 'Unexpected xz source version'
-        unless $entry->{version} eq '5.8.3';
-    croak 'Unsafe xz archive name'
-        unless $entry->{archive} eq 'xz-' . $entry->{version} . '.tar.gz';
-    croak 'Invalid xz SHA-256'
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak 'Invalid xz source URL'
-        unless $entry->{url} eq 'https://github.com/tukaani-project/xz/'
-        . 'releases/download/v'
-        . $entry->{version} . '/'
-        . $entry->{archive};
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak 'xz source must target x64';
+    }
+    if ( !( $entry->{version} eq '5.8.3' ) ) {
+        croak 'Unexpected xz source version';
+    }
+    if ( !( $entry->{archive} eq 'xz-' . $entry->{version} . '.tar.gz' ) ) {
+        croak 'Unsafe xz archive name';
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak 'Invalid xz SHA-256';
+    }
+    if (!(    $entry->{url} eq 'https://github.com/tukaani-project/xz/'
+            . 'releases/download/v'
+            . $entry->{version} . q{/}
+            . $entry->{archive}
+        )
+        )
+    {
+        croak 'Invalid xz source URL';
+    }
     return $entry;
 }
 
 sub _read_gnome_entry {
-    my ( $path, $id, $version, $series ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ( $path, $id, $version, $series ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @entries = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq $id }
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @entries = grep { ref $ARG eq 'HASH' && ( $ARG->{id} // q{} ) eq $id }
         @{ $lock->{libraries} };
-    croak "Native lock needs exactly one $id entry"
-        unless @entries == 1;
+    if ( !( @entries == 1 ) ) {
+        croak "Native lock needs exactly one $id entry";
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for $id in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for $id in native lock";
+        }
     }
-    croak "$id source must target x64"
-        unless $entry->{architecture} eq 'x64';
-    croak "Unexpected $id source version"
-        unless $entry->{version} eq $version;
-    croak "Unsafe $id archive name"
-        unless $entry->{archive} eq "$id-$version.tar.xz";
-    croak "Invalid $id SHA-256"
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak "Invalid $id source URL"
-        unless $entry->{url} eq "https://download.gnome.org/sources/"
-        . "$id/$series/$id-$version.tar.xz";
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak "$id source must target x64";
+    }
+    if ( !( $entry->{version} eq $version ) ) {
+        croak "Unexpected $id source version";
+    }
+    if ( !( $entry->{archive} eq "$id-$version.tar.xz" ) ) {
+        croak "Unsafe $id archive name";
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak "Invalid $id SHA-256";
+    }
+    if (!(  $entry->{url} eq 'https://download.gnome.org/sources/'
+            . "$id/$series/$id-$version.tar.xz"
+        )
+        )
+    {
+        croak "Invalid $id source URL";
+    }
     return $entry;
 }
 
 sub _read_libssh2_entry {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
     my @entries
-        = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq 'libssh2' }
+        = grep { ref $ARG eq 'HASH' && ( $ARG->{id} // q{} ) eq 'libssh2' }
         @{ $lock->{libraries} };
-    croak 'Native lock needs exactly one libssh2 entry'
-        unless @entries == 1;
+    if ( !( @entries == 1 ) ) {
+        croak 'Native lock needs exactly one libssh2 entry';
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for libssh2 in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for libssh2 in native lock";
+        }
     }
-    croak 'libssh2 source must target x64'
-        unless $entry->{architecture} eq 'x64';
-    croak 'Unexpected libssh2 source version'
-        unless $entry->{version} eq '1.11.1';
-    croak 'Unsafe libssh2 archive name'
-        unless $entry->{archive} eq 'libssh2-'
-        . $entry->{version}
-        . '.tar.gz';
-    croak 'Invalid libssh2 SHA-256'
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak 'Invalid libssh2 source URL'
-        unless $entry->{url} eq 'https://libssh2.org/download/'
-        . $entry->{archive};
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak 'libssh2 source must target x64';
+    }
+    if ( !( $entry->{version} eq '1.11.1' ) ) {
+        croak 'Unexpected libssh2 source version';
+    }
+    if (
+        !( $entry->{archive} eq 'libssh2-' . $entry->{version} . '.tar.gz' ) )
+    {
+        croak 'Unsafe libssh2 archive name';
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak 'Invalid libssh2 SHA-256';
+    }
+    if (!(    $entry->{url} eq 'https://libssh2.org/download/'
+            . $entry->{archive}
+        )
+        )
+    {
+        croak 'Invalid libssh2 source URL';
+    }
     return $entry;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote( $entry->{url} )
         . ' -OutFile '
@@ -877,162 +990,197 @@ sub _cached_archive {
             '-EncodedCommand', $encoded
         );
         _check_hash( $temp, $entry->{sha256} );
-        rename $temp, $archive or croak "Cannot cache $archive: $!";
+        rename $temp, $archive or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _extract_source {
-    my ( $archive, $target, $root ) = @_;
+    my ( $archive, $target, $root ) = @ARG;
     my $tar = Archive::Tar->new( $archive, 1 )
         or croak "Cannot read native source archive $archive";
     for my $item ( $tar->get_files ) {
         my $name = $item->full_path;
-        croak "Unsafe entry $name in $archive"
-            if $name =~ m{\A[/\\]}x
-            || $name =~ m{[\\]}x
-            || $name =~ m{\A[A-Za-z]:}x
-            || $name =~ m{(?:\A|/)\.\.(?:/|\z)}x;
-        croak "Unexpected native archive entry $name"
-            unless $name eq $root || index( $name, "$root/" ) == 0;
-        croak "Unsafe link $name in $archive"
-            if $item->is_symlink || $item->is_hardlink;
+        if (   $name =~ m{\A[/\\]}xms
+            || $name =~ m{[\\]}xms
+            || $name =~ m{\A[[:alpha:]]:}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms )
+        {
+            croak "Unsafe entry $name in $archive";
+        }
+        if ( !( $name eq $root || index( $name, "$root/" ) == 0 ) ) {
+            croak "Unexpected native archive entry $name";
+        }
+        if ( $item->is_symlink || $item->is_hardlink ) {
+            croak "Unsafe link $name in $archive";
+        }
     }
     my $before = getcwd();
-    chdir $target or croak "Cannot enter $target: $!";
+    chdir $target or croak "Cannot enter $target: $OS_ERROR";
     my $okay  = eval { $tar->extract or croak "Cannot extract $archive"; 1 };
-    my $error = $@;
-    chdir $before or croak "Cannot return to $before: $!";
-    croak $error unless $okay;
+    my $error = $EVAL_ERROR;
+    chdir $before or croak "Cannot return to $before: $OS_ERROR";
+    if ( !($okay) ) {
+        croak $error;
+    }
     my $source = File::Spec->catdir( $target, $root );
-    croak "Native archive did not create $source" unless -d $source;
+    if ( !( -d $source ) ) {
+        croak "Native archive did not create $source";
+    }
     return $source;
 }
 
 sub _extract_xz_source {
-    my ( $archive, $target, $root, $run ) = @_;
+    my ( $archive, $target, $root, $run ) = @ARG;
     my $system_root = $ENV{SystemRoot} // $ENV{WINDIR}
         // croak 'Missing Windows system root for tar.exe';
     my $tar = File::Spec->catfile( $system_root, 'System32', 'tar.exe' );
-    croak "Missing Windows tar.exe at $tar" unless -x $tar;
-    my @names   = split /\r?\n/x, capture( $tar, '-tf',  $archive );
-    my @verbose = split /\r?\n/x, capture( $tar, '-tvf', $archive );
-    croak "Archive listing mismatch for $archive"
-        unless @names && @names == @verbose;
+    if ( !( -x $tar ) ) {
+        croak "Missing Windows tar.exe at $tar";
+    }
+    my @names   = split /\r?\n/xms, capture( $tar, '-tf',  $archive );
+    my @verbose = split /\r?\n/xms, capture( $tar, '-tvf', $archive );
+    if ( !( @names && @names == @verbose ) ) {
+        croak "Archive listing mismatch for $archive";
+    }
     for my $index ( 0 .. $#names ) {
         my $name = $names[$index];
-        croak "Unsafe entry $name in $archive"
-            if $name =~ m{\A[/\\]}x
-            || $name =~ m{[\\]}x
-            || $name =~ m{\A[A-Za-z]:}x
-            || $name =~ m{(?:\A|/)\.\.(?:/|\z)}x;
-        croak "Unexpected native archive entry $name"
-            unless $name eq $root
-            || index( $name, "$root/" ) == 0;
-        croak "Unsafe link or device $name in $archive"
-            unless $verbose[$index] =~ /\A[-d]/x;
+        if (   $name =~ m{\A[/\\]}xms
+            || $name =~ m{[\\]}xms
+            || $name =~ m{\A[[:alpha:]]:}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms )
+        {
+            croak "Unsafe entry $name in $archive";
+        }
+        if ( !( $name eq $root || index( $name, "$root/" ) == 0 ) ) {
+            croak "Unexpected native archive entry $name";
+        }
+        if ( !( $verbose[$index] =~ /\A[-d]/xms ) ) {
+            croak "Unsafe link or device $name in $archive";
+        }
     }
     $run->( $target, $tar, '-xf', $archive, '-C', $target );
     my $source = File::Spec->catdir( $target, $root );
-    croak "Native archive did not create $source" unless -d $source;
+    if ( !( -d $source ) ) {
+        croak "Native archive did not create $source";
+    }
     return $source;
 }
 
 sub _check_berkeley_db {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (qw(include/db.h lib/libdb53.lib bin/libdb53.dll)) {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing Berkeley DB build file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing Berkeley DB build file $path";
+        }
     }
     return;
 }
 
 sub _check_xz {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (qw(include/lzma.h lib/lzma.lib bin/liblzma.dll)) {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing liblzma build file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing liblzma build file $path";
+        }
     }
     return;
 }
 
 sub _check_libxml2 {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (
         qw(include/libxml2/libxml/parser.h lib/libxml2.lib bin/libxml2.dll bin/xml2-config.bat)
         )
     {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing libxml2 build file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing libxml2 build file $path";
+        }
     }
     return;
 }
 
 sub _check_libxslt {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (
         qw(include/libxslt/xslt.h include/libexslt/exslt.h lib/libxslt.lib lib/libexslt.lib lib/zlib.lib bin/libxslt.dll bin/libexslt.dll)
         )
     {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing libxslt build file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing libxslt build file $path";
+        }
     }
     return;
 }
 
 sub _check_libssh2 {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (
         qw(include/libssh2.h include/openssl/crypto.h lib/libssh2.lib lib/ssh2.lib lib/z.lib lib/ssl.lib lib/crypto.lib bin/libssh2.dll bin/libcrypto-3-x64.dll)
         )
     {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing libssh2 build file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing libssh2 build file $path";
+        }
     }
     return;
 }
 
 sub _write_xml2_config {
-    my ( $bin, $version ) = @_;
+    my ( $bin, $version ) = @ARG;
     make_path($bin);
     my $path  = File::Spec->catfile( $bin, 'xml2-config.bat' );
     my @lines = (
-        '@echo off',
+        AT_SIGN . q{echo off},
         'set "XML2_ROOT=%~dp0.."',
         'if "%~1"=="--version" (echo ' . $version . ' & exit /b 0)',
-        'if "%~1"=="--cflags" (echo -I"%XML2_ROOT%\include\libxml2" & exit /b 0)',
-        'if "%~1"=="--libs" (echo -L"%XML2_ROOT%\lib" -llibxml2 & exit /b 0)',
+        q{if "%~1"=="--cflags" (echo -I"%XML2_ROOT%}
+            . BACKSLASH
+            . q{include}
+            . BACKSLASH
+            . q{libxml2" & exit /b 0)},
+        q{if "%~1"=="--libs" (echo -L"%XML2_ROOT%}
+            . BACKSLASH
+            . q{lib" -llibxml2 & exit /b 0)},
         'exit /b 1',
     );
-    open my $fh, '>:raw', $path or croak "Cannot write $path: $!";
+    open my $fh, '>:raw', $path or croak "Cannot write $path: $OS_ERROR";
     print {$fh} join( "\r\n", @lines ), "\r\n"
-        or croak "Cannot write $path: $!";
-    close $fh or croak "Cannot close $path: $!";
+        or croak "Cannot write $path: $OS_ERROR";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     return;
 }
 
 sub _stage_native_development {
-    my ( $prefix, $stage, $id, $libs, $bins ) = @_;
+    my ( $prefix, $stage, $id, $libs, $bins ) = @ARG;
     my $dest = File::Spec->catdir( $stage, 'site', 'native', $id );
     copy_tree(
         File::Spec->catdir( $prefix, 'include' ),
@@ -1053,7 +1201,7 @@ sub _stage_native_development {
 }
 
 sub _stage_gnome_license {
-    my ( $source, $stage, $id, $lock_file ) = @_;
+    my ( $source, $stage, $id, $lock_file ) = @ARG;
     my $licenses = File::Spec->catdir( $stage, 'licenses', 'native', $id );
     make_path($licenses);
     _copy_required(
@@ -1066,33 +1214,43 @@ sub _stage_gnome_license {
 }
 
 sub _cmake_path {
-    my ($path) = @_;
+    my ($path) = @ARG;
     $path =~ tr{\\}{/};
     return $path;
 }
 
 sub _copy_required {
-    my ( $source, $dest ) = @_;
-    croak "Missing native file $source" unless -s $source;
-    chmod 0666, $dest or croak "Cannot make $dest writable: $!"
-        if -e $dest;
-    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $!";
+    my ( $source, $dest ) = @ARG;
+    if ( !( -s $source ) ) {
+        croak "Missing native file $source";
+    }
+    if ( -e $dest ) {
+        chmod SHARED_WRITABLE_FILE_MODE, $dest
+            or croak "Cannot make $dest writable: $OS_ERROR";
+    }
+    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $OS_ERROR";
     return;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve Berkeley DB work directory $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve Berkeley DB work directory $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside native work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside native work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

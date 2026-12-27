@@ -2,6 +2,9 @@ package PerlMsvc::Build::Expat;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub SHA256_BITS () { return 256; }
+our $VERSION = '0.1.0';
 
 use Carp                  qw(croak);
 use Cwd                   qw(abs_path);
@@ -28,11 +31,15 @@ my %FILES = (
 );
 
 sub prepare_expat {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage run)) {
-        croak "Missing $key for Expat preparation" unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for Expat preparation";
+        }
     }
-    croak 'run must be a code reference' unless ref $arg{run} eq 'CODE';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'run must be a code reference';
+    }
     my $lock_file = File::Spec->catfile( $arg{root}, 'native-lock.json' );
     my $entry     = _read_entry($lock_file);
     my $cache     = File::Spec->catdir( $arg{out}, 'native-cache' );
@@ -45,8 +52,10 @@ sub prepare_expat {
     _extract_files( $archive, $prefix );
 
     for my $file ( values %FILES ) {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $file );
-        croak "Missing Expat file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $file );
+        if ( !( -s $path ) ) {
+            croak "Missing Expat file $path";
+        }
     }
     my $licenses
         = File::Spec->catdir( $arg{stage}, 'licenses', 'native', 'expat' );
@@ -54,18 +63,19 @@ sub prepare_expat {
     copy(
         File::Spec->catfile( $prefix,   'COPYING.txt' ),
         File::Spec->catfile( $licenses, 'COPYING.txt' )
-    ) or croak "Cannot stage Expat license: $!";
+    ) or croak "Cannot stage Expat license: $OS_ERROR";
     return $prefix;
 }
 
 sub build_options {
-    my (%arg)  = @_;
+    my (%arg)  = @ARG;
     my $prefix = $arg{prefix} // croak 'Missing Expat prefix';
     my $lib    = File::Spec->catdir( $prefix, 'lib' );
     my $inc    = File::Spec->catdir( $prefix, 'include' );
     for my $file (qw(lib/libexpat.dll lib/libexpat.lib include/expat.h)) {
-        croak "Missing Expat build file $file"
-            unless -s File::Spec->catfile( $prefix, split m{/}x, $file );
+        if ( !( -s File::Spec->catfile( $prefix, split m{/}xms, $file ) ) ) {
+            croak "Missing Expat build file $file";
+        }
     }
     return {
         env => {
@@ -78,75 +88,100 @@ sub build_options {
 }
 
 sub bundle_dll {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(stage prefix)) {
-        croak "Missing $key for Expat bundling" unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for Expat bundling";
+        }
     }
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]XML[\\/]Parser[\\/]Expat[\\/]Expat\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]XML[\\/]Parser[\\/]Expat[\\/]Expat[.]dll\z}ixms
+                    )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak 'Expected one XML::Parser::Expat XS DLL, found ' . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak 'Expected one XML::Parser::Expat XS DLL, found ' . scalar @xs;
+    }
     my $source = File::Spec->catfile( $arg{prefix}, 'lib', 'libexpat.dll' );
     my $dest   = File::Spec->catfile( dirname( $xs[0] ), 'libexpat.dll' );
-    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $!";
+    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $OS_ERROR";
     return $dest;
 }
 
 sub _read_entry {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @entries = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq 'expat' }
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @entries
+        = grep { ref $ARG eq 'HASH' && ( $ARG->{id} // q{} ) eq 'expat' }
         @{ $lock->{libraries} };
-    croak 'Native lock needs exactly one Expat entry' unless @entries == 1;
+    if ( !( @entries == 1 ) ) {
+        croak 'Native lock needs exactly one Expat entry';
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key in Expat lock" unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key in Expat lock";
+        }
     }
-    croak 'Wrong Expat architecture'
-        unless $entry->{architecture} eq 'x64';
-    croak 'Unsafe Expat archive name'
-        unless $entry->{archive} =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\.zip\z/x;
-    croak 'Invalid Expat SHA-256'
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak 'Wrong Expat architecture';
+    }
+    if (
+        !( $entry->{archive} =~ /\A[[:alnum:]][[:alnum:]_.+-]*[.]zip\z/xms ) )
+    {
+        croak 'Unsafe Expat archive name';
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak 'Invalid Expat SHA-256';
+    }
     my $url_prefix
         = 'https://github.com/libexpat/libexpat/releases/download/';
-    croak 'Invalid Expat URL'
-        unless index( $entry->{url}, $url_prefix ) == 0;
+    if ( !( index( $entry->{url}, $url_prefix ) == 0 ) ) {
+        croak 'Invalid Expat URL';
+    }
     my $url_tail = substr $entry->{url}, length $url_prefix;
-    croak 'Invalid Expat URL'
-        unless $url_tail =~ m{\A[^/]+/\Q$entry->{archive}\E\z}x;
+    if ( !( $url_tail =~ m{\A[^/]+/\Q$entry->{archive}\E\z}xms ) ) {
+        croak 'Invalid Expat URL';
+    }
     return $entry;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote( $entry->{url} )
         . ' -OutFile '
@@ -158,79 +193,93 @@ sub _cached_archive {
             '-EncodedCommand', $encoded
         );
         _check_hash( $temp, $entry->{sha256} );
-        rename $temp, $archive or croak "Cannot cache $archive: $!";
+        rename $temp, $archive or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _extract_files {
-    my ( $archive, $prefix ) = @_;
+    my ( $archive, $prefix ) = @ARG;
     my %required = %FILES;
     my $reader   = IO::Uncompress::Unzip->new($archive)
         or croak "Cannot open $archive: $UnzipError";
-    for ( ;; ) {
+    while (1) {
         my $name = $reader->getHeaderInfo->{Name};
-        croak "Unsafe ZIP entry $name in $archive"
-            if $name =~ m{(?:\A[/\\]|\A[A-Za-z]:|\\|(?:\A|/)\.\.(?:/|\z))}x;
+        if ( $name
+            =~ m{(?:\A[/\\]|\A[[:alpha:]]:|\\|(?:\A|/)[.][.](?:/|\z))}xms )
+        {
+            croak "Unsafe ZIP entry $name in $archive";
+        }
         if ( exists $required{$name} ) {
-            my $path = File::Spec->catfile( $prefix,
-                split m{/}x, $required{$name} );
+            my $path = File::Spec->catfile( $prefix, split m{/}xms,
+                $required{$name} );
             make_path( dirname($path) );
             my $content = q{};
             while (1) {
                 my $data;
                 my $size = $reader->read($data);
-                croak "ZIP read error in $archive: $UnzipError"
-                    if $size < 0;
-                last if $size == 0;
+                if ( $size < 0 ) {
+                    croak "ZIP read error in $archive: $UnzipError";
+                }
+                if ( $size == 0 ) { last; }
                 $content .= $data;
             }
             open my $fh, '>:raw', $path
-                or croak "Cannot create $path: $!";
-            print {$fh} $content or croak "Cannot write $path: $!";
-            close $fh            or croak "Cannot close $path: $!";
+                or croak "Cannot create $path: $OS_ERROR";
+            print {$fh} $content or croak "Cannot write $path: $OS_ERROR";
+            close $fh            or croak "Cannot close $path: $OS_ERROR";
             delete $required{$name};
         }
-        last unless $reader->nextStream();
+        if ( !( $reader->nextStream() ) ) { last; }
     }
-    croak 'Missing Expat files: ' . join( ', ', sort keys %required )
-        if %required;
+    if (%required) {
+        croak 'Missing Expat files: ' . join q{, }, sort keys %required;
+    }
     return;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve Expat work directory $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve Expat work directory $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside native work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside native work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

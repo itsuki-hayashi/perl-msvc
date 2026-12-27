@@ -2,6 +2,13 @@ package PerlMsvc::Build::PrimaNative;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub PRIMA_HEADER_COUNT () { return 26; }
+sub SHA256_BITS ()        { return 256; }
+sub WRITABLE_FILE_MODE () { return oct '644'; }
+sub DOLLAR_SIGN ()        { return q{$}; }
+sub BACKSLASH ()          { return q{\\}; }
+our $VERSION = '0.1.0';
 
 use Archive::Tar          ();
 use Carp                  qw(croak);
@@ -16,6 +23,7 @@ use IO::Uncompress::Unzip qw($UnzipError);
 use JSON::PP              qw(decode_json);
 use MIME::Base64          qw(encode_base64);
 use PerlMsvc::Build::Util qw(replace_once write_file);
+use List::Util            qw(any);
 
 our @EXPORT_OK = qw(prepare_for_entry bundle_for_entry);
 
@@ -41,22 +49,27 @@ my @GIF_SOURCES = qw(
 );
 
 sub prepare_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage source entry target_perl run)) {
-        croak "Missing $key for Prima native preparation"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for Prima native preparation";
+        }
     }
-    croak 'Prima run must be a code reference'
-        unless ref $arg{run} eq 'CODE';
-    croak 'Prima preparation requires Prima-1.78'
-        unless ( $arg{entry}{name} // q{} ) eq 'Prima-1.78';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'Prima run must be a code reference';
+    }
+    if ( !( ( $arg{entry}{name} // q{} ) eq 'Prima-1.78' ) ) {
+        croak 'Prima preparation requires Prima-1.78';
+    }
     for my $key (qw(root out stage source target_perl)) {
         $arg{$key} = File::Spec->rel2abs( $arg{$key} );
     }
-    croak "Missing extracted Prima source $arg{source}"
-        unless -d $arg{source};
-    croak "Missing target Perl $arg{target_perl}"
-        unless -s $arg{target_perl};
+    if ( !( -d $arg{source} ) ) {
+        croak "Missing extracted Prima source $arg{source}";
+    }
+    if ( !( -s $arg{target_perl} ) ) {
+        croak "Missing target Perl $arg{target_perl}";
+    }
 
     my $lock_file = File::Spec->catfile( $arg{root}, 'native-lock.json' );
     my $entries   = _read_lock_entries($lock_file);
@@ -113,63 +126,82 @@ sub prepare_for_entry {
 }
 
 sub bundle_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(stage prefix)) {
-        croak "Missing $key for Prima native bundling"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for Prima native bundling";
+        }
     }
     my $source      = File::Spec->catfile( $arg{prefix}, 'lib', 'gif.lib' );
     my $destination = File::Spec->catfile( $arg{stage}, 'site', 'lib',
         'auto', 'Prima', 'gif.lib' );
-    croak "Missing installed Prima XS module"
-        unless -s File::Spec->catfile( $arg{stage}, 'site', 'lib',
-        'auto', 'Prima', 'Prima.dll' );
+    if (!(  -s File::Spec->catfile(
+                $arg{stage}, 'site', 'lib', 'auto', 'Prima', 'Prima.dll'
+            )
+        )
+        )
+    {
+        croak 'Missing installed Prima XS module';
+    }
     _copy_required( $source, $destination );
     return $destination;
 }
 
 sub _read_lock_entries {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) };
-    croak "Invalid native lock $path: $@" if $@;
-    croak "Native lock $path has no libraries"
-        unless ref $lock->{libraries} eq 'ARRAY';
+    if ($EVAL_ERROR) {
+        croak "Invalid native lock $path: $EVAL_ERROR";
+    }
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak "Native lock $path has no libraries";
+    }
     my %found;
 
     for my $entry ( @{ $lock->{libraries} } ) {
-        next unless ref $entry eq 'HASH';
+        if ( !( ref $entry eq 'HASH' ) ) { next; }
         my $id = $entry->{id} // q{};
-        next unless exists $PIN{$id};
-        croak "Duplicate $id in $path" if exists $found{$id};
-        croak "Invalid $id architecture in $path"
-            unless ( $entry->{architecture} // q{} ) eq 'x64';
+        if ( !( exists $PIN{$id} ) ) { next; }
+        if ( exists $found{$id} ) {
+            croak "Duplicate $id in $path";
+        }
+        if ( !( ( $entry->{architecture} // q{} ) eq 'x64' ) ) {
+            croak "Invalid $id architecture in $path";
+        }
         for my $field (qw(archive url sha256)) {
-            croak "Unexpected $id $field in $path"
-                unless ( $entry->{$field} // q{} ) eq $PIN{$id}{$field};
+            if ( !( ( $entry->{$field} // q{} ) eq $PIN{$id}{$field} ) ) {
+                croak "Unexpected $id $field in $path";
+            }
         }
         $found{$id} = $entry;
     }
     for my $id ( keys %PIN ) {
-        croak "Missing $id in $path" unless exists $found{$id};
+        if ( !( exists $found{$id} ) ) {
+            croak "Missing $id in $path";
+        }
     }
     return \%found;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote( $entry->{url} )
         . ' -OutFile '
@@ -181,113 +213,129 @@ sub _cached_archive {
             '-EncodedCommand', $encoded
         );
         _check_hash( $temp, $entry->{sha256} );
-        rename $temp, $archive or croak "Cannot cache $archive: $!";
+        rename $temp, $archive or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _extract_gdiplus {
-    my ( $archive, $include ) = @_;
+    my ( $archive, $include ) = @ARG;
     my $directory = File::Spec->catdir( $include, 'gdiplus' );
     make_path($directory);
     my $reader = IO::Uncompress::Unzip->new($archive)
         or croak "Cannot open $archive: $UnzipError";
     my $count = 0;
-    for ( ;; ) {
+    while (1) {
         my $name = $reader->getHeaderInfo->{Name};
-        croak "Unsafe GDI+ header entry $name"
-            unless $name eq 'gdiplus/'
-            || $name =~ m{\Agdiplus/[A-Za-z0-9_-]+\.h\z}x;
+        if (!(     $name eq 'gdiplus/'
+                || $name =~ m{\Agdiplus/[[:alnum:]_-]+[.]h\z}xms
+            )
+            )
+        {
+            croak "Unsafe GDI+ header entry $name";
+        }
         if ( $name ne 'gdiplus/' ) {
-            my ($leaf) = $name =~ m{\Agdiplus/([^/]+)\z}x;
+            my ($leaf) = $name =~ m{\Agdiplus/([^/]+)\z}xms;
             my $path = File::Spec->catfile( $directory, $leaf );
             open my $out, '>:raw', $path
-                or croak "Cannot create $path: $!";
-            my $data;
-            while (1) {
-                my $size = $reader->read($data);
-                croak "Cannot read $archive: $UnzipError" if $size < 0;
-                last                                      if $size == 0;
-                print {$out} $data or croak "Cannot write $path: $!";
-            }
-            close $out or croak "Cannot close $path: $!";
+                or croak "Cannot create $path: $OS_ERROR";
+            PerlMsvc::Build::Util::copy_unzip_entry( $reader, $out,
+                $archive );
+            close $out or croak "Cannot close $path: $OS_ERROR";
             $count++;
         }
-        last unless $reader->nextStream();
+        if ( !( $reader->nextStream() ) ) { last; }
     }
-    croak "Expected 26 Prima GDI+ headers, found $count" unless $count == 26;
-    croak "Missing GDI+ main header in $directory"
-        unless -s File::Spec->catfile( $directory, 'gdiplus.h' );
+    if ( !( $count == PRIMA_HEADER_COUNT ) ) {
+        croak "Expected 26 Prima GDI+ headers, found $count";
+    }
+    if ( !( -s File::Spec->catfile( $directory, 'gdiplus.h' ) ) ) {
+        croak "Missing GDI+ main header in $directory";
+    }
     return;
 }
 
 sub _extract_giflib {
-    my ( $archive, $prefix ) = @_;
+    my ( $archive, $prefix ) = @ARG;
     my $root = 'giflib-6.1.3';
     my $tar  = Archive::Tar->new( $archive, 1 )
         or croak "Cannot read giflib archive $archive";
     for my $item ( $tar->get_files ) {
         my $name = $item->full_path;
-        croak "Unsafe entry $name in $archive"
-            if $name =~ m{\A[/\\]}x
-            || $name =~ m{[\\]}x
-            || $name =~ m{\A[A-Za-z]:}x
-            || $name =~ m{(?:\A|/)\.\.(?:/|\z)}x;
-        croak "Unexpected giflib entry $name"
-            unless $name eq $root || index( $name, "$root/" ) == 0;
-        croak "Unsafe link $name in $archive"
-            if $item->is_symlink || $item->is_hardlink;
+        if (   $name =~ m{\A[/\\]}xms
+            || $name =~ m{[\\]}xms
+            || $name =~ m{\A[[:alpha:]]:}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms )
+        {
+            croak "Unsafe entry $name in $archive";
+        }
+        if ( !( $name eq $root || index( $name, "$root/" ) == 0 ) ) {
+            croak "Unexpected giflib entry $name";
+        }
+        if ( $item->is_symlink || $item->is_hardlink ) {
+            croak "Unsafe link $name in $archive";
+        }
     }
     my $before = getcwd();
-    chdir $prefix or croak "Cannot enter $prefix: $!";
+    chdir $prefix or croak "Cannot enter $prefix: $OS_ERROR";
     my $okay  = eval { $tar->extract or croak "Cannot extract $archive"; 1 };
-    my $error = $@;
-    chdir $before or croak "Cannot return to $before: $!";
-    croak $error unless $okay;
+    my $error = $EVAL_ERROR;
+    chdir $before or croak "Cannot return to $before: $OS_ERROR";
+    if ( !($okay) ) {
+        croak $error;
+    }
     my $source = File::Spec->catdir( $prefix, $root );
-    croak "Missing giflib source $source" unless -d $source;
+    if ( !( -d $source ) ) {
+        croak "Missing giflib source $source";
+    }
 
     for my $name ( @GIF_SOURCES, 'gif_lib.h', 'COPYING' ) {
-        croak "Missing giflib source file $name"
-            unless -s File::Spec->catfile( $source, $name );
+        if ( !( -s File::Spec->catfile( $source, $name ) ) ) {
+            croak "Missing giflib source file $name";
+        }
     }
     return $source;
 }
 
 sub _build_giflib {
-    my ( $source, $library, $run ) = @_;
+    my ( $source, $library, $run ) = @ARG;
     $run->(
         $source, 'cl', '/nologo', '/c', '/MD', '/O2', '/W3',
         '/D_CRT_SECURE_NO_WARNINGS', @GIF_SOURCES
     );
-    my @objects = map {s/\.c\z/.obj/rx} @GIF_SOURCES;
+    my @objects = map {s/[.]c\z/.obj/rxms} @GIF_SOURCES;
     $run->( $source, 'lib', '/nologo', "/OUT:$library", @objects );
-    croak "Missing MSVC giflib static library $library" unless -s $library;
+    if ( !( -s $library ) ) {
+        croak "Missing MSVC giflib static library $library";
+    }
     return;
 }
 
 sub _patch_prima_source {
-    my ($source) = @_;
+    my ($source) = @ARG;
     my $options = File::Spec->catfile( $source, 'api', 'options.c' );
     replace_once( $options, <<'OPTIONS_OLD', <<'OPTIONS_NEW' );
 #ifdef WITH_LIBTHAI
@@ -308,14 +356,22 @@ OPTIONS_NEW
     my $makefile = File::Spec->catfile( $source, 'Makefile.PL' );
     replace_once(
         $makefile,
-        'my \$bin = "$bin";',
-        q{my \$bin = File::Spec->catdir( File::Spec->catfile( dirname(__FILE__), '..' ), '..', '..', 'bin' );}
+        q{my }
+            . BACKSLASH
+            . DOLLAR_SIGN
+            . q{bin = "}
+            . DOLLAR_SIGN
+            . q{bin";},
+        q{my }
+            . BACKSLASH
+            . DOLLAR_SIGN
+            . q{bin = File::Spec->catdir( File::Spec->catfile( dirname(__FILE__), '..' ), '..', '..', 'bin' );}
     );
     return;
 }
 
 sub _stage_notices {
-    my ( $stage, $gif_source, $prima_source, $entries, $lock_file ) = @_;
+    my ( $stage, $gif_source, $prima_source, $entries, $lock_file ) = @ARG;
     my $native = File::Spec->catdir( $stage, 'licenses', 'native' );
     my $gifdir = File::Spec->catdir( $native, 'giflib' );
     my $gdid   = File::Spec->catdir( $native, 'prima-gdiplus-headers' );
@@ -336,8 +392,8 @@ sub _stage_notices {
         "Prima C-compatible GDI+ headers\n"
             . "Source: $header->{url}\n"
             . "SHA-256: $header->{sha256}\n"
-            . "All 26 w32api headers declare that they are not copyrighted "
-            . "and are offered for use, modification, and distribution "
+            . 'All 26 w32api headers declare that they are not copyrighted '
+            . 'and are offered for use, modification, and distribution '
             . "in the public domain. The notice is preserved in gdiplus.h.\n"
     );
     _copy_required( $lock_file, File::Spec->catfile( $native, 'lock.json' ) );
@@ -345,20 +401,23 @@ sub _stage_notices {
 }
 
 sub _copy_required {
-    my ( $source, $destination ) = @_;
-    croak "Missing native source file $source" unless -s $source;
+    my ( $source, $destination ) = @ARG;
+    if ( !( -s $source ) ) {
+        croak "Missing native source file $source";
+    }
     my ( $volume, $directory ) = File::Spec->splitpath($destination);
     make_path( File::Spec->catpath( $volume, $directory ) );
-    chmod 0644, $destination
-        or croak "Cannot make $destination writable: $!"
-        if -f $destination;
+    if ( -f $destination ) {
+        chmod WRITABLE_FILE_MODE, $destination
+            or croak "Cannot make $destination writable: $OS_ERROR";
+    }
     copy( $source, $destination )
-        or croak "Cannot copy $source to $destination: $!";
+        or croak "Cannot copy $source to $destination: $OS_ERROR";
     return;
 }
 
 sub _clean_build_path {
-    my ($stage) = @_;
+    my ($stage) = @ARG;
     my $vs = $ENV{VSINSTALLDIR}
         // croak 'Prima MSVC build requires VsDevCmd (VSINSTALLDIR)';
     my $sdk = $ENV{WindowsSdkDir}
@@ -367,52 +426,66 @@ sub _clean_build_path {
     my @roots     = ( $vs, $sdk, $windows );
     my @candidate = (
         File::Spec->catdir( $stage, 'bin' ),
-        split /;/x, ( $ENV{PATH} // q{} )
+        split /;/xms, ( $ENV{PATH} // q{} ),
     );
     my ( @path, %seen );
     for my $directory (@candidate) {
-        $directory =~ s/\A"|"\z//gx;
-        next unless -d $directory;
-        next
-            unless _under_root( $directory,
-            File::Spec->catdir( $stage, 'bin' ) )
-            || grep { _under_root( $directory, $_ ) } @roots;
+        $directory =~ s/\A"|"\z//gxms;
+        if ( !( -d $directory ) ) { next; }
+        if (!(  _under_root(
+                    $directory, File::Spec->catdir( $stage, 'bin' )
+                )
+                || any { _under_root( $directory, $ARG ) } @roots
+            )
+            )
+        {
+            next;
+        }
         my $key = lc $directory;
-        next if $seen{$key}++;
+        if ( $seen{$key}++ ) { next; }
         push @path, $directory;
     }
     for my $name (qw(cl.exe link.exe nmake.exe lib.exe)) {
-        croak "Missing $name on clean Prima MSVC PATH"
-            unless grep { -f File::Spec->catfile( $_, $name ) } @path;
+        if ( !( any { -f File::Spec->catfile( $ARG, $name ) } @path ) ) {
+            croak "Missing $name on clean Prima MSVC PATH";
+        }
     }
-    croak 'Missing target Perl on clean Prima MSVC PATH'
-        unless -s File::Spec->catfile( $path[0], 'perl.exe' );
-    return join ';', @path;
+    if ( !( -s File::Spec->catfile( $path[0], 'perl.exe' ) ) ) {
+        croak 'Missing target Perl on clean Prima MSVC PATH';
+    }
+    return join q{;}, @path;
 }
 
 sub _under_root {
-    my ( $path, $root ) = @_;
+    my ( $path, $root ) = @ARG;
     $path =~ tr{\\}{/};
     $root =~ tr{\\}{/};
-    $path =~ s{/+\z}{}x;
-    $root =~ s{/+\z}{}x;
+    $path =~ s{/+\z}{}xms;
+    $root =~ s{/+\z}{}xms;
     return lc($path) eq lc($root)
-        || index( lc($path), lc( $root . '/' ) ) == 0;
+        || index( lc($path), lc( $root . q{/} ) ) == 0;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve Prima work directory $tree"
-        unless defined $work_path && defined $tree_path;
-    croak "Refusing to remove Prima native work root $tree"
-        if lc($tree_path) eq lc($work_path);
-    croak "Refusing to remove path outside Prima native work: $tree"
-        unless _under_root( $tree_path, $work_path );
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve Prima work directory $tree";
+    }
+    if ( lc($tree_path) eq lc $work_path ) {
+        croak "Refusing to remove Prima native work root $tree";
+    }
+    if ( !( _under_root( $tree_path, $work_path ) ) ) {
+        croak "Refusing to remove path outside Prima native work: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

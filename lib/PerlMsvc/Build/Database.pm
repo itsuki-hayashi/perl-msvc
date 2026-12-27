@@ -2,6 +2,9 @@ package PerlMsvc::Build::Database;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub SHA256_BITS () { return 256; }
+our $VERSION = '0.1.0';
 
 use Carp                  qw(croak);
 use Cwd                   qw(abs_path);
@@ -16,6 +19,7 @@ use File::Spec            ();
 use IO::Uncompress::Unzip qw($UnzipError);
 use JSON::PP              qw(decode_json);
 use MIME::Base64          qw(encode_base64);
+use PerlMsvc::Build::Util ();
 
 our @EXPORT_OK = qw(prepare_clients dbd_build_options bundle_database_dlls);
 
@@ -28,12 +32,15 @@ my %CLIENT_FILES = (
 );
 
 sub prepare_clients {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage openssl_prefix run)) {
-        croak "Missing $key for database client preparation"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for database client preparation";
+        }
     }
-    croak 'run must be a code reference' unless ref $arg{run} eq 'CODE';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'run must be a code reference';
+    }
 
     my $lock_file = File::Spec->catfile( $arg{root}, 'native-lock.json' );
     my $lock      = _read_lock($lock_file);
@@ -56,12 +63,12 @@ sub prepare_clients {
     my $licenses = File::Spec->catdir( $arg{stage}, 'licenses', 'native' );
     make_path($licenses);
     copy( $lock_file, File::Spec->catfile( $licenses, 'lock.json' ) )
-        or croak "Cannot copy native lock to $licenses: $!";
+        or croak "Cannot copy native lock to $licenses: $OS_ERROR";
     return \%prefixes;
 }
 
 sub dbd_build_options {
-    my (%arg)  = @_;
+    my (%arg)  = @ARG;
     my $kind   = $arg{kind}   // croak 'Missing database kind';
     my $prefix = $arg{prefix} // croak 'Missing database client prefix';
     _check_client( $kind, $prefix );
@@ -97,30 +104,39 @@ sub dbd_build_options {
 }
 
 sub bundle_database_dlls {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(kind stage prefix openssl_prefix)) {
-        croak "Missing $key for database DLL bundling"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for database DLL bundling";
+        }
     }
     my $kind    = $arg{kind};
     my %xs_name = ( postgresql => 'Pg', mysql => 'mysql' );
-    croak "Unsupported database client $kind" unless $xs_name{$kind};
+    if ( !( $xs_name{$kind} ) ) {
+        croak "Unsupported database client $kind";
+    }
     my @xs_dlls;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
                 my $name = $xs_name{$kind};
-                push @xs_dlls, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]DBD[\\/]\Q$name\E[\\/]\Q$name\E\.dll\z}ix;
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]DBD[\\/]\Q$name\E[\\/]\Q$name\E[.]dll\z}ixms
+                    )
+                {
+                    push @xs_dlls, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak "Expected one DBD::$xs_name{$kind} XS DLL, found "
-        . scalar @xs_dlls
-        unless @xs_dlls == 1;
+    if ( !( @xs_dlls == 1 ) ) {
+        croak "Expected one DBD::$xs_name{$kind} XS DLL, found "
+            . scalar @xs_dlls;
+    }
     my $destination = dirname( $xs_dlls[0] );
     my @files
         = $kind eq 'postgresql'
@@ -141,63 +157,86 @@ sub bundle_database_dlls {
 }
 
 sub _read_lock {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a clients array'
-        unless ref $lock->{clients} eq 'ARRAY';
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{clients} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a clients array';
+    }
     my %seen;
 
     for my $entry ( @{ $lock->{clients} } ) {
-        croak 'Invalid native lock entry' unless ref $entry eq 'HASH';
+        if ( !( ref $entry eq 'HASH' ) ) {
+            croak 'Invalid native lock entry';
+        }
         for my $key (
             qw(id version archive architecture provider root sha256 url))
         {
-            croak "Missing $key in native lock"
-                unless defined $entry->{$key};
+            if ( !( defined $entry->{$key} ) ) {
+                croak "Missing $key in native lock";
+            }
         }
         my $id = $entry->{id};
-        croak "Unsupported native client $id"
-            unless $id eq 'postgresql' || $id eq 'mysql';
-        croak "Duplicate native client $id" if $seen{$id}++;
-        croak "Wrong architecture for $id"
-            unless $entry->{architecture} eq 'x64';
-        croak "Unsafe archive name $entry->{archive}"
-            unless $entry->{archive}
-            =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\.zip\z/x;
-        croak "Unsafe archive root $entry->{root}"
-            unless $entry->{root} =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
-        croak "Invalid SHA-256 for $id"
-            unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
+        if ( !( $id eq 'postgresql' || $id eq 'mysql' ) ) {
+            croak "Unsupported native client $id";
+        }
+        if ( $seen{$id}++ ) {
+            croak "Duplicate native client $id";
+        }
+        if ( !( $entry->{architecture} eq 'x64' ) ) {
+            croak "Wrong architecture for $id";
+        }
+        if (!(  $entry->{archive}
+                =~ /\A[[:alnum:]][[:alnum:]_.+-]*[.]zip\z/xms
+            )
+            )
+        {
+            croak "Unsafe archive name $entry->{archive}";
+        }
+        if ( !( $entry->{root} =~ /\A[[:alnum:]][[:alnum:]_.+-]*\z/xms ) ) {
+            croak "Unsafe archive root $entry->{root}";
+        }
+        if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+            croak "Invalid SHA-256 for $id";
+        }
         my $host
             = $id eq 'postgresql'
             ? 'get.enterprisedb.com'
             : 'cdn.mysql.com';
-        croak "Invalid URL for $id"
-            unless $entry->{url}
-            =~ m{\Ahttps://\Q$host\E/.*/\Q$entry->{archive}\E\z}x;
+        if (!(  $entry->{url}
+                =~ m{\Ahttps://\Q$host\E/.*/\Q$entry->{archive}\E\z}xms
+            )
+            )
+        {
+            croak "Invalid URL for $id";
+        }
     }
-    croak 'Native lock must pin PostgreSQL and MySQL'
-        unless $seen{postgresql} && $seen{mysql};
+    if ( !( $seen{postgresql} && $seen{mysql} ) ) {
+        croak 'Native lock must pin PostgreSQL and MySQL';
+    }
     return $lock;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $url = $entry->{url};
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote($url)
         . ' -OutFile '
@@ -210,99 +249,104 @@ sub _cached_archive {
         );
         _check_hash( $temp, $entry->{sha256} );
         rename $temp, $archive
-            or croak "Cannot cache $archive: $!";
+            or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _extract_client {
-    my ( $archive, $entry, $prefix ) = @_;
+    my ( $archive, $entry, $prefix ) = @ARG;
     my $reader = IO::Uncompress::Unzip->new($archive)
         or croak "Cannot open $archive: $UnzipError";
-    my %required = map { $_ => 1 } @{ $CLIENT_FILES{ $entry->{id} } };
-    for ( ;; ) {
+    my %required = map { $ARG => 1 } @{ $CLIENT_FILES{ $entry->{id} } };
+    while (1) {
         my $name = $reader->getHeaderInfo->{Name};
-        croak "Unsafe ZIP entry $name in $archive"
-            if $name =~ m{(?:\A[/\\]|\A[A-Za-z]:|\\|(?:\A|/)\.\.(?:/|\z))}x;
+        if ( $name
+            =~ m{(?:\A[/\\]|\A[[:alpha:]]:|\\|(?:\A|/)[.][.](?:/|\z))}xms )
+        {
+            croak "Unsafe ZIP entry $name in $archive";
+        }
         my $root = $entry->{root};
-        if ( $name =~ m{\A\Q$root\E/(.+)\z}x ) {
+        if ( $name =~ m{\A\Q$root\E/(.+)\z}xms ) {
             my $relative = $1;
-            my $include  = $relative =~ m{\Ainclude/.+[^/]\z}x;
+            my $include  = $relative =~ m{\Ainclude/.+[^/]\z}xms;
             if ( $required{$relative} || $include ) {
                 my $path
-                    = File::Spec->catfile( $prefix, split m{/}x, $relative );
+                    = File::Spec->catfile( $prefix, split m{/}xms,
+                    $relative );
                 make_path( dirname($path) );
-                my $data;
                 open my $fh, '>:raw', $path
-                    or croak "Cannot create $path: $!";
-                while (1) {
-                    my $size = $reader->read($data);
-                    croak "ZIP read error in $archive: $UnzipError"
-                        if $size < 0;
-                    last if $size == 0;
-                    print {$fh} $data or croak "Cannot write $path: $!";
-                }
-                close $fh or croak "Cannot close $path: $!";
+                    or croak "Cannot create $path: $OS_ERROR";
+                PerlMsvc::Build::Util::copy_unzip_entry( $reader, $fh,
+                    $archive );
+                close $fh or croak "Cannot close $path: $OS_ERROR";
                 delete $required{$relative};
             }
         }
-        last unless $reader->nextStream();
+        if ( !( $reader->nextStream() ) ) { last; }
     }
-    croak "Missing native archive entries in $archive: "
-        . join( ', ', sort keys %required )
-        if %required;
+    if (%required) {
+        croak "Missing native archive entries in $archive: " . join q{, },
+            sort keys %required;
+    }
     return;
 }
 
 sub _check_client {
-    my ( $kind, $prefix ) = @_;
-    croak "Unsupported database client $kind"
-        unless exists $CLIENT_FILES{$kind};
+    my ( $kind, $prefix ) = @ARG;
+    if ( !( exists $CLIENT_FILES{$kind} ) ) {
+        croak "Unsupported database client $kind";
+    }
     my @files
         = $kind eq 'postgresql'
         ? qw(bin/libpq.dll lib/libpq.lib include/libpq-fe.h bin/pg_config.exe)
         : qw(lib/libmysql.dll lib/libmysql.lib include/mysql.h);
     for my $name (@files) {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing native client file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing native client file $path";
+        }
     }
     return;
 }
 
 sub _write_mysql_config {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     my $bin = File::Spec->catdir( $prefix, 'bin' );
     make_path($bin);
     my $path = File::Spec->catfile( $bin, 'mysql_config.bat' );
-    open my $fh, '>:raw', $path or croak "Cannot create $path: $!";
+    open my $fh, '>:raw', $path or croak "Cannot create $path: $OS_ERROR";
     print {$fh} "\@echo off\r\nif \"%~1\"==\"--version\" echo 8.4.13.1\r\n"
-        or croak "Cannot write $path: $!";
-    close $fh or croak "Cannot close $path: $!";
+        or croak "Cannot write $path: $OS_ERROR";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     return;
 }
 
 sub _stage_license {
-    my ( $kind, $prefix, $stage ) = @_;
+    my ( $kind, $prefix, $stage ) = @ARG;
     my $dest = File::Spec->catdir( $stage, 'licenses', 'native', $kind );
     make_path($dest);
     my @files
@@ -319,25 +363,33 @@ sub _stage_license {
 }
 
 sub _copy_required {
-    my ( $source, $dest ) = @_;
-    croak "Missing native file $source" unless -s $source;
-    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $!";
+    my ( $source, $dest ) = @ARG;
+    if ( !( -s $source ) ) {
+        croak "Missing native file $source";
+    }
+    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $OS_ERROR";
     return;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve native work directory $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve native work directory $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside native work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside native work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

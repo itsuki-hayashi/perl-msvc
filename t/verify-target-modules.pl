@@ -2,6 +2,13 @@ package main;
 
 use strict;
 use warnings;
+use Carp    qw(croak);
+use English qw(-no_match_vars);
+sub EXPECTED_DISTRIBUTION_COUNT () { return 441; }
+sub MODULE_LOAD_EXIT_CODE ()       { return 23; }
+sub PROCESS_EXIT_SHIFT ()          { return 8; }
+sub SYSTEM_CALL_FAILURE ()         { return -1; }
+our $VERSION = '0.1.0';
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec     ();
@@ -12,7 +19,7 @@ main();
 
 sub main {
     my ( $prefix, $manifest_file );
-    my $count = 441;
+    my $count = EXPECTED_DISTRIBUTION_COUNT;
     GetOptions(
         'prefix=s'   => \$prefix,
         'manifest=s' => \$manifest_file,
@@ -20,130 +27,168 @@ sub main {
         )
         or die
         "Usage: perl t/verify-target-modules.pl --prefix DIR --manifest FILE [--count N]\n";
-    die
-        "Usage: perl t/verify-target-modules.pl --prefix DIR --manifest FILE [--count N]\n"
-        if @ARGV || !defined $prefix || !defined $manifest_file || $count < 1;
+    if ( @ARGV || !defined $prefix || !defined $manifest_file || $count < 1 )
+    {
+        die
+            "Usage: perl t/verify-target-modules.pl --prefix DIR --manifest FILE [--count N]\n";
+    }
 
     my $package_root = abs_path($prefix)
-        or die "Cannot resolve package root $prefix: $!\n";
-    die "Package root is not a directory: $package_root\n"
-        unless -d $package_root;
+        or die "Cannot resolve package root $prefix: $OS_ERROR\n";
+    if ( !( -d $package_root ) ) {
+        die "Package root is not a directory: $package_root\n";
+    }
     my $distributions = read_manifest( $manifest_file, $count );
     my ( $loads, $missing )
         = check_entries( root => $package_root, entries => $distributions );
-    die "Missing target distribution evidence ("
-        . @{$missing} . "):\n"
-        . join( "\n", @{$missing} ) . "\n"
-        if @{$missing};
+    if ( @{$missing} ) {
+        die 'Missing target distribution evidence ('
+            . @{$missing} . "):\n"
+            . join( "\n", @{$missing} ) . "\n";
+    }
 
     my $failed = check_loads($loads);
-    die "Target distribution load failures ("
-        . @{$failed} . "):\n"
-        . join( "\n", @{$failed} ) . "\n"
-        if @{$failed};
-    print "Verified ", scalar @{$distributions},
-        " target distribution modules and scripts\n";
+    if ( @{$failed} ) {
+        die 'Target distribution load failures ('
+            . @{$failed} . "):\n"
+            . join( "\n", @{$failed} ) . "\n";
+    }
+    print 'Verified ', scalar @{$distributions},
+        " target distribution modules and scripts\n"
+        or croak 'Cannot print: ' . $OS_ERROR;
     return;
 }
 
 sub read_manifest {
-    my ( $manifest_file, $count ) = @_;
+    my ( $manifest_file, $count ) = @ARG;
     open my $manifest_fh, '<:raw', $manifest_file
         or die
-        "Cannot read target distribution manifest $manifest_file: $!\n";
+        "Cannot read target distribution manifest $manifest_file: $OS_ERROR\n";
     my $body;
     {
-        local $/ = undef;
+        local $INPUT_RECORD_SEPARATOR = undef;
         $body = <$manifest_fh>;
     }
     close $manifest_fh
         or die
-        "Cannot close target distribution manifest $manifest_file: $!\n";
+        "Cannot close target distribution manifest $manifest_file: $OS_ERROR\n";
     my $manifest = eval { decode_json($body) };
-    die "Invalid target distribution manifest $manifest_file: $@\n"
-        if $@;
-    die "Invalid target distribution manifest structure\n"
-        unless ref $manifest eq 'HASH';
-    die "Unsupported target distribution manifest schema\n"
-        unless $manifest->{schema} == 1;
+    if ($EVAL_ERROR) {
+        die
+            "Invalid target distribution manifest $manifest_file: $EVAL_ERROR\n";
+    }
+    if ( !( ref $manifest eq 'HASH' ) ) {
+        die "Invalid target distribution manifest structure\n";
+    }
+    if ( !( $manifest->{schema} == 1 ) ) {
+        die "Unsupported target distribution manifest schema\n";
+    }
     my $distributions = $manifest->{distributions};
-    die "Target distribution manifest must contain $count entries\n"
-        unless ref $distributions eq 'ARRAY' && @{$distributions} == $count;
+    if ( !( ref $distributions eq 'ARRAY' && @{$distributions} == $count ) ) {
+        die "Target distribution manifest must contain $count entries\n";
+    }
     return $distributions;
 }
 
 sub check_entries {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my ( @missing, @loads );
     my %seen;
     for my $index ( 0 .. $#{ $arg{entries} } ) {
         my $entry = $arg{entries}[$index];
-        die "Invalid target distribution entry at index $index\n"
-            unless ref $entry eq 'HASH';
+        if ( !( ref $entry eq 'HASH' ) ) {
+            die "Invalid target distribution entry at index $index\n";
+        }
         my $id   = $entry->{id};
         my $name = $entry->{name};
-        die "Invalid target distribution ID at index $index\n"
-            unless defined $id && $id =~ /\A\d+\z/x && $id == $index + 1;
-        die "Invalid target distribution name at ID $id\n"
-            unless defined $name
-            && $name =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
-        die "Duplicate target distribution $name\n" if $seen{$name}++;
+        if ( !( defined $id && $id =~ /\A\d+\z/xms && $id == $index + 1 ) ) {
+            die "Invalid target distribution ID at index $index\n";
+        }
+        if (!(  defined $name
+                && $name =~ /\A[[:alnum:]][[:alnum:]_.+-]*\z/xms
+            )
+            )
+        {
+            die "Invalid target distribution name at ID $id\n";
+        }
+        if ( $seen{$name}++ ) {
+            die "Duplicate target distribution $name\n";
+        }
         my $module = $entry->{module};
         my $script = $entry->{script};
-        die "Target distribution $name needs a module or script\n"
-            unless defined $module || defined $script;
+        if ( !( defined $module || defined $script ) ) {
+            die "Target distribution $name needs a module or script\n";
+        }
 
         my @missing_files;
         if ( defined $module ) {
             my ( $load, $missing_file )
                 = check_module( $arg{root}, $id, $name, $module );
-            push @loads,         $load         if defined $load;
-            push @missing_files, $missing_file if defined $missing_file;
+            if ( defined $load ) {
+                push @loads, $load;
+            }
+            if ( defined $missing_file ) {
+                push @missing_files, $missing_file;
+            }
         }
         if ( defined $script ) {
-            die "Invalid representative script for $name\n"
-                unless $script =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
+            if ( !( $script =~ /\A[[:alnum:]][[:alnum:]_.+-]*\z/xms ) ) {
+                die "Invalid representative script for $name\n";
+            }
             my $path = File::Spec->catfile( $arg{root}, 'bin', $script );
-            push @missing_files, "bin/$script" unless -s $path;
+            if ( !( -s $path ) ) {
+                push @missing_files, "bin/$script";
+            }
         }
-        push @missing, "$id. $name (" . join( ', ', @missing_files ) . ')'
-            if @missing_files;
+        if (@missing_files) {
+            push @missing,
+                "$id. $name (" . join( q{, }, @missing_files ) . q{)};
+        }
     }
     return \@loads, \@missing;
 }
 
 sub check_module {
-    my ( $root, $id, $name, $module ) = @_;
-    die "Invalid representative module for $name\n"
-        unless $module =~ /\A[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*\z/x;
-    my @parts = split /::/x, $module;
+    my ( $root, $id, $name, $module ) = @ARG;
+    if ( !( $module =~ /\A[[:alpha:]_]\w*(?:::[[:alpha:]_]\w*)*\z/xms ) ) {
+        die "Invalid representative module for $name\n";
+    }
+    my @parts = split /::/xms, $module;
     $parts[-1] .= '.pm';
-    my $relative   = join '/', @parts;
+    my $relative   = join q{/}, @parts;
     my @candidates = (
         File::Spec->catfile( $root, 'lib',    @parts ),
         File::Spec->catfile( $root, 'site',   'lib', @parts ),
         File::Spec->catfile( $root, 'vendor', 'lib', @parts ),
     );
-    my @found = grep { -s $_ } @candidates;
-    return ( undef,                              $relative ) unless @found;
+    my @found = grep { -s $ARG } @candidates;
+    if ( !(@found) ) {
+        return ( undef, $relative );
+    }
     return ( [ $id, $name, $relative, \@found ], undef );
 }
 
 sub check_loads {
-    my ($loads) = @_;
+    my ($loads) = @ARG;
     my @failed;
     my $check = File::Spec->catfile( dirname(__FILE__),
         'verify-target-module-load.pl' );
-    die "Missing module load check script: $check\n" unless -f $check;
+    if ( !( -f $check ) ) {
+        die "Missing module load check script: $check\n";
+    }
     for my $load ( @{$loads} ) {
         my ( $id, $name, $module_file, $found ) = @{$load};
-        my $status = system {$^X} $^X, $check, $module_file, @{$found};
+        my $status = system {$EXECUTABLE_NAME} $EXECUTABLE_NAME, $check,
+            $module_file, @{$found};
         my $reason
-            = $status == -1
-            ? "could not start target Perl: $!"
-            : "exit " . ( $status >> 8 );
-        push @failed, "$id. $name: $reason"
-            if $status == -1 || ( $status >> 8 ) != 23;
+            = $status == SYSTEM_CALL_FAILURE
+            ? "could not start target Perl: $OS_ERROR"
+            : 'exit ' . ( $status >> PROCESS_EXIT_SHIFT );
+        if ( $status == SYSTEM_CALL_FAILURE
+            || ( $status >> PROCESS_EXIT_SHIFT ) != MODULE_LOAD_EXIT_CODE )
+        {
+            push @failed, "$id. $name: $reason";
+        }
     }
     return \@failed;
 }

@@ -2,6 +2,28 @@ package main;
 
 use strict;
 use warnings;
+use Carp    qw(croak);
+use English qw(-no_match_vars);
+sub BUNDLE_PROBE_VALUE ()            { return 42; }
+sub COMPRESSION_LEVEL ()             { return 6; }
+sub GUI_IMAGE_DIMENSION ()           { return 3; }
+sub PRIME_PROBE ()                   { return 97; }
+sub STRAWBERRY_DISTRIBUTION_COUNT () { return 441; }
+sub GUI_DISTRIBUTION_COUNT ()        { return 4; }
+sub COMPLEX_REAL_INPUT ()            { return 3; }
+sub COMPLEX_IMAGINARY_INPUT ()       { return 4; }
+sub COMPLEX_SQUARE_REAL ()           { return -7; }
+sub COMPLEX_SQUARE_IMAGINARY ()      { return 24; }
+sub COMPLEX_SINE_REAL ()             { return 3.85373803791938; }
+sub COMPLEX_SINE_IMAGINARY ()        { return -27.0168132580039; }
+sub COMPLEX_MAGNITUDE ()             { return 5; }
+sub COMPLEX_TANGENT_REAL ()          { return -0.000187346204629478; }
+sub COMPLEX_TANGENT_IMAGINARY ()     { return 0.999355987381473; }
+sub COMPLEX_ARCCOS_REAL ()           { return 0.93681246115572; }
+sub COMPLEX_ARCCOS_IMAGINARY ()      { return -2.30550903124348; }
+sub COMPLEX_TOLERANCE ()             { return 1e-9; }
+sub DOLLAR_SIGN ()                   { return q{$}; }
+our $VERSION = '0.1.0';
 use Cwd            qw(abs_path getcwd);
 use File::Basename qw(dirname);
 use File::Spec     ();
@@ -38,9 +60,12 @@ require Type::Tiny;
 {
     local $ENV{NYTPROF} = 'start=no';
     require Devel::NYTProf;
-    die "Devel::NYTProf has no zlib compression support\n"
-        if Devel::NYTProf::Constants::NYTP_DEFAULT_COMPRESSION() != 6
-        || Devel::NYTProf::Constants::NYTP_ZLIB_VERSION() eq '0';
+    if ( Devel::NYTProf::Constants::NYTP_DEFAULT_COMPRESSION()
+        != COMPRESSION_LEVEL
+        || Devel::NYTProf::Constants::NYTP_ZLIB_VERSION() eq '0' )
+    {
+        die "Devel::NYTProf has no zlib compression support\n";
+    }
 }
 require AnyEvent;
 require Dancer2;
@@ -69,52 +94,66 @@ verify_pdl();
 verify_nytprof_zlib();
 
 my $term = Term::ReadLine->new('Perl MSVC bundle test');
-die "GNU ReadLine backend unavailable\n"
-    unless $term->ReadLine eq 'Term::ReadLine::Gnu';
+if ( !( $term->ReadLine eq 'Term::ReadLine::Gnu' ) ) {
+    die "GNU ReadLine backend unavailable\n";
+}
 
 my $database = DBI->connect( 'dbi:SQLite:dbname=:memory:', q{}, q{},
     { RaiseError => 1, AutoCommit => 1 } );
-die "Cannot open the bundled SQLite driver\n" unless $database;
+if ( !($database) ) {
+    die "Cannot open the bundled SQLite driver\n";
+}
 $database->do('CREATE TABLE bundle_probe (value INTEGER NOT NULL)');
 $database->do('INSERT INTO bundle_probe (value) VALUES (42)');
 my ($value) = $database->selectrow_array('SELECT value FROM bundle_probe');
-die "Bundled SQLite query failed\n" unless defined $value && $value == 42;
+if ( !( defined $value && $value == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled SQLite query failed\n";
+}
 $database->disconnect;
 
 my $template = Template->new;
 my $rendered = q{};
 $template->process( \q{Hello [% name %]}, { name => 'Perl' }, \$rendered )
-    or die "Bundled Template Toolkit failed: " . $template->error . "\n";
-die "Bundled Template Toolkit returned unexpected output\n"
-    unless $rendered eq 'Hello Perl';
+    or die 'Bundled Template Toolkit failed: ' . $template->error . "\n";
+if ( !( $rendered eq 'Hello Perl' ) ) {
+    die "Bundled Template Toolkit returned unexpected output\n";
+}
 
-my $yaml = YAML::Load( YAML::Dump( { value => 42 } ) );
-die "Bundled YAML round trip failed\n"
-    unless ref $yaml eq 'HASH' && $yaml->{value} == 42;
+my $yaml = YAML::Load( YAML::Dump( { value => BUNDLE_PROBE_VALUE } ) );
+if ( !( ref $yaml eq 'HASH' && $yaml->{value} == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled YAML round trip failed\n";
+}
 
-my $json = JSON::XS::decode_json( JSON::XS::encode_json( { value => 42 } ) );
-die "Bundled JSON::XS round trip failed\n"
-    unless ref $json eq 'HASH' && $json->{value} == 42;
+my $json = JSON::XS::decode_json(
+    JSON::XS::encode_json( { value => BUNDLE_PROBE_VALUE } ) );
+if ( !( ref $json eq 'HASH' && $json->{value} == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled JSON::XS round trip failed\n";
+}
 
 verify_graphics_and_math();
 
 my $cache = CHI->new( driver => 'Memory', datastore => {} );
-$cache->set( bundle_probe => 42 );
-die "Bundled CHI memory cache failed\n"
-    unless $cache->get('bundle_probe') == 42;
+$cache->set( bundle_probe => BUNDLE_PROBE_VALUE );
+if ( !( $cache->get('bundle_probe') == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled CHI memory cache failed\n";
+}
 
-die "Bundled Future completion failed\n"
-    unless Future->done(42)->get == 42;
+if ( !( Future->done(BUNDLE_PROBE_VALUE)->get == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled Future completion failed\n";
+}
 
 my $event = AnyEvent->condvar;
-$event->send(42);
-die "Bundled AnyEvent condition variable failed\n"
-    unless $event->recv == 42;
+$event->send(BUNDLE_PROBE_VALUE);
+if ( !( $event->recv == BUNDLE_PROBE_VALUE ) ) {
+    die "Bundled AnyEvent condition variable failed\n";
+}
 
 my $ffi = FFI::Platypus->new( api => 2, lib => 'kernel32.dll' );
 my $process_id
     = $ffi->function( 'GetCurrentProcessId', [] => 'uint32' )->call;
-die "Bundled FFI::Platypus call failed\n" unless $process_id;
+if ( !($process_id) ) {
+    die "Bundled FFI::Platypus call failed\n";
+}
 
 my $xml_parser = XML::Parser->new;
 $xml_parser->parse('<root><value>42</value></root>');
@@ -122,46 +161,56 @@ $xml_parser->parse('<root><value>42</value></root>');
 verify_target_distributions();
 verify_gui_paths();
 
-print "Bundled modules and local smoke checks passed\n";
+print "Bundled modules and local smoke checks passed\n"
+    or croak 'Cannot print: ' . $OS_ERROR;
 
 sub verify_graphics_and_math {
-    my $image = GD::Image->new( 3, 3 );
-    die "Bundled GD image creation failed\n" unless $image;
+    my $image = GD::Image->new( GUI_IMAGE_DIMENSION, GUI_IMAGE_DIMENSION );
+    if ( !($image) ) {
+        die "Bundled GD image creation failed\n";
+    }
     my $gif = $image->gif;
-    die "Bundled GD GIF encoding failed\n"
-        unless defined $gif && substr( $gif, 0, 3 ) eq 'GIF';
+    if (
+        !( defined $gif && substr( $gif, 0, GUI_IMAGE_DIMENSION ) eq 'GIF' ) )
+    {
+        die "Bundled GD GIF encoding failed\n";
+    }
 
-    die "Bundled GMP prime calculation failed\n"
-        unless Math::Prime::Util::GMP::is_prime(97);
+    if ( !( Math::Prime::Util::GMP::is_prime(PRIME_PROBE) ) ) {
+        die "Bundled GMP prime calculation failed\n";
+    }
     return;
 }
 
 sub verify_target_distributions {
-    my $package_root = dirname( dirname($^X) );
+    my $package_root = dirname( dirname($EXECUTABLE_NAME) );
     my $test         = File::Spec->catfile( dirname(__FILE__),
         'verify-target-modules.pl' );
-    die "Missing target distribution verification script: $test\n"
-        unless -f $test;
-    for my $inventory ( [ 'strawberry-5.42-target.json', 441 ],
-        [ 'gui-target.json', 4 ] )
+    if ( !( -f $test ) ) {
+        die "Missing target distribution verification script: $test\n";
+    }
+    for my $inventory (
+        [ 'strawberry-5.42-target.json', STRAWBERRY_DISTRIBUTION_COUNT ],
+        [ 'gui-target.json',             GUI_DISTRIBUTION_COUNT ] )
     {
         my ( $name, $count ) = @{$inventory};
         my $manifest = File::Spec->catfile( $package_root, $name );
-        my $status   = system $^X, $test, '--prefix', $package_root,
+        my $status   = system $EXECUTABLE_NAME, $test, '--prefix',
+            $package_root,
             '--manifest', $manifest, '--count', $count;
-        die "$name verification failed with status $status\n"
-            unless $status == 0;
+        if ( !( $status == 0 ) ) {
+            die "$name verification failed with status $status\n";
+        }
     }
     return;
 }
 
 sub verify_gui_paths {
-    my $package_root = dirname( dirname($^X) );
+    my $package_root = dirname( dirname($EXECUTABLE_NAME) );
     require Prima::Config;
-    my $config;
-    {
-        no warnings 'once';                   ## no critic (ProhibitNoWarnings) -- Only the generated Prima::Config hash is accessed here.
-        $config = \%Prima::Config::Config;    ## no critic (ProhibitPackageVars) -- Prima::Config exposes its paths only through this hash.
+    my $config = *{ \*Prima::Config::Config }{HASH};
+    if ( *{ \*Prima::Config::Config }{HASH}->{platform} ne 'win32' ) {
+        die "Bundled Prima configuration is not for Windows\n";
     }
     for my $entry (
         [ gencls  => [qw(bin prima-gencls.bat)] ],
@@ -174,10 +223,14 @@ sub verify_gui_paths {
         my $expected
             = abs_path( File::Spec->catfile( $package_root, @{$parts} ) );
         my $actual = abs_path( $config->{$key} // q{} );
-        die "Prima::Config $key does not resolve inside this package\n"
-            unless defined $expected
-            && defined $actual
-            && lc($actual) eq lc($expected);
+        if (!(     defined $expected
+                && defined $actual
+                && lc($actual) eq lc $expected
+            )
+            )
+        {
+            die "Prima::Config $key does not resolve inside this package\n";
+        }
     }
     for my $relative (
         qw(bin/tcl91.dll bin/tcl9tk91.dll bin/zlib1.dll bin/libtommath.dll
@@ -190,8 +243,10 @@ sub verify_gui_paths {
         )
     {
         my $path
-            = File::Spec->catfile( $package_root, split m{/}x, $relative );
-        die "Missing GUI runtime or SDK file $path\n" unless -s $path;
+            = File::Spec->catfile( $package_root, split m{/}xms, $relative );
+        if ( !( -s $path ) ) {
+            die "Missing GUI runtime or SDK file $path\n";
+        }
     }
     {
         local $ENV{TCL_LIBRARY} = undef;
@@ -201,48 +256,60 @@ sub verify_gui_paths {
         my $interpreter = Tcl->new();
         $interpreter->Init();
         my $version = $interpreter->Eval('info patchlevel');
-        die "Bundled Tcl version is $version, expected 9.1.0\n"
-            unless $version eq '9.1.0';
+        if ( !( $version eq '9.1.0' ) ) {
+            die "Bundled Tcl version is $version, expected 9.1.0\n";
+        }
         my $library = $interpreter->Eval('info library');
-        die "Bundled Tcl did not find its core script library\n"
-            unless defined $library
-            && $library =~ m{\A//zipfs:/lib/tcl/tcl_library\z}ix;
+        if (!(  defined $library
+                && lc($library) eq '//zipfs:/lib/tcl/tcl_library'
+            )
+            )
+        {
+            die "Bundled Tcl did not find its core script library\n";
+        }
         my $tk_versions
-            = $interpreter->Eval(
-            q{set unknown [package unknown]; {*}$unknown Tk 0; package versions Tk}
-            );
-        die "Bundled Tcl did not discover Tk 9.1.0 by default\n"
-            unless $tk_versions =~ m{(?:\A|\s)9\.1\.0(?:\s|\z)}x;
+            = $interpreter->Eval( q<set unknown [package unknown]; {*}>
+                . DOLLAR_SIGN
+                . q{unknown Tk 0; package versions Tk} );
+        if ( !( $tk_versions =~ m{(?:\A|\s)9[.]1[.]0(?:\s|\z)}xms ) ) {
+            die "Bundled Tcl did not discover Tk 9.1.0 by default\n";
+        }
     }
     return;
 }
 
 sub verify_pdl {
     PDL->import;
-    my $vector = PDL->pdl( 1, 2, 3 );
-    die "Bundled PDL vector calculation failed\n" unless $vector->sum == 6;
-    my $complex = PDL->pdl( [3] )->czip( PDL->pdl( [4] ) );
-    my $square  = $complex**2;
-    assert_close( $square->re->sclr, -7, 'complex multiplication real' );
-    assert_close( $square->im->sclr, 24, 'complex multiplication imaginary' );
+    my $vector = PDL->pdl( 1, 2, GUI_IMAGE_DIMENSION );
+    if ( !( $vector->sum == COMPRESSION_LEVEL ) ) {
+        die "Bundled PDL vector calculation failed\n";
+    }
+    my $complex = PDL->pdl( [COMPLEX_REAL_INPUT] )
+        ->czip( PDL->pdl( [COMPLEX_IMAGINARY_INPUT] ) );
+    my $square = $complex**2;
+    assert_close( $square->re->sclr, COMPLEX_SQUARE_REAL,
+        'complex multiplication real' );
+    assert_close( $square->im->sclr, COMPLEX_SQUARE_IMAGINARY,
+        'complex multiplication imaginary' );
     my $sine = $complex->sin;
-    assert_close( $sine->re->sclr, 3.85373803791938, 'complex sine real' );
-    assert_close( $sine->im->sclr, -27.0168132580039,
+    assert_close( $sine->re->sclr, COMPLEX_SINE_REAL, 'complex sine real' );
+    assert_close( $sine->im->sclr, COMPLEX_SINE_IMAGINARY,
         'complex sine imaginary' );
     my $square_root = $complex->sqrt;
     assert_close( $square_root->re->sclr, 2, 'complex square root real' );
     assert_close( $square_root->im->sclr, 1,
         'complex square root imaginary' );
-    assert_close( $complex->abs->sclr, 5, 'complex magnitude' );
+    assert_close( $complex->abs->sclr, COMPLEX_MAGNITUDE,
+        'complex magnitude' );
     my $tangent = $complex->tan;
-    assert_close( $tangent->re->sclr, -0.000187346204629478,
+    assert_close( $tangent->re->sclr, COMPLEX_TANGENT_REAL,
         'complex tangent real' );
-    assert_close( $tangent->im->sclr, 0.999355987381473,
+    assert_close( $tangent->im->sclr, COMPLEX_TANGENT_IMAGINARY,
         'complex tangent imaginary' );
     my $arc_cosine = $complex->acos;
-    assert_close( $arc_cosine->re->sclr, 0.93681246115572,
+    assert_close( $arc_cosine->re->sclr, COMPLEX_ARCCOS_REAL,
         'complex arc cosine real' );
-    assert_close( $arc_cosine->im->sclr, -2.30550903124348,
+    assert_close( $arc_cosine->im->sclr, COMPLEX_ARCCOS_IMAGINARY,
         'complex arc cosine imaginary' );
     return;
 }
@@ -254,49 +321,69 @@ sub verify_nytprof_zlib {
     my $old_dir  = getcwd();
     my $temp_dir = tempdir( CLEANUP => 1 );
     chdir $temp_dir
-        or die "Cannot enter NYTProf test directory $temp_dir: $!\n";
+        or die "Cannot enter NYTProf test directory $temp_dir: $OS_ERROR\n";
 
     local $ENV{NYTPROF} = 'file=nytprof-zlib-smoke.out:compress=6:start=init';
     local $ENV{PERL5LIB} = undef;
 
-    open my $workload, '>', 'workload.pl'
-        or die "Cannot create NYTProf workload: $!\n";
-    print {$workload}
-        'my $sum = 0; $sum += $_ for 1 .. 1000; die 1 unless $sum == 500500;',
-        "\n";
-    close $workload or die "Cannot close NYTProf workload: $!\n";
+    my $workload_script
+        = q{my }
+        . DOLLAR_SIGN
+        . q{sum = 0; }
+        . DOLLAR_SIGN
+        . q{sum += }
+        . DOLLAR_SIGN
+        . q{_ for 1 .. 1000; die 1 unless }
+        . DOLLAR_SIGN
+        . q{sum == 500500;} . "\n";
+    open my $workload, q{>}, 'workload.pl'
+        or die "Cannot create NYTProf workload: $OS_ERROR\n";
+    print {$workload} $workload_script
+        or croak 'Cannot print: ' . $OS_ERROR;
+    close $workload or die "Cannot close NYTProf workload: $OS_ERROR\n";
 
-    my $status = system $^X, '-d:NYTProf', 'workload.pl';
-    die "Profiled Perl failed with status $status\n" if $status != 0;
+    my $status = system $EXECUTABLE_NAME, '-d:NYTProf', 'workload.pl';
+    if ( $status != 0 ) {
+        die "Profiled Perl failed with status $status\n";
+    }
 
     my ( $compressed, $after_compression ) = ( 0, 0 );
     Devel::NYTProf::ReadStream::for_chunks(
         sub {
-            my ($tag) = @_;
-            $compressed        = 1 if $tag eq 'START_DEFLATE';
-            $after_compression = 1 if $compressed && $tag eq 'PID_START';
+            my ($tag) = @ARG;
+            if ( $tag eq 'START_DEFLATE' ) {
+                $compressed = 1;
+            }
+            if ( $compressed && $tag eq 'PID_START' ) {
+                $after_compression = 1;
+            }
         },
         filename => 'nytprof-zlib-smoke.out',
         quiet    => 1,
     );
-    die "NYTProf did not write a compressed profile section\n"
-        unless $compressed;
-    die "NYTProf could not read compressed profile data\n"
-        unless $after_compression;
+    if ( !($compressed) ) {
+        die "NYTProf did not write a compressed profile section\n";
+    }
+    if ( !($after_compression) ) {
+        die "NYTProf could not read compressed profile data\n";
+    }
 
     my $profile = Devel::NYTProf::Data->new(
         { filename => 'nytprof-zlib-smoke.out', quiet => 1 } );
     my @files = $profile->all_fileinfos;
-    die "NYTProf compressed profile has no file data\n" unless @files;
+    if ( !(@files) ) {
+        die "NYTProf compressed profile has no file data\n";
+    }
 
-    chdir $old_dir or die "Cannot return to $old_dir: $!\n";
+    chdir $old_dir or die "Cannot return to $old_dir: $OS_ERROR\n";
     return;
 }
 
 sub assert_close {
-    my ( $actual, $expected, $label ) = @_;
-    die "Bundled PDL $label failed: $actual\n"
-        if abs( $actual - $expected ) >= 1e-9;
+    my ( $actual, $expected, $label ) = @ARG;
+    if ( abs( $actual - $expected ) >= COMPLEX_TOLERANCE ) {
+        die "Bundled PDL $label failed: $actual\n";
+    }
     return;
 }
 

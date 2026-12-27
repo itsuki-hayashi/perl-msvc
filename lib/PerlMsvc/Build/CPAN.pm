@@ -2,6 +2,11 @@ package PerlMsvc::Build::CPAN;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+our $VERSION = '0.1.0';
+sub SHA256_BITS ()        { return 256; }
+sub WRITABLE_FILE_MODE () { return oct '644'; }
+sub DOLLAR_SIGN ()        { return q{$}; }
 
 use Archive::Tar                 ();
 use Carp                         qw(croak);
@@ -16,6 +21,7 @@ use File::Path                   qw(make_path remove_tree);
 use File::Spec                   ();
 use JSON::PP                     qw(decode_json);
 use MIME::Base64                 qw(encode_base64);
+use List::Util                   qw(any);
 use PerlMsvc::Build::Graphics    ();
 use PerlMsvc::Build::MathNative  ();
 use PerlMsvc::Build::Native      ();
@@ -79,9 +85,11 @@ my %EXTERNAL_NATIVE = (
 );
 
 sub install_locked_modules {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage target_perl work cache run)) {
-        croak "Missing $key for CPAN installation" unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for CPAN installation";
+        }
     }
     local %ENV = %ENV;
     _clear_host_perl_env();
@@ -94,21 +102,24 @@ sub install_locked_modules {
 
     for my $entry ( @{ $lock->{distributions} } ) {
         if ($resuming) {
-            next unless $entry->{name} eq $arg{resume};
+            if ( !( $entry->{name} eq $arg{resume} ) ) { next; }
             $resuming = 0;
         }
         my $archive = _cached_archive( $entry, \%arg );
         my $source  = _extract( $archive, $entry, $work );
         _prepare_source( $entry, $source, $arg{root} );
-        print "CPAN: $entry->{name}\n";
-        local $ENV{SKIP_WIN32_GUI_GRID} = 1
-            if $entry->{name} eq 'Win32-GUI-1.14';
+        print "CPAN: $entry->{name}\n" or croak 'Cannot print: ' . $OS_ERROR;
+        local $ENV{SKIP_WIN32_GUI_GRID}
+            = $entry->{name} eq 'Win32-GUI-1.14'
+            ? 1
+            : $ENV{SKIP_WIN32_GUI_GRID};
         if ( $entry->{name}
-            =~ /\A(?:Net-SSLeay|Crypt-OpenSSL-[A-Za-z0-9_-]+|Crypt-SSLeay)-/x
+            =~ /\A(?:Net-SSLeay|Crypt-OpenSSL-[[:alnum:]_-]+|Crypt-SSLeay)-/xms
             )
         {
-            croak "OpenSSL prefix required for $entry->{name}"
-                unless defined $arg{openssl_prefix};
+            if ( !( defined $arg{openssl_prefix} ) ) {
+                croak "OpenSSL prefix required for $entry->{name}";
+            }
             my $openssl_bin
                 = File::Spec->catdir( $arg{openssl_prefix}, 'bin' );
             my $openssl_include
@@ -118,11 +129,11 @@ sub install_locked_modules {
             local $ENV{OPENSSL_PREFIX}  = $arg{openssl_prefix};
             local $ENV{OPENSSL_INCLUDE} = $openssl_include;
             local $ENV{OPENSSL_LIB}     = $openssl_lib;
-            local $ENV{LIB}  = $openssl_lib . ';' . ( $ENV{LIB}  // q{} );
-            local $ENV{PATH} = $openssl_bin . ';' . ( $ENV{PATH} // q{} );
+            local $ENV{LIB}  = $openssl_lib . q{;} . ( $ENV{LIB}  // q{} );
+            local $ENV{PATH} = $openssl_bin . q{;} . ( $ENV{PATH} // q{} );
             _build_and_install( $entry, $source, \%arg, $run );
 
-            if ( $entry->{name} =~ /\ANet-SSLeay-/x ) {
+            if ( $entry->{name} =~ /\ANet-SSLeay-/xms ) {
                 bundle_net_ssleay_dlls(
                     stage          => $arg{stage},
                     openssl_prefix => $arg{openssl_prefix},
@@ -156,20 +167,23 @@ sub install_locked_modules {
         _copy_licenses( $entry, $source, $arg{stage} );
         _verify_scripts( $entry, $arg{stage} );
     }
-    croak "Unknown resume distribution $arg{resume}" if $resuming;
+    if ($resuming) {
+        croak "Unknown resume distribution $arg{resume}";
+    }
     _remove_install_metadata( $arg{stage} );
     my $license_dir = File::Spec->catdir( $arg{stage}, 'licenses', 'cpan' );
     make_path($license_dir);
     copy( $lock_file, File::Spec->catfile( $license_dir, 'lock.json' ) )
-        or croak "Cannot copy CPAN lock to $license_dir: $!";
+        or croak "Cannot copy CPAN lock to $license_dir: $OS_ERROR";
     return;
 }
 
 sub _build_native_entry {
-    my ( $entry, $source, $arg, $run ) = @_;
+    my ( $entry, $source, $arg, $run ) = @ARG;
     my $kind = $entry->{native};
-    return _build_external_native_entry( $entry, $source, $arg, $run )
-        if exists $EXTERNAL_NATIVE{$kind};
+    if ( exists $EXTERNAL_NATIVE{$kind} ) {
+        return _build_external_native_entry( $entry, $source, $arg, $run );
+    }
     my $prefix = $arg->{native_prefixes}{$kind}
         or croak "Missing $kind native prefix for $entry->{name}";
     my ( $options, $bundle );
@@ -190,11 +204,14 @@ sub _build_native_entry {
             my $import
                 = File::Spec->catfile( $prefix, 'lib', 'libffi-8.lib' );
             my $alias = File::Spec->catfile( $prefix, 'lib', 'ffi.lib' );
-            chmod 0644, $alias
-                or croak "Cannot make FFI::Raw import alias writable: $!"
-                if -f $alias;
+            if ( -f $alias ) {
+                chmod WRITABLE_FILE_MODE, $alias
+                    or croak
+                    "Cannot make FFI::Raw import alias writable: $OS_ERROR";
+            }
             copy( $import, $alias )
-                or croak "Cannot create FFI::Raw import alias $alias: $!";
+                or croak
+                "Cannot create FFI::Raw import alias $alias: $OS_ERROR";
             $bundle = sub {
                 _bundle_ffi_raw( stage => $arg->{stage}, prefix => $prefix );
             };
@@ -247,74 +264,95 @@ sub _build_native_entry {
 }
 
 sub _bundle_ffi_raw {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]FFI[\\/]Raw[\\/]Raw\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]FFI[\\/]Raw[\\/]Raw[.]dll\z}ixms )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak 'Expected one FFI::Raw XS DLL, found ' . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak 'Expected one FFI::Raw XS DLL, found ' . scalar @xs;
+    }
     my $source = File::Spec->catfile( $arg{prefix}, 'bin', 'libffi-8.dll' );
     my $dest   = File::Spec->catfile( dirname( $xs[0] ), 'libffi-8.dll' );
-    chmod 0644, $dest
-        or croak "Cannot make FFI::Raw DLL writable: $!"
-        if -f $dest;
-    copy( $source, $dest ) or croak "Cannot bundle FFI::Raw DLL $dest: $!";
+    if ( -f $dest ) {
+        chmod WRITABLE_FILE_MODE, $dest
+            or croak "Cannot make FFI::Raw DLL writable: $OS_ERROR";
+    }
+    copy( $source, $dest )
+        or croak "Cannot bundle FFI::Raw DLL $dest: $OS_ERROR";
     return;
 }
 
 sub _bundle_crypt_openssl_dlls {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $name = $arg{entry}{name};
     my @module_parts;
-    if ( $name =~ /\ACrypt-OpenSSL-([A-Za-z0-9_]+)-[0-9]/x ) {
-        @module_parts = ( 'Crypt', 'OpenSSL', $1 );
+    if ( $name =~ /\ACrypt-OpenSSL-([[:alnum:]_]+)-\d/xms ) {
+        @module_parts = ( qw(Crypt OpenSSL), $1 );
     }
-    elsif ( $name =~ /\ACrypt-SSLeay-[0-9]/x ) {
-        @module_parts = ( 'Crypt', 'SSLeay' );
+    elsif ( $name =~ /\ACrypt-SSLeay-\d/xms ) {
+        @module_parts = qw(Crypt SSLeay);
     }
     else {
         croak "Unexpected OpenSSL XS distribution $name";
     }
     my $auto = File::Spec->catdir( $arg{stage}, 'site', 'lib', 'auto',
         @module_parts );
-    croak "Missing installed OpenSSL XS directory $auto" unless -d $auto;
+    if ( !( -d $auto ) ) {
+        croak "Missing installed OpenSSL XS directory $auto";
+    }
     my @xs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
                 my $basename = basename($File::Find::name);
-                push @xs, $File::Find::name
-                    if $basename =~ /\.dll\z/ix
-                    && $basename !~ /\Alib(?:crypto|ssl)-3-x64\.dll\z/ix;
+                if (   $basename =~ /[.]dll\z/ixms
+                    && $basename !~ /\Alib(?:crypto|ssl)-3-x64[.]dll\z/ixms )
+                {
+                    push @xs, $File::Find::name;
+                }
             }
         },
         $auto
     );
-    croak "Expected installed OpenSSL XS DLL for $name, found " . scalar @xs
-        unless @xs == 1;
+    if ( !( @xs == 1 ) ) {
+        croak "Expected installed OpenSSL XS DLL for $name, found "
+            . scalar @xs;
+    }
     my $destination = dirname( $xs[0] );
     for my $dll (qw(libcrypto-3-x64.dll libssl-3-x64.dll)) {
         my $from = File::Spec->catfile( $arg{openssl_prefix}, 'bin', $dll );
         my $to   = File::Spec->catfile( $destination, $dll );
-        croak "Missing pinned OpenSSL DLL $from" unless -s $from;
-        chmod 0644, $to or croak "Cannot make $to writable: $!" if -f $to;
-        copy( $from, $to ) or croak "Cannot bundle $from beside $xs[0]: $!";
+        if ( !( -s $from ) ) {
+            croak "Missing pinned OpenSSL DLL $from";
+        }
+        if ( -f $to ) {
+            chmod WRITABLE_FILE_MODE, $to
+                or croak "Cannot make $to writable: $OS_ERROR";
+        }
+        copy( $from, $to )
+            or croak "Cannot bundle $from beside $xs[0]: $OS_ERROR";
     }
     return;
 }
 
 sub _build_external_native_entry {
-    my ( $entry, $source, $arg, $run ) = @_;
+    my ( $entry, $source, $arg, $run ) = @ARG;
     my $recipe = $EXTERNAL_NATIVE{ $entry->{native} }
         or croak "No native recipe for $entry->{name}";
     my $options = $recipe->{prepare}->(
@@ -355,15 +393,17 @@ sub _build_external_native_entry {
 }
 
 sub _fix_alien_gmp_relocation {
-    my ($stage) = @_;
+    my ($stage) = @ARG;
     my $module
         = File::Spec->catfile( $stage, 'site', 'lib', 'Alien', 'GMP.pm' );
-    open my $fh, '<:raw', $module or croak "Cannot read $module: $!";
-    local $/ = undef;
+    open my $fh, '<:raw', $module or croak "Cannot read $module: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $module: $!";
+    close $fh or croak "Cannot close $module: $OS_ERROR";
     if ( index( $body, 'sub _msvc_gmp_sdk_path' ) >= 0 ) {
-        return if index( $body, '__GMP_LIBGMP_DLL=1' ) >= 0;
+        if ( index( $body, '__GMP_LIBGMP_DLL=1' ) >= 0 ) {
+            return;
+        }
         replace_once( $module, <<'OLD_GMP_CFLAGS', <<'NEW_GMP_CFLAGS' );
 sub cflags {
     return '-I"' . _msvc_gmp_sdk_path('include') . '"';
@@ -376,7 +416,8 @@ sub cflags {
 NEW_GMP_CFLAGS
         return;
     }
-    replace_once( $module, q{our $VERSION = '1.16'; # VERSION},
+    replace_once( $module,
+        q{our } . DOLLAR_SIGN . q{VERSION = '1.16'; # VERSION},
         <<'GMP_RELOCATION' );
 our $VERSION = '1.16'; # VERSION
 
@@ -410,13 +451,13 @@ GMP_RELOCATION
 }
 
 sub _fix_alien_wrapper_msvc_spaces {
-    my ($stage) = @_;
+    my ($stage) = @ARG;
     my $module = File::Spec->catfile( $stage, 'site', 'lib',
         'Alien', 'Base', 'Wrapper.pm' );
-    open my $fh, '<:raw', $module or croak "Cannot read $module: $!";
-    local $/ = undef;
+    open my $fh, '<:raw', $module or croak "Cannot read $module: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $module: $!";
+    close $fh or croak "Cannot close $module: $OS_ERROR";
     if ( index( $body, 'perl-msvc: quote MSVC flags with spaces' ) < 0 ) {
         replace_once( $module, <<'WRAPPER_ORIGINAL', <<'WRAPPER_MSVC' );
       $x =~ s/(\s)/\\$1/g;
@@ -446,12 +487,12 @@ WRAPPER_LIBS_MSVC
 }
 
 sub _prepare_external_native_source {
-    my ( $entry, $source ) = @_;
+    my ( $entry, $source ) = @ARG;
     if ( $entry->{name} eq 'Alien-GMP-1.16' ) {
         replace_once(
             File::Spec->catfile( $source, 'alienfile' ),
-            ") for ({ libs => '-lgmp', cflags => '' }, { libs => '-lgmp', cflags => '-I/usr/include/gmp' });",
-            ") for ({ libs => 'gmp.lib', cflags => '' });"
+            q[) for ({ libs => '-lgmp', cflags => '' }, { libs => '-lgmp', cflags => '-I/usr/include/gmp' });],
+            q[) for ({ libs => 'gmp.lib', cflags => '' });]
         );
     }
     if ( $entry->{name} eq 'Math-BigInt-GMP-1.7003' ) {
@@ -472,22 +513,32 @@ sub _prepare_external_native_source {
         my $makefile = File::Spec->catfile( $source, 'Makefile.PL' );
         replace_once(
             $makefile,
-            q{our $LIBS = $args{ LIBS } || "-lmpfr -lgmp";},
-            q{our $LIBS = $args{ LIBS } || "mpfr.lib gmp.lib";}
+            q{our }
+                . DOLLAR_SIGN
+                . q{LIBS = }
+                . DOLLAR_SIGN
+                . q<args{ LIBS } || "-lmpfr -lgmp";>,
+            q{our }
+                . DOLLAR_SIGN
+                . q{LIBS = }
+                . DOLLAR_SIGN
+                . q<args{ LIBS } || "mpfr.lib gmp.lib";>
         );
         replace_once(
             $makefile,
-            q{my $libs_opt = [ '-lmpfr -lgmp -lquadmath' ];},
-            q{my $libs_opt = [ 'mpfr.lib gmp.lib' ];}
+            q{my }
+                . DOLLAR_SIGN
+                . q{libs_opt = [ '-lmpfr -lgmp -lquadmath' ];},
+            q{my } . DOLLAR_SIGN . q{libs_opt = [ 'mpfr.lib gmp.lib' ];}
         );
         replace_once(
             File::Spec->catfile( $source, 'Prec', 'Makefile.PL' ),
-            q{'LIBS' => $LIBS,},
+            q{'LIBS' => } . DOLLAR_SIGN . q{LIBS,},
             q{'LIBS' => ['mpfr.lib gmp.lib'],}
         );
         replace_once(
             File::Spec->catfile( $source, 'Random', 'Makefile.PL' ),
-            q{'LIBS'     => $LIBS,},
+            q{'LIBS'     => } . DOLLAR_SIGN . q{LIBS,},
             q{'LIBS'     => ['mpfr.lib gmp.lib'],}
         );
     }
@@ -495,13 +546,15 @@ sub _prepare_external_native_source {
         for my $dir ( q{}, qw(Ball Radius) ) {
             replace_once(
                 File::Spec->catfile( $source, $dir, 'Makefile.PL' ),
-                q{my $libopts = '-lmpc -lmpfr -lgmp';},
-                q{my $libopts = 'mpc.lib mpfr.lib gmp.lib';}
+                q{my } . DOLLAR_SIGN . q{libopts = '-lmpc -lmpfr -lgmp';},
+                q{my }
+                    . DOLLAR_SIGN
+                    . q{libopts = 'mpc.lib mpfr.lib gmp.lib';}
             );
         }
         replace_once(
             File::Spec->catfile( $source, 'Constant', 'Makefile.PL' ),
-            q{'LIBS'     => $LIBS,},
+            q{'LIBS'     => } . DOLLAR_SIGN . q{LIBS,},
             q{'LIBS'     => ['mpc.lib mpfr.lib gmp.lib'],}
         );
     }
@@ -509,7 +562,7 @@ sub _prepare_external_native_source {
 }
 
 sub _run_native_build {
-    my (%arg)   = @_;
+    my (%arg)   = @ARG;
     my $options = $arg{options};
     my $prefix  = $arg{prefix};
     my $build   = $arg{build};
@@ -518,9 +571,9 @@ sub _run_native_build {
         delete $ENV{$name};
     }
     local $ENV{PATH}
-        = File::Spec->catdir( $prefix,                  'bin' ) . ';'
-        . File::Spec->catdir( $prefix,                  'lib' ) . ';'
-        . File::Spec->catdir( $build->{openssl_prefix}, 'bin' ) . ';'
+        = File::Spec->catdir( $prefix,                  'bin' ) . q{;}
+        . File::Spec->catdir( $prefix,                  'lib' ) . q{;}
+        . File::Spec->catdir( $build->{openssl_prefix}, 'bin' ) . q{;}
         . ( $ENV{PATH} // q{} );
     _build_and_install( $arg{entry}, $arg{source}, $build, $arg{run},
         $options->{makefile_args} );
@@ -529,15 +582,17 @@ sub _run_native_build {
 }
 
 sub _prepare_source {
-    my ( $entry, $source, $root ) = @_;
+    my ( $entry, $source, $root ) = @ARG;
     _prepare_gui_source( $entry, $source );
     if ( $entry->{name} eq 'Module-Pluggable-6.4' ) {
 
         # NMAKE passes the unquoted slash path as a directory to perl.exe.
         replace_once(
             File::Spec->catfile( $source, 'Makefile.PL' ),
-            '$(PERL) installscripts/remove_stale_core_copies.pl',
-            '$(PERL) "installscripts/remove_stale_core_copies.pl"'
+            DOLLAR_SIGN
+                . q{(PERL) installscripts/remove_stale_core_copies.pl},
+            DOLLAR_SIGN
+                . q{(PERL) "installscripts/remove_stale_core_copies.pl"}
         );
     }
     elsif ( $entry->{name} eq 'PDL-2.106' ) {
@@ -573,14 +628,23 @@ sub _prepare_source {
         # Its optional Unix "makefile" target collides with Makefile on NMAKE.
         replace_once(
             File::Spec->catfile( $source, 'Makefile.PL' ),
-            "sub MY::postamble { <<'<<' }",
-            "sub MY::postamble { return q{} if \$^O eq 'MSWin32'; <<'<<' }"
+            q(sub MY::postamble { <<'<<' }),
+            q<sub MY::postamble { return q{} if > . q{$}
+                . q(^O eq 'MSWin32'; <<'<<' })
         );
     }
     if ( $entry->{name} eq 'PAR-Packer-1.064' ) {
         replace_once(
             File::Spec->catfile( $source, 'myldr', 'Makefile.PL' ),
-            'my $ldflags = "$lddebug$pldflags $perl58lib";',
+            q{my }
+                . DOLLAR_SIGN
+                . q{ldflags = "}
+                . DOLLAR_SIGN
+                . q{lddebug}
+                . DOLLAR_SIGN
+                . q{pldflags }
+                . DOLLAR_SIGN
+                . q{perl58lib";},
             "my \$ldflags = \"\$lddebug\$pldflags \$perl58lib\";\n\$ldflags .= \" \$Config{libs}\" if \$^O eq 'MSWin32';"
         );
     }
@@ -639,8 +703,14 @@ READLINE_FEATURES
     if ( $entry->{name} eq 'Crypt-OpenSSL-X509-2.1.6' ) {
         replace_once(
             File::Spec->catfile( $source, 'Makefile.PL' ),
-            q{  LIBS => [openssl_lib_paths(). $libs],},
-            q{  LIBS => $^O eq 'MSWin32' ? ["-L$ENV{OPENSSL_LIB} -lssl -lcrypto"] : [openssl_lib_paths(). $libs],}
+            q{  LIBS => [openssl_lib_paths(). } . DOLLAR_SIGN . q{libs],},
+            q{  LIBS => }
+                . DOLLAR_SIGN
+                . q{^O eq 'MSWin32' ? ["-L}
+                . DOLLAR_SIGN
+                . q<ENV{OPENSSL_LIB} -lssl -lcrypto"] : [openssl_lib_paths(). >
+                . DOLLAR_SIGN
+                . q{libs],}
         );
     }
     if ( $entry->{name} eq 'Crypt-SSLeay-0.72' ) {
@@ -684,20 +754,29 @@ SSLEAY_METHODS_OLD
         ctx = SSL_CTX_new(TLS_client_method());
 SSLEAY_METHODS_NEW
         my $generated = File::Spec->catfile( $source, 'SSLeay.c' );
-        unlink $generated
-            or croak "Cannot remove stale $generated: $!"
-            if -f $generated;
+        if ( -f $generated ) {
+            unlink $generated
+                or croak "Cannot remove stale $generated: $OS_ERROR";
+        }
     }
     return;
 }
 
 sub _prepare_gui_source {
-    my ( $entry, $source ) = @_;
+    my ( $entry, $source ) = @ARG;
     if ( $entry->{name} eq 'Tcl-1.54' ) {
         replace_once(
             File::Spec->catfile( $source, 'Makefile.PL' ),
-            'my $tclcfg = `$tclsh tclcfg.tcl`;',
-            'my $tclcfg = `"$tclsh" tclcfg.tcl`;'
+            q{my }
+                . DOLLAR_SIGN
+                . q{tclcfg = `}
+                . DOLLAR_SIGN
+                . q{tclsh tclcfg.tcl`;},
+            q{my }
+                . DOLLAR_SIGN
+                . q{tclcfg = `"}
+                . DOLLAR_SIGN
+                . q{tclsh" tclcfg.tcl`;}
         );
     }
     if ( $entry->{name} eq 'Tcl-Tk-1.53' ) {
@@ -752,14 +831,25 @@ NEW_GUI_CONTEXT
         my $makefile = File::Spec->catfile( $source, 'Makefile.PL' );
         replace_once(
             $makefile,
-            "BUILD_TOOLS  => './build_tools'",
-            "BUILD_TOOLS  => 'build_tools'"
+            q{BUILD_TOOLS  => './build_tools'},
+            q{BUILD_TOOLS  => 'build_tools'}
         );
         for my $tool (qw(doReadme doPodDocs doHTMLDocs)) {
             replace_once(
                 $makefile,
-                '$(PERL) -I$(BUILD_TOOLS) $(BUILD_TOOLS)/' . $tool . '.pl',
-                '$(PERL) "-I$(BUILD_TOOLS)" "$(BUILD_TOOLS)/'
+                DOLLAR_SIGN
+                    . q{(PERL) -I}
+                    . DOLLAR_SIGN
+                    . q{(BUILD_TOOLS) }
+                    . DOLLAR_SIGN
+                    . q{(BUILD_TOOLS)/}
+                    . $tool . '.pl',
+                DOLLAR_SIGN
+                    . q{(PERL) "-I}
+                    . DOLLAR_SIGN
+                    . q{(BUILD_TOOLS)" "}
+                    . DOLLAR_SIGN
+                    . q{(BUILD_TOOLS)/}
                     . $tool . '.pl"'
             );
         }
@@ -768,17 +858,25 @@ NEW_GUI_CONTEXT
 }
 
 sub _prepare_ppm_source {
-    my ($source) = @_;
+    my ($source) = @ARG;
     my $module = File::Spec->catfile( $source, 'lib', 'PPM.pm' );
     replace_once(
         $module,
-        q{$options{'BUILDDIR'} = $elem->{BUILDDIR};},
-        q{$options{'BUILDDIR'} = $elem->{BUILDDIR} || File::Spec->tmpdir;}
+        DOLLAR_SIGN
+            . q<options{'BUILDDIR'} = >
+            . DOLLAR_SIGN
+            . q(elem->{BUILDDIR};),
+        DOLLAR_SIGN
+            . q<options{'BUILDDIR'} = >
+            . DOLLAR_SIGN
+            . q(elem->{BUILDDIR} || File::Spec->tmpdir;)
     );
     my $config = File::Spec->catfile( $source, 'ppm.xml' );
-    croak "Missing PPM config template $config" unless -f $config;
-    open my $fh, '>:raw', $config or croak "Cannot write $config: $!";
-    print {$fh} <<'PPM_CONFIG' or croak "Cannot write $config: $!";
+    if ( !( -f $config ) ) {
+        croak "Missing PPM config template $config";
+    }
+    open my $fh, '>:raw', $config or croak "Cannot write $config: $OS_ERROR";
+    print {$fh} <<'PPM_CONFIG' or croak "Cannot write $config: $OS_ERROR";
 <PPMCONFIG>
     <PPMVER>2,1,9,0</PPMVER>
     <PLATFORM CPU="x64" OSVALUE="MSWin32" OSVERSION="10,0,0,0" />
@@ -786,112 +884,150 @@ sub _prepare_ppm_source {
     <PPMPRECIOUS>PPM</PPMPRECIOUS>
 </PPMCONFIG>
 PPM_CONFIG
-    close $fh or croak "Cannot close $config: $!";
+    close $fh or croak "Cannot close $config: $OS_ERROR";
     return;
 }
 
 sub _read_lock {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid CPAN lock $path: $@";
-    croak 'CPAN lock needs a distributions array'
-        unless ref $lock->{distributions} eq 'ARRAY';
+        or croak "Invalid CPAN lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{distributions} eq 'ARRAY' ) ) {
+        croak 'CPAN lock needs a distributions array';
+    }
     my %seen;
 
     for my $entry ( @{ $lock->{distributions} } ) {
         _validate_lock_entry($entry);
-        croak "Duplicate CPAN distribution $entry->{name}"
-            if $seen{ $entry->{name} }++;
+        if ( $seen{ $entry->{name} }++ ) {
+            croak "Duplicate CPAN distribution $entry->{name}";
+        }
     }
     return $lock;
 }
 
 sub _validate_lock_entry {
-    my ($entry) = @_;
-    croak 'Invalid CPAN lock entry' unless ref $entry eq 'HASH';
-    for my $key (qw(name archive url sha256)) {
-        croak "Missing $key in CPAN lock" unless defined $entry->{$key};
+    my ($entry) = @ARG;
+    if ( !( ref $entry eq 'HASH' ) ) {
+        croak 'Invalid CPAN lock entry';
     }
-    croak "Unsafe CPAN distribution name $entry->{name}"
-        unless $entry->{name} =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
-    croak "Invalid CPAN URL $entry->{url}"
-        unless $entry->{url} =~ m{\Ahttps://cpan\.metacpan\.org/}x;
-    croak "Invalid SHA-256 for $entry->{name}"
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak "Unsafe archive name $entry->{archive}"
-        unless $entry->{archive}
-        =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\.(?:tar\.gz|tgz)\z/x;
-    croak "Archive name differs from URL for $entry->{name}"
-        unless $entry->{url} =~ m{/\Q$entry->{archive}\E\z}x;
-    _validate_makefile_args($entry) if exists $entry->{makefile_args};
-    _validate_native_kind($entry)   if exists $entry->{native};
-    _validate_notice_files($entry)  if exists $entry->{notice_files};
-    _validate_scripts($entry)       if exists $entry->{scripts};
+    for my $key (qw(name archive url sha256)) {
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key in CPAN lock";
+        }
+    }
+    if ( !( $entry->{name} =~ /\A[[:alnum:]][[:alnum:]_.+-]*\z/xms ) ) {
+        croak "Unsafe CPAN distribution name $entry->{name}";
+    }
+    if ( !( $entry->{url} =~ m{\Ahttps://cpan[.]metacpan[.]org/}xms ) ) {
+        croak "Invalid CPAN URL $entry->{url}";
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak "Invalid SHA-256 for $entry->{name}";
+    }
+    if (!(  $entry->{archive}
+            =~ /\A[[:alnum:]][[:alnum:]_.+-]*[.](?:tar[.]gz|tgz)\z/xms
+        )
+        )
+    {
+        croak "Unsafe archive name $entry->{archive}";
+    }
+    if ( !( $entry->{url} =~ m{/\Q$entry->{archive}\E\z}xms ) ) {
+        croak "Archive name differs from URL for $entry->{name}";
+    }
+    if ( exists $entry->{makefile_args} ) {
+        _validate_makefile_args($entry);
+    }
+    if ( exists $entry->{native} ) {
+        _validate_native_kind($entry);
+    }
+    if ( exists $entry->{notice_files} ) {
+        _validate_notice_files($entry);
+    }
+    if ( exists $entry->{scripts} ) {
+        _validate_scripts($entry);
+    }
     return;
 }
 
 sub _validate_notice_files {
-    my ($entry) = @_;
-    croak "Invalid notice files for $entry->{name}"
-        unless ref $entry->{notice_files} eq 'ARRAY';
+    my ($entry) = @ARG;
+    if ( !( ref $entry->{notice_files} eq 'ARRAY' ) ) {
+        croak "Invalid notice files for $entry->{name}";
+    }
     for my $relative ( @{ $entry->{notice_files} } ) {
-        croak "Unsafe notice file $relative for $entry->{name}"
-            unless $relative
-            =~ m{\A[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)*\z}x;
-        croak "Unsafe notice file $relative for $entry->{name}"
-            if $relative =~ m{(?:\A|/)\.\.?(?:/|\z)}x;
+        if (!(  $relative =~ m{\A[[:alnum:]_.+-]+(?:/[[:alnum:]_.+-]+)*\z}xms
+            )
+            )
+        {
+            croak "Unsafe notice file $relative for $entry->{name}";
+        }
+        if ( $relative =~ m{(?:\A|/)[.][.]?(?:/|\z)}xms ) {
+            croak "Unsafe notice file $relative for $entry->{name}";
+        }
     }
     return;
 }
 
 sub _validate_native_kind {
-    my ($entry) = @_;
-    my %allowed = map { $_ => 1 } qw(postgresql mysql expat libffi zlib);
-    $allowed{$_} = 1 for keys %EXTERNAL_NATIVE;
-    croak "Unsupported native client for $entry->{name}"
-        unless $allowed{ $entry->{native} };
+    my ($entry) = @ARG;
+    my %allowed = map { $ARG => 1 } qw(postgresql mysql expat libffi zlib);
+    for my $kind ( keys %EXTERNAL_NATIVE ) {
+        $allowed{$kind} = 1;
+    }
+    if ( !( $allowed{ $entry->{native} } ) ) {
+        croak "Unsupported native client for $entry->{name}";
+    }
     return;
 }
 
 sub _validate_scripts {
-    my ($entry) = @_;
-    croak "Invalid scripts list for $entry->{name}"
-        unless ref $entry->{scripts} eq 'ARRAY';
+    my ($entry) = @ARG;
+    if ( !( ref $entry->{scripts} eq 'ARRAY' ) ) {
+        croak "Invalid scripts list for $entry->{name}";
+    }
     for my $script ( @{ $entry->{scripts} } ) {
-        croak "Unsafe script name for $entry->{name}"
-            unless $script =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
+        if ( !( $script =~ /\A[[:alnum:]][[:alnum:]_.+-]*\z/xms ) ) {
+            croak "Unsafe script name for $entry->{name}";
+        }
     }
     return;
 }
 
 sub _validate_makefile_args {
-    my ($entry) = @_;
-    croak "Invalid Makefile.PL arguments for $entry->{name}"
-        unless ref $entry->{makefile_args} eq 'ARRAY';
+    my ($entry) = @ARG;
+    if ( !( ref $entry->{makefile_args} eq 'ARRAY' ) ) {
+        croak "Invalid Makefile.PL arguments for $entry->{name}";
+    }
     for my $argument ( @{ $entry->{makefile_args} } ) {
-        croak "Invalid Makefile.PL argument for $entry->{name}"
-            if ref $argument || $argument =~ /[\r\n\x00]/x;
+        if ( ref $argument || $argument =~ /[\r\n\x00]/xms ) {
+            croak "Invalid Makefile.PL argument for $entry->{name}";
+        }
     }
     return;
 }
 
 sub _cached_archive {
-    my ( $entry, $arg ) = @_;
+    my ( $entry, $arg ) = @ARG;
     my $archive
         = File::Spec->catfile( $arg->{cache}, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $url = $entry->{url};
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote($url)
         . ' -OutFile '
@@ -904,33 +1040,36 @@ sub _cached_archive {
         );
         _check_hash( $temp, $entry->{sha256} );
         rename $temp, $archive
-            or croak "Cannot cache $archive: $!";
+            or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $want ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $want, got $got"
-        unless $got eq $want;
+    my ( $path, $want ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $want ) ) {
+        croak "SHA-256 mismatch for $path: expected $want, got $got";
+    }
     return;
 }
 
 sub _extract {
-    my ( $archive, $entry, $work ) = @_;
+    my ( $archive, $entry, $work ) = @ARG;
     my $target = File::Spec->catdir( $work, $entry->{name} );
     _remove_owned_tree( $target, $work );
     make_path($target);
@@ -939,53 +1078,69 @@ sub _extract {
     my %roots;
     for my $item ( $tar->get_files ) {
         my $name = $item->full_path;
-        croak "Unsafe path $name in $archive"
-            if $name =~ m{\A[/\\]}x
-            || $name =~ m{[\\]}x
-            || $name =~ m{\A[A-Za-z]:}x
-            || $name =~ m{(?:\A|/)\.\.(?:/|\z)}x;
-        croak "Unsafe link $name in $archive"
-            if $item->is_symlink || $item->is_hardlink;
-        my ($top) = split m{/}x, $name;
-        $roots{$top} = 1 if length $top;
+        if (   $name =~ m{\A[/\\]}xms
+            || $name =~ m{[\\]}xms
+            || $name =~ m{\A[[:alpha:]]:}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms )
+        {
+            croak "Unsafe path $name in $archive";
+        }
+        if ( $item->is_symlink || $item->is_hardlink ) {
+            croak "Unsafe link $name in $archive";
+        }
+        my ($top) = split m{/}xms, $name;
+        if ( length $top ) {
+            $roots{$top} = 1;
+        }
     }
-    croak "Archive $archive must have one top-level directory"
-        unless keys(%roots) == 1;
+    if ( !( keys(%roots) == 1 ) ) {
+        croak "Archive $archive must have one top-level directory";
+    }
     my ($root_name) = keys %roots;
     my $before = getcwd();
-    chdir $target or croak "Cannot enter $target: $!";
+    chdir $target or croak "Cannot enter $target: $OS_ERROR";
     my $okay  = eval { $tar->extract or croak "Cannot extract $archive"; 1 };
-    my $error = $@;
-    chdir $before or croak "Cannot return to $before: $!";
-    croak $error unless $okay;
+    my $error = $EVAL_ERROR;
+    chdir $before or croak "Cannot return to $before: $OS_ERROR";
+    if ( !($okay) ) {
+        croak $error;
+    }
     my $source = File::Spec->catdir( $target, $root_name );
-    croak "Archive did not create $source" unless -d $source;
+    if ( !( -d $source ) ) {
+        croak "Archive did not create $source";
+    }
     return $source;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve CPAN work directory: $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve CPAN work directory: $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside CPAN work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside CPAN work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 
 sub _build_and_install {
-    my ( $entry, $source, $arg, $run, $extra_args ) = @_;
+    my ( $entry, $source, $arg, $run, $extra_args ) = @ARG;
     local %ENV = %ENV;
     _clear_host_perl_env();
     my $perl       = $arg->{target_perl};
     my $target_bin = dirname($perl);
-    local $ENV{PATH} = $target_bin . ';' . ( $ENV{PATH} // q{} );
+    local $ENV{PATH} = $target_bin . q{;} . ( $ENV{PATH} // q{} );
     if ( -f File::Spec->catfile( $source, 'Makefile.PL' ) ) {
         my @source_include
             = -d File::Spec->catdir( $source, 'inc' ) ? ('-I.') : ();
@@ -995,30 +1150,36 @@ sub _build_and_install {
             @{ $entry->{makefile_args} // [] },
             @{ $extra_args // [] }
         );
-        PerlMsvc::Build::Graphics::prepare_generated_makefile(
-            source => $source )
-            if ( $entry->{native} // q{} ) eq 'libgd';
+        if ( ( $entry->{native} // q{} ) eq 'libgd' ) {
+            PerlMsvc::Build::Graphics::prepare_generated_makefile(
+                source => $source );
+        }
         if ( $entry->{name} eq 'Crypt-Twofish-2.18' ) {
             $run->( $source, $perl, '-I.', 'tab/tables.pl' );
-            croak "Crypt::Twofish table generator did not create tables.h"
-                unless -s File::Spec->catfile( $source, 'tables.h' );
+            if ( !( -s File::Spec->catfile( $source, 'tables.h' ) ) ) {
+                croak
+                    'Crypt::Twofish table generator did not create tables.h';
+            }
         }
         if ( $entry->{name} eq 'Unicode-LineBreak-2019.001' ) {
             my $sombok_lib = File::Spec->catdir( $source, 'sombok', 'lib' );
-            croak "Missing bundled sombok source $sombok_lib"
-                unless -d $sombok_lib;
+            if ( !( -d $sombok_lib ) ) {
+                croak "Missing bundled sombok source $sombok_lib";
+            }
             make_path( File::Spec->catdir( $sombok_lib, 'lib' ) );
         }
         $run->( $source, 'nmake', '/nologo' );
-        $run->( $source, 'nmake', '/nologo', 'test' )
-            if $arg->{test} && $entry->{test};
+        if ( $arg->{test} && $entry->{test} ) {
+            $run->( $source, 'nmake', '/nologo', 'test' );
+        }
         $run->( $source, 'nmake', '/nologo', 'install' );
     }
     elsif ( -f File::Spec->catfile( $source, 'Build.PL' ) ) {
         $run->( $source, $perl, 'Build.PL', '--installdirs', 'site' );
         $run->( $source, $perl, 'Build' );
-        $run->( $source, $perl, 'Build', 'test' )
-            if $arg->{test} && $entry->{test};
+        if ( $arg->{test} && $entry->{test} ) {
+            $run->( $source, $perl, 'Build', 'test' );
+        }
         $run->( $source, $perl, 'Build', 'install' );
     }
     else {
@@ -1033,78 +1194,92 @@ sub _clear_host_perl_env {
 }
 
 sub _copy_licenses {
-    my ( $entry, $source, $stage ) = @_;
-    opendir my $dh, $source or croak "Cannot list $source: $!";
+    my ( $entry, $source, $stage ) = @ARG;
+    opendir my $dh, $source or croak "Cannot list $source: $OS_ERROR";
     my @names
-        = grep {/\A(?:LICENSE|LICENCE|COPYING|Artistic)(?:[._-].*)?\z/ix}
+        = grep {/\A(?:LICENSE|LICENCE|COPYING|Artistic)(?:[._-].*)?\z/ixms}
         readdir $dh;
-    unless (@names) {
+    if ( !(@names) ) {
         rewinddir $dh;
-        @names = grep {/\AREADME(?:[._-].*)?\z/ix} readdir $dh;
+        @names = grep {/\AREADME(?:[._-].*)?\z/ixms} readdir $dh;
     }
-    closedir $dh or croak "Cannot close $source: $!";
+    closedir $dh or croak "Cannot close $source: $OS_ERROR";
     my $dest
         = File::Spec->catdir( $stage, 'licenses', 'cpan', $entry->{name} );
-    make_path($dest) if @names || @{ $entry->{notice_files} // [] };
+    if ( @names || @{ $entry->{notice_files} // [] } ) {
+        make_path($dest);
+    }
     for my $name (@names) {
         my $from = File::Spec->catfile( $source, $name );
-        next unless -f $from;
+        if ( !( -f $from ) ) { next; }
         my $to = File::Spec->catfile( $dest, basename($name) );
         if ( -f $to ) {
-            chmod 0644, $to or croak "Cannot make $to writable: $!";
+            chmod WRITABLE_FILE_MODE, $to
+                or croak "Cannot make $to writable: $OS_ERROR";
         }
-        copy( $from, $to ) or croak "Cannot copy $from to $to: $!";
+        copy( $from, $to ) or croak "Cannot copy $from to $to: $OS_ERROR";
     }
     for my $relative ( @{ $entry->{notice_files} // [] } ) {
-        my @parts = split m{/}x, $relative;
+        my @parts = split m{/}xms, $relative;
         my $from  = File::Spec->catfile( $source, @parts );
-        croak "Missing required notice $from" unless -s $from;
+        if ( !( -s $from ) ) {
+            croak "Missing required notice $from";
+        }
         my $to = File::Spec->catfile( $dest, @parts );
         make_path( dirname($to) );
-        chmod 0644, $to or croak "Cannot make $to writable: $!"
-            if -f $to;
-        copy( $from, $to ) or croak "Cannot copy $from to $to: $!";
+        if ( -f $to ) {
+            chmod WRITABLE_FILE_MODE, $to
+                or croak "Cannot make $to writable: $OS_ERROR";
+        }
+        copy( $from, $to ) or croak "Cannot copy $from to $to: $OS_ERROR";
     }
     return;
 }
 
 sub _verify_scripts {
-    my ( $entry, $stage ) = @_;
+    my ( $entry, $stage ) = @ARG;
     for my $script ( @{ $entry->{scripts} // [] } ) {
         my @candidates = (
             File::Spec->catfile( $stage, 'bin',  "$script.bat" ),
             File::Spec->catfile( $stage, 'site', 'bin', "$script.bat" ),
         );
-        croak "Missing bundled launcher $script.bat for $entry->{name}"
-            unless grep { -s $_ } @candidates;
+        if ( !( any { -s $ARG } @candidates ) ) {
+            croak "Missing bundled launcher $script.bat for $entry->{name}";
+        }
     }
     return;
 }
 
 sub _remove_install_metadata {
-    my ($stage) = @_;
+    my ($stage) = @ARG;
     my $site = File::Spec->catdir( $stage, 'site' );
-    return unless -d $site;
+    if ( !( -d $site ) ) {
+        return;
+    }
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
                 my $name = basename($File::Find::name);
-                return
-                    unless $name eq '.packlist' || $name eq 'perllocal.pod';
-                chmod 0644, $File::Find::name
-                    or croak "Cannot make $File::Find::name writable: $!";
+                if ( !( $name eq '.packlist' || $name eq 'perllocal.pod' ) ) {
+                    return;
+                }
+                chmod WRITABLE_FILE_MODE, $File::Find::name
+                    or croak
+                    "Cannot make $File::Find::name writable: $OS_ERROR";
                 unlink $File::Find::name
-                    or croak "Cannot remove $File::Find::name: $!";
+                    or croak "Cannot remove $File::Find::name: $OS_ERROR";
             }
         },
         $site
     );
     my $perllocal = File::Spec->catfile( $stage, 'lib', 'perllocal.pod' );
     if ( -f $perllocal ) {
-        chmod 0644, $perllocal
-            or croak "Cannot make $perllocal writable: $!";
-        unlink $perllocal or croak "Cannot remove $perllocal: $!";
+        chmod WRITABLE_FILE_MODE, $perllocal
+            or croak "Cannot make $perllocal writable: $OS_ERROR";
+        unlink $perllocal or croak "Cannot remove $perllocal: $OS_ERROR";
     }
     return;
 }

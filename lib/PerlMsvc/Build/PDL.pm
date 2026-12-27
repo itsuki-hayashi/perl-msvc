@@ -2,6 +2,11 @@ package PerlMsvc::Build::PDL;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub DOLLAR_SIGN () { return q{$}; }
+sub AT_SIGN ()     { return q{@}; }
+sub BACKSLASH ()   { return q{\\}; }
+our $VERSION = '0.1.0';
 
 use Carp                  qw(croak);
 use File::Basename        qw(dirname);
@@ -11,7 +16,7 @@ use File::Spec            ();
 use PerlMsvc::Build::Util qw(capture replace_once);
 
 sub prepare_source {
-    my (%arg)    = @_;
+    my (%arg)    = @ARG;
     my $source   = $arg{source} // croak 'PDL source is required';
     my $root     = $arg{root}   // croak 'Project root is required';
     my $makefile = File::Spec->catfile( $source, 'Makefile.PL' );
@@ -25,24 +30,58 @@ sub prepare_source {
     # NMAKE must pass both generated script paths as single Perl arguments.
     replace_once(
         $dev,
-        q{$perlrun \"$pp_call_arg\" $src},
-        q{$perlrun \"$pp_call_arg\" \"$src\"}
+        DOLLAR_SIGN
+            . q{perlrun }
+            . BACKSLASH . q{"}
+            . DOLLAR_SIGN
+            . q{pp_call_arg}
+            . BACKSLASH . q{" }
+            . DOLLAR_SIGN . q{src},
+        DOLLAR_SIGN
+            . q{perlrun }
+            . BACKSLASH . q{"}
+            . DOLLAR_SIGN
+            . q{pp_call_arg}
+            . BACKSLASH . q{" }
+            . BACKSLASH . q{"}
+            . DOLLAR_SIGN . q{src}
+            . BACKSLASH . q{"}
     );
 
     # clang-cl supports C99 complex values; the Windows CRT exposes structs.
     replace_once(
         $makefile,
-        q{my $ccflags =  $Config{ccflags};},
-        q{my $ccflags =  $Config{ccflags};} . "\n"
-            . q{$ccflags .= ' /FI"' . File::Spec->rel2abs('pdl-msvc-complex.h') . '"';}
+        q{my }
+            . DOLLAR_SIGN
+            . q{ccflags =  }
+            . DOLLAR_SIGN
+            . q<Config{ccflags};>,
+        q{my }
+            . DOLLAR_SIGN
+            . q{ccflags =  }
+            . DOLLAR_SIGN
+            . q<Config{ccflags};> . "\n"
+            . DOLLAR_SIGN
+            . q{ccflags .= ' /FI"' . File::Spec->rel2abs('pdl-msvc-complex.h') . '"';}
     );
     replace_once(
         $makefile,
-        q{my $libs_string = "$pthread_library ".get_maths_libs();},
-        q{my $libs_string = "$pthread_library ".get_maths_libs();} . "\n"
-            . q{$libs_string .= ' "' . $ENV{PDL_MSVC_BUILTINS} . '"';}
+        q{my }
+            . DOLLAR_SIGN
+            . q{libs_string = "}
+            . DOLLAR_SIGN
+            . q{pthread_library ".get_maths_libs();},
+        q{my }
+            . DOLLAR_SIGN
+            . q{libs_string = "}
+            . DOLLAR_SIGN
+            . q{pthread_library ".get_maths_libs();} . "\n"
+            . DOLLAR_SIGN
+            . q{libs_string .= ' "' . }
+            . DOLLAR_SIGN
+            . q<ENV{PDL_MSVC_BUILTINS} . '"';>
     );
-    replace_once( $makefile, 'my @pd_srcs;', <<'PROCESS_PL' );
+    replace_once( $makefile, q{my } . AT_SIGN . q{pd_srcs;}, <<'PROCESS_PL' );
 my @pd_srcs;
 sub processPL {
   my ($self) = @_;
@@ -78,18 +117,54 @@ PROCESS_PL
     replace_once( $math, '#include <tgmath.h>', '#include <math.h>' );
     replace_once(
         $math,
-        q{return $got_complex{$func} = 0 if $func !~ /[a-z]/;},
-        q{return $got_complex{$func} = 0 if $func !~ /[a-z]/;} . "\n"
-            . q{  return $got_complex{$func} = 1 if $^O eq 'MSWin32' && $func =~ /\A(?:acos|asin|atan|cosh|sinh|tan|tanh|acosh|asinh|atanh|pow|sqrt|log)\z/;}
+        q{return }
+            . DOLLAR_SIGN
+            . q<got_complex{>
+            . DOLLAR_SIGN
+            . q<func} = 0 if >
+            . DOLLAR_SIGN
+            . q{func !~ /[a-z]/;},
+        q{return }
+            . DOLLAR_SIGN
+            . q<got_complex{>
+            . DOLLAR_SIGN
+            . q<func} = 0 if >
+            . DOLLAR_SIGN
+            . q{func !~ /[a-z]/;} . "\n"
+            . q{  return }
+            . DOLLAR_SIGN
+            . q<got_complex{>
+            . DOLLAR_SIGN
+            . q<func} = 1 if >
+            . DOLLAR_SIGN
+            . q{^O eq 'MSWin32' && }
+            . DOLLAR_SIGN
+            . q{func =~ /}
+            . BACKSLASH
+            . q{A(?:acos|asin|atan|cosh|sinh|tan|tanh|acosh|asinh|atanh|pow|sqrt|log)}
+            . BACKSLASH . q{z/;}
     );
-    replace_once( $math, 'tmp = c$func(tmp);', 'tmp = $func(tmp);' );
+    replace_once(
+        $math,
+        q{tmp = c} . DOLLAR_SIGN . q{func(tmp);},
+        q{tmp = } . DOLLAR_SIGN . q{func(tmp);}
+    );
 
     replace_once( $ops, '#include <tgmath.h>', '#include <math.h>' );
     replace_once(
         $ops,
-        q{return 0 if $func !~ /[a-z]/;},
-        q{return 0 if $func !~ /[a-z]/;} . "\n"
-            . q{  return 1 if $^O eq 'MSWin32' && $func =~ /\A(?:pow|sqrt|sin|cos|exp|log|log10)\z/;}
+        q{return 0 if } . DOLLAR_SIGN . q{func !~ /[a-z]/;},
+        q{return 0 if }
+            . DOLLAR_SIGN
+            . q{func !~ /[a-z]/;} . "\n"
+            . q{  return 1 if }
+            . DOLLAR_SIGN
+            . q{^O eq 'MSWin32' && }
+            . DOLLAR_SIGN
+            . q{func =~ /}
+            . BACKSLASH
+            . q{A(?:pow|sqrt|sin|cos|exp|log|log10)}
+            . BACKSLASH . q{z/;}
     );
     replace_once(
         $ops,
@@ -104,7 +179,8 @@ PROCESS_PL
 
     my $header = File::Spec->catfile( $root, 'assets', 'pdl-msvc-complex.h' );
     copy( $header, File::Spec->catfile( $source, 'pdl-msvc-complex.h' ) )
-        or croak "Cannot copy PDL compatibility header from $header: $!";
+        or croak
+        "Cannot copy PDL compatibility header from $header: $OS_ERROR";
     return;
 }
 
@@ -113,16 +189,19 @@ sub build_options {
         or croak 'VSINSTALLDIR is required to build PDL with clang-cl';
     my $clang
         = File::Spec->catfile( $vs, qw(VC Tools Llvm x64 bin clang-cl.exe) );
-    croak "VS clang-cl is missing: $clang" unless -f $clang;
+    if ( !( -f $clang ) ) {
+        croak "VS clang-cl is missing: $clang";
+    }
     my $resource = capture( $clang, '-print-resource-dir' );
-    $resource =~ s/\s+\z//x;
+    $resource =~ s/\s+\z//xms;
     my $builtins = File::Spec->catfile( $resource,
         qw(lib windows clang_rt.builtins-x86_64.lib) );
-    croak "VS clang compiler-rt library is missing: $builtins"
-        unless -f $builtins;
+    if ( !( -f $builtins ) ) {
+        croak "VS clang compiler-rt library is missing: $builtins";
+    }
     return {
         env => {
-            PATH => dirname($clang) . ';' . ( $ENV{PATH} // q{} ),
+            PATH => dirname($clang) . q{;} . ( $ENV{PATH} // q{} ),
             POSIX_THREADS_LIBS => q{},
             PDL_MSVC_BUILTINS  => $builtins,
         },
@@ -131,14 +210,14 @@ sub build_options {
 }
 
 sub bundle_support {
-    my (%arg)   = @_;
+    my (%arg)   = @ARG;
     my $stage   = $arg{stage} // croak 'PDL stage is required';
     my $root    = $arg{root}  // croak 'Project root is required';
     my $include = File::Spec->catdir( $stage, qw(site lib PDL Core) );
     make_path($include);
     my $header = File::Spec->catfile( $root, 'assets', 'pdl-msvc-complex.h' );
     copy( $header, File::Spec->catfile( $include, 'pdl-msvc-complex.h' ) )
-        or croak "Cannot stage PDL compatibility header: $!";
+        or croak "Cannot stage PDL compatibility header: $OS_ERROR";
     my $notice
         = File::Spec->catdir( $stage, qw(licenses native llvm-compiler-rt) );
     make_path($notice);
@@ -147,7 +226,7 @@ sub bundle_support {
         my $from = File::Spec->catfile( $root, 'assets', 'llvm-compiler-rt',
             $name );
         copy( $from, File::Spec->catfile( $notice, $name ) )
-            or croak "Cannot stage $from: $!";
+            or croak "Cannot stage $from: $OS_ERROR";
     }
     return;
 }

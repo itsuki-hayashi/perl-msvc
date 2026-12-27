@@ -2,6 +2,12 @@ package PerlMsvc::Build::MathNative;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub EXPECTED_ITEM_COUNT () { return 4; }
+sub SHA256_BITS ()         { return 256; }
+sub WRITABLE_FILE_MODE ()  { return oct '644'; }
+sub DOLLAR_SIGN ()         { return q{$}; }
+our $VERSION = '0.1.0';
 
 use Archive::Tar          ();
 use Carp                  qw(croak);
@@ -26,26 +32,32 @@ my %runtime_dll = (
 );
 
 sub prepare_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage entry run)) {
-        croak "Missing $key for native math build" unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for native math build";
+        }
     }
-    croak 'run must be a code reference' unless ref $arg{run} eq 'CODE';
-    croak 'Invalid CPAN entry for native math build'
-        unless ref $arg{entry} eq 'HASH';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'run must be a code reference';
+    }
+    if ( !( ref $arg{entry} eq 'HASH' ) ) {
+        croak 'Invalid CPAN entry for native math build';
+    }
     my $kind = $arg{entry}{native} // croak 'Missing native kind';
-    croak "Unsupported native math kind $kind"
-        unless $kind eq 'gmp' || $kind eq 'mpfr' || $kind eq 'mpc';
+    if ( !( $kind eq 'gmp' || $kind eq 'mpfr' || $kind eq 'mpc' ) ) {
+        croak "Unsupported native math kind $kind";
+    }
 
     my $work = File::Spec->catdir( $arg{out}, 'work', 'native' );
     my @needs
-        = $kind eq 'gmp'  ? ('gmp')
-        : $kind eq 'mpfr' ? ( 'gmp', 'mpfr' )
-        :                   ( 'gmp', 'mpfr', 'mpc' );
+        = $kind eq 'gmp'  ? qw(gmp)
+        : $kind eq 'mpfr' ? qw(gmp mpfr)
+        :                   qw(gmp mpfr mpc);
     my $stage_key = File::Spec->rel2abs( $arg{stage} );
     for my $need (@needs) {
         my $key = "$stage_key:$need";
-        next if $prepared{$key};
+        if ( $prepared{$key} ) { next; }
         my $native_prefix = File::Spec->catdir( $work, $need );
         if ( $need eq 'gmp' ) {
             _prepare_gmp( \%arg, $work, $native_prefix );
@@ -69,10 +81,10 @@ sub prepare_for_entry {
             PERL_MSVC_GMP_PREFIX  => File::Spec->catdir( $work, 'gmp' ),
             PERL_MSVC_MPFR_PREFIX => File::Spec->catdir( $work, 'mpfr' ),
             PERL_MSVC_MPC_PREFIX  => File::Spec->catdir( $work, 'mpc' ),
-            INCLUDE => $include . ';' . ( $ENV{INCLUDE} // q{} ),
-            LIB     => $lib . ';' .     ( $ENV{LIB}     // q{} ),
+            INCLUDE => $include . q{;} . ( $ENV{INCLUDE} // q{} ),
+            LIB     => $lib . q{;} .     ( $ENV{LIB}     // q{} ),
             CL      => '/D__GMP_LIBGMP_DLL=1 ' . ( $ENV{CL} // q{} ),
-            PATH    => $bin . ';' . ( $ENV{PATH} // q{} ),
+            PATH    => $bin . q{;} . ( $ENV{PATH} // q{} ),
         },
         unset_env     => [],
         makefile_args => [],
@@ -80,16 +92,19 @@ sub prepare_for_entry {
 }
 
 sub bundle_for_entry {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(stage entry prefix)) {
-        croak "Missing $key for native math DLL bundling"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for native math DLL bundling";
+        }
     }
-    croak 'Invalid CPAN entry for native math DLL bundling'
-        unless ref $arg{entry} eq 'HASH';
+    if ( !( ref $arg{entry} eq 'HASH' ) ) {
+        croak 'Invalid CPAN entry for native math DLL bundling';
+    }
     my $kind = $arg{entry}{native} // croak 'Missing native kind';
-    croak "Unsupported native math kind $kind"
-        unless $kind eq 'gmp' || $kind eq 'mpfr' || $kind eq 'mpc';
+    if ( !( $kind eq 'gmp' || $kind eq 'mpfr' || $kind eq 'mpc' ) ) {
+        croak "Unsupported native math kind $kind";
+    }
     _check_math_prefix( $arg{prefix}, $kind );
     my $name = $arg{entry}{name} // croak 'Missing CPAN distribution name';
     my @libraries = _libraries_for($kind);
@@ -100,15 +115,21 @@ sub bundle_for_entry {
 }
 
 sub _libraries_for {
-    my ($kind) = @_;
-    return ('gmp')                  if $kind eq 'gmp';
-    return ( 'gmp', 'mpfr' )        if $kind eq 'mpfr';
-    return ( 'gmp', 'mpfr', 'mpc' ) if $kind eq 'mpc';
+    my ($kind) = @ARG;
+    if ( $kind eq 'gmp' ) {
+        return ('gmp');
+    }
+    if ( $kind eq 'mpfr' ) {
+        return ( 'gmp', 'mpfr' );
+    }
+    if ( $kind eq 'mpc' ) {
+        return ( 'gmp', 'mpfr', 'mpc' );
+    }
     croak "Unsupported native math kind $kind";
 }
 
 sub _stage_runtime_dlls {
-    my ( $arg, $libraries ) = @_;
+    my ( $arg, $libraries ) = @ARG;
     for my $library ( @{$libraries} ) {
         my $file = $runtime_dll{$library};
         _copy_required(
@@ -119,17 +140,18 @@ sub _stage_runtime_dlls {
     for my $library ( @{$libraries} ) {
         my $legacy
             = File::Spec->catfile( $arg->{stage}, 'bin', "$library.dll" );
-        next unless -f $legacy;
-        chmod 0644, $legacy
-            or croak "Cannot make obsolete math DLL writable: $legacy: $!";
+        if ( !( -f $legacy ) ) { next; }
+        chmod WRITABLE_FILE_MODE, $legacy
+            or croak
+            "Cannot make obsolete math DLL writable: $legacy: $OS_ERROR";
         unlink $legacy
-            or croak "Cannot remove obsolete math DLL $legacy: $!";
+            or croak "Cannot remove obsolete math DLL $legacy: $OS_ERROR";
     }
     return;
 }
 
 sub _stage_sdk {
-    my ( $arg, $kind, $libraries ) = @_;
+    my ( $arg, $kind, $libraries ) = @ARG;
     my $sdk = File::Spec->catdir( $arg->{stage}, 'site', 'lib',
         'auto', 'share', 'native', $kind );
     my $sdk_include = File::Spec->catdir( $sdk, 'include' );
@@ -154,7 +176,7 @@ sub _stage_sdk {
 }
 
 sub _bundle_xs {
-    my ( $arg, $name, $libraries ) = @_;
+    my ( $arg, $name, $libraries ) = @ARG;
     my %module_for = (
         'Math-GMP'            => 'Math/GMP',
         'Math-BigInt-GMP'     => 'Math/BigInt/GMP',
@@ -163,9 +185,9 @@ sub _bundle_xs {
         'Math-MPC'            => 'Math/MPC',
     );
     for my $dist ( sort keys %module_for ) {
-        next unless $name =~ /\A\Q$dist\E-/x;
+        if ( !( $name =~ /\A\Q$dist\E-/xms ) ) { next; }
         my $module = $module_for{$dist};
-        my @parts  = split m{/}x, $module;
+        my @parts  = split m{/}xms, $module;
         my $stem   = $parts[-1];
         my @dirs   = _xs_directories( $arg->{stage}, $module, $stem );
         for my $dir (@dirs) {
@@ -182,21 +204,32 @@ sub _bundle_xs {
 }
 
 sub _xs_directories {
-    my ( $stage, $module, $stem ) = @_;
-    my $root = File::Spec->catdir( $stage, 'site', 'lib', 'auto', split m{/}x,
+    my ( $stage, $module, $stem ) = @ARG;
+    my $root
+        = File::Spec->catdir( $stage, 'site', 'lib', 'auto', split m{/}xms,
         $module );
-    croak "Missing $module XS directory $root" unless -d $root;
+    if ( !( -d $root ) ) {
+        croak "Missing $module XS directory $root";
+    }
     my $primary = File::Spec->catfile( $root, "$stem.dll" );
-    croak "Missing $module XS DLL $primary" unless -s $primary;
-    my %is_native = map { lc($_) => 1 } values %runtime_dll;
+    if ( !( -s $primary ) ) {
+        croak "Missing $module XS DLL $primary";
+    }
+    my %is_native = map { lc($ARG) => 1 } values %runtime_dll;
     my %dirs;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
                 my $file = basename($File::Find::name);
-                return unless $file =~ /\.dll\z/ix;
-                return if $is_native{ lc $file };
+                if ( !( $file =~ /[.]dll\z/ixms ) ) {
+                    return;
+                }
+                if ( $is_native{ lc $file } ) {
+                    return;
+                }
                 $dirs{ dirname($File::Find::name) } = 1;
             }
         },
@@ -207,9 +240,11 @@ sub _xs_directories {
 }
 
 sub _prepare_gmp {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $entry = _read_lock_entry( $arg->{root}, 'gmp' );
-    return if _reuse_prefix( $arg, $prefix, $entry );
+    if ( _reuse_prefix( $arg, $prefix, $entry ) ) {
+        return;
+    }
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path( $work, $cache );
     my $archive = _cached_archive( $entry, $cache, $arg );
@@ -272,11 +307,13 @@ sub _prepare_gmp {
 }
 
 sub _prepare_mpfr {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $gmp_prefix = File::Spec->catdir( $work, 'gmp' );
     _check_math_prefix( $gmp_prefix, 'gmp' );
     my $entry = _read_lock_entry( $arg->{root}, 'mpfr' );
-    return if _reuse_prefix( $arg, $prefix, $entry );
+    if ( _reuse_prefix( $arg, $prefix, $entry ) ) {
+        return;
+    }
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path( $work, $cache );
     my $archive = _cached_archive( $entry,                 $cache, $arg );
@@ -351,11 +388,13 @@ sub _prepare_mpfr {
 }
 
 sub _prepare_mpc {
-    my ( $arg, $work, $prefix ) = @_;
+    my ( $arg, $work, $prefix ) = @ARG;
     my $mpfr_prefix = File::Spec->catdir( $work, 'mpfr' );
     _check_math_prefix( $mpfr_prefix, 'mpfr' );
     my $entry = _read_lock_entry( $arg->{root}, 'mpc' );
-    return if _reuse_prefix( $arg, $prefix, $entry );
+    if ( _reuse_prefix( $arg, $prefix, $entry ) ) {
+        return;
+    }
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path( $work, $cache );
     my $archive = _cached_archive( $entry,                 $cache, $arg );
@@ -390,17 +429,16 @@ sub _prepare_mpc {
         File::Spec->catfile( $mpfr_prefix, 'lib', 'mpfr.lib' ),
         File::Spec->catfile( $mpfr_dll,    'mpfr.lib' )
     );
-    _write_text(
-        File::Spec->catfile( $source, 'src', 'config.h' ),
-        join( "\n",
-            '#define HAVE_STDLIB_H 1',
-            '#define HAVE_STDINT_H 1',
-            '#define HAVE_STRING_H 1',
-            '#define HAVE_LOCALECONV 1',
-            '#define PACKAGE_VERSION "1.3.1"',
-            '#define VERSION "1.3.1"',
-            q{} )
-    );
+    my $config_header = join "\n",
+        '#define HAVE_STDLIB_H 1',
+        '#define HAVE_STDINT_H 1',
+        '#define HAVE_STRING_H 1',
+        '#define HAVE_LOCALECONV 1',
+        '#define PACKAGE_VERSION "1.3.1"',
+        '#define VERSION "1.3.1"',
+        q{};
+    _write_text( File::Spec->catfile( $source, 'src', 'config.h' ),
+        $config_header );
     make_path( File::Spec->catdir( $source, 'dll', 'x64', 'Release' ) );
     my $project = File::Spec->catfile( $source, 'build.vc',
         'mpc_dll', 'mpc_dll.vcxproj' );
@@ -445,15 +483,26 @@ sub _prepare_mpc {
 }
 
 sub _reuse_prefix {
-    my ( $arg, $prefix, $entry ) = @_;
-    return 0 unless -d $prefix;
+    my ( $arg, $prefix, $entry ) = @ARG;
+    if ( !( -d $prefix ) ) {
+        return 0;
+    }
     my $stamp = File::Spec->catfile( $prefix, '.source-lock' );
-    return 0 unless -s $stamp;
-    return 0 unless _read_text($stamp) eq _prefix_stamp($entry);
-    return 0 unless eval {
-        _check_math_prefix( $prefix, $entry->{id} );
-        1;
-    };
+    if ( !( -s $stamp ) ) {
+        return 0;
+    }
+    if ( !( _read_text($stamp) eq _prefix_stamp($entry) ) ) {
+        return 0;
+    }
+    if (!(  eval {
+                _check_math_prefix( $prefix, $entry->{id} );
+                1;
+            }
+        )
+        )
+    {
+        return 0;
+    }
     my @notices
         = $entry->{id} eq 'gmp'
         ? qw(COPYINGv2 COPYINGv3 COPYING.LESSERv3 gmp-win-LICENSE)
@@ -463,7 +512,9 @@ sub _reuse_prefix {
     my $license_dir = File::Spec->catdir( $arg->{stage},
         'licenses', 'native', $entry->{id} );
     for my $name (@notices) {
-        return 0 unless -s File::Spec->catfile( $license_dir, $name );
+        if ( !( -s File::Spec->catfile( $license_dir, $name ) ) ) {
+            return 0;
+        }
     }
     my $lock = File::Spec->catdir( $arg->{stage}, 'licenses', 'native' );
     make_path($lock);
@@ -473,27 +524,27 @@ sub _reuse_prefix {
 }
 
 sub _write_prefix_stamp {
-    my ( $prefix, $entry ) = @_;
+    my ( $prefix, $entry ) = @ARG;
     _write_text( File::Spec->catfile( $prefix, '.source-lock' ),
         _prefix_stamp($entry) );
     return;
 }
 
 sub _prefix_stamp {
-    my ($entry) = @_;
-    return join( ':',
+    my ($entry) = @ARG;
+    return join( q{:},
         $entry->{id},
         $entry->{version},
         $entry->{sha256},
         $entry->{build_sha256} // q{},
         @runtime_dll{qw(gmp mpfr mpc)},
-        ( $entry->{id} eq 'gmp' ? ()                   : ('stdarg-1') ),
-        ( $entry->{id} eq 'mpc' ? ( 'eta-1', 'pdb-1' ) : () ) ) . "\n";
+        ( $entry->{id} eq 'gmp' ? ()              : qw(stdarg-1) ),
+        ( $entry->{id} eq 'mpc' ? qw(eta-1 pdb-1) : () ) ) . "\n";
 }
 
 sub _copy_math_dependencies {
-    my ( $from, $to, $kind ) = @_;
-    my @libraries = $kind eq 'gmp' ? ('gmp') : ( 'gmp', 'mpfr' );
+    my ( $from, $to, $kind ) = @ARG;
+    my @libraries = $kind eq 'gmp' ? qw(gmp) : qw(gmp mpfr);
     for my $library (@libraries) {
         for my $pair (
             [ 'include', "$library.h" ],
@@ -511,7 +562,7 @@ sub _copy_math_dependencies {
 }
 
 sub _stage_math_licenses {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $licenses = File::Spec->catdir( $arg{arg}{stage}, 'licenses',
         'native', $arg{id} );
     make_path($licenses);
@@ -537,17 +588,21 @@ sub _stage_math_licenses {
 }
 
 sub _overlay_entry {
-    my ($entry) = @_;
+    my ($entry) = @ARG;
     for my $key (qw(build_archive build_sha256 build_url)) {
-        croak "Missing $key for $entry->{id} MSVC project overlay"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for $entry->{id} MSVC project overlay";
+        }
     }
-    croak "Invalid $entry->{id} overlay SHA-256"
-        unless $entry->{build_sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak "Unsafe $entry->{id} overlay archive name"
-        unless $entry->{build_archive} =~ /\A[a-zA-Z0-9_.-]+\z/x;
-    croak "Unpinned $entry->{id} overlay URL"
-        unless $entry->{build_url} =~ m{\Ahttps://}x;
+    if ( !( $entry->{build_sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak "Invalid $entry->{id} overlay SHA-256";
+    }
+    if ( !( $entry->{build_archive} =~ /\A[[:alnum:]_.-]+\z/xms ) ) {
+        croak "Unsafe $entry->{id} overlay archive name";
+    }
+    if ( !( $entry->{build_url} =~ m{\Ahttps://}xms ) ) {
+        croak "Unpinned $entry->{id} overlay URL";
+    }
     return {
         archive => $entry->{build_archive},
         sha256  => $entry->{build_sha256},
@@ -556,124 +611,167 @@ sub _overlay_entry {
 }
 
 sub _patch_mpfr_project {
-    my ($path) = @_;
+    my ($path) = @ARG;
     my $body = _read_text($path);
     for my $file (qw(get_float16 set_float16 trigamma)) {
         my $line  = qq{    <ClCompile Include="..\\..\\src\\$file.c" />};
-        my $count = () = $body =~ /\Q$line\E/gx;
-        croak "Expected one $file source in $path, found $count"
-            unless $count == 1;
-        $body =~ s/^\Q$line\E\r?\n//mx;
+        my $count = () = $body =~ /\Q$line\E/gxms;
+        if ( !( $count == 1 ) ) {
+            croak "Expected one $file source in $path, found $count";
+        }
+        $body =~ s/^\Q$line\E\r?\n//xms;
     }
-    my $old = qq{    <ClCompile Include="..\\..\\src\\exp3.c" />};
-    my $new = $old . "\n"
-        . qq{    <ClCompile Include="..\\..\\src\\extract.c" />};
-    croak "Missing exp3 source in $path" if index( $body, $old ) < 0;
-    $body =~ s/\Q$old\E/$new/x;
-    my $removed = ( $body =~ s/;MPFR_HAVE_GMP_IMPL//gx );
-    croak "Expected four GMP internals flags in $path, found $removed"
-        unless $removed == 4;
+    my $old
+        = q{    <ClCompile Include="..} . q{\\} . q{..} . q{\\} . q{src}
+        . q{\\}
+        . q{exp3.c" />};
+    my $new
+        = $old . "\n"
+        . q{    <ClCompile Include="..} . q{\\} . q{..} . q{\\} . q{src}
+        . q{\\}
+        . q{extract.c" />};
+    if ( index( $body, $old ) < 0 ) {
+        croak "Missing exp3 source in $path";
+    }
+    $body =~ s/\Q$old\E/$new/xms;
+    my $removed = ( $body =~ s/;MPFR_HAVE_GMP_IMPL//gxms );
+    if ( !( $removed == EXPECTED_ITEM_COUNT ) ) {
+        croak "Expected four GMP internals flags in $path, found $removed";
+    }
     my $pdb_setting
-        = '<ProgramDataBaseFileName>$(OutDir)$(TargetName).pdb</ProgramDataBaseFileName>';
+        = q{<ProgramDataBaseFileName>}
+        . DOLLAR_SIGN
+        . q{(OutDir)}
+        . DOLLAR_SIGN
+        . q{(TargetName).pdb</ProgramDataBaseFileName>};
     my $pdb
         = ( $body
-            =~ s/\Q$pdb_setting\E/<DebugInformationFormat>None<\/DebugInformationFormat>/gx
+            =~ s/\Q$pdb_setting\E/<DebugInformationFormat>None<\/DebugInformationFormat>/gxms
         );
-    croak "Expected two release PDB settings in $path, found $pdb"
-        unless $pdb == 2;
+    if ( !( $pdb == 2 ) ) {
+        croak "Expected two release PDB settings in $path, found $pdb";
+    }
     _write_text( $path, $body );
     return;
 }
 
 sub _patch_mpc_project {
-    my ($path) = @_;
-    my $body   = _read_text($path);
-    my $old    = qq{    <ClCompile Include="..\\..\\src\\exp.c" />};
-    my $new    = qq{    <ClCompile Include="..\\..\\src\\eta.c" />\n} . $old;
-    croak "Missing exp source in $path" if index( $body, $old ) < 0;
-    croak "MPC eta source already present in $path"
-        if index( $body, 'src\\eta.c' ) >= 0;
-    $body =~ s/\Q$old\E/$new/x;
+    my ($path) = @ARG;
+    my $body = _read_text($path);
+    my $old
+        = q{    <ClCompile Include="..} . q{\\} . q{..} . q{\\} . q{src}
+        . q{\\}
+        . q{exp.c" />};
+    my $new = qq{    <ClCompile Include="..\\..\\src\\eta.c" />\n} . $old;
+    if ( index( $body, $old ) < 0 ) {
+        croak "Missing exp source in $path";
+    }
+    if ( index( $body, 'src\\eta.c' ) >= 0 ) {
+        croak "MPC eta source already present in $path";
+    }
+    $body =~ s/\Q$old\E/$new/xms;
     my $release_x64
-        = q{<ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">};
-    my $start = index( $body, $release_x64 );
-    croak "Missing MPC Release x64 settings in $path" if $start < 0;
-    croak "Duplicate MPC Release x64 settings in $path"
-        if index( $body, $release_x64, $start + length($release_x64) ) >= 0;
+        = q{<ItemDefinitionGroup Condition="'}
+        . DOLLAR_SIGN
+        . q{(Configuration)|}
+        . DOLLAR_SIGN
+        . q{(Platform)'=='Release|x64'">};
+    my $start = index $body, $release_x64;
+    if ( $start < 0 ) {
+        croak "Missing MPC Release x64 settings in $path";
+    }
+    if ( index( $body, $release_x64, $start + length $release_x64 ) >= 0 ) {
+        croak "Duplicate MPC Release x64 settings in $path";
+    }
     my $closing_tag = '</ItemDefinitionGroup>';
-    my $end         = index( $body, $closing_tag, $start );
-    croak "Unclosed MPC Release x64 settings in $path" if $end < 0;
-    my $block = substr( $body, $start, $end + length($closing_tag) - $start );
+    my $end         = index $body, $closing_tag, $start;
+    if ( $end < 0 ) {
+        croak "Unclosed MPC Release x64 settings in $path";
+    }
+    my $block = substr $body, $start, $end + length($closing_tag) - $start;
     my $old_pdb
         = '<DebugInformationFormat>ProgramDatabase</DebugInformationFormat>';
     my $new_pdb = '<DebugInformationFormat>None</DebugInformationFormat>';
-    my $pdb     = ( $block =~ s/\Q$old_pdb\E/$new_pdb/gx );
-    croak "Expected one MPC Release x64 PDB setting in $path, found $pdb"
-        unless $pdb == 1;
-    substr( $body, $start, $end + length($closing_tag) - $start, $block );
+    my $pdb     = ( $block =~ s/\Q$old_pdb\E/$new_pdb/gxms );
+    if ( !( $pdb == 1 ) ) {
+        croak "Expected one MPC Release x64 PDB setting in $path, found $pdb";
+    }
+    substr $body, $start, $end + length($closing_tag) - $start, $block;
     _write_text( $path, $body );
     return;
 }
 
 sub _read_text {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     return $body;
 }
 
 sub _write_text {
-    my ( $path, $body ) = @_;
-    open my $fh, '>:raw', $path or croak "Cannot write $path: $!";
-    print {$fh} $body or croak "Cannot write $path: $!";
-    close $fh         or croak "Cannot close $path: $!";
+    my ( $path, $body ) = @ARG;
+    open my $fh, '>:raw', $path or croak "Cannot write $path: $OS_ERROR";
+    print {$fh} $body or croak "Cannot write $path: $OS_ERROR";
+    close $fh         or croak "Cannot close $path: $OS_ERROR";
     return;
 }
 
 sub _read_lock_entry {
-    my ( $root, $id ) = @_;
+    my ( $root, $id ) = @ARG;
     my $path = File::Spec->catfile( $root, 'native-lock.json' );
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @matches = grep { ref $_ eq 'HASH' && ( $_->{id} // q{} ) eq $id }
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @matches = grep { ref $ARG eq 'HASH' && ( $ARG->{id} // q{} ) eq $id }
         @{ $lock->{libraries} };
-    croak "Native lock needs exactly one $id entry" unless @matches == 1;
+    if ( !( @matches == 1 ) ) {
+        croak "Native lock needs exactly one $id entry";
+    }
     my $entry = $matches[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for $id in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for $id in native lock";
+        }
     }
-    croak "$id source must target x64"
-        unless $entry->{architecture} eq 'x64';
-    croak "Invalid $id SHA-256"
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-    croak "Unsafe $id archive name"
-        unless $entry->{archive} =~ /\A[a-zA-Z0-9_.-]+\z/x;
-    croak "Unpinned $id source URL"
-        unless $entry->{url} =~ m{\Ahttps://}x;
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak "$id source must target x64";
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak "Invalid $id SHA-256";
+    }
+    if ( !( $entry->{archive} =~ /\A[[:alnum:]_.-]+\z/xms ) ) {
+        croak "Unsafe $id archive name";
+    }
+    if ( !( $entry->{url} =~ m{\Ahttps://}xms ) ) {
+        croak "Unpinned $id source URL";
+    }
     return $entry;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote( $entry->{url} )
         . ' -OutFile '
@@ -685,101 +783,128 @@ sub _cached_archive {
             '-EncodedCommand', $encoded
         );
         _check_hash( $temp, $entry->{sha256} );
-        rename $temp, $archive or croak "Cannot cache $archive: $!";
+        rename $temp, $archive or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _extract_source {
-    my ( $archive, $target, $root ) = @_;
+    my ( $archive, $target, $root ) = @ARG;
     my $tar = Archive::Tar->new( $archive, 1 )
         or croak "Cannot read native math source archive $archive";
     for my $item ( $tar->get_files ) {
         my $name = $item->full_path;
-        croak "Unsafe entry $name in $archive"
-            if $name =~ m{\A[/\\]}x
-            || $name =~ m{[\\]}x
-            || $name =~ m{\A[A-Za-z]:}x
-            || $name =~ m{(?:\A|/)\.\.(?:/|\z)}x;
-        croak "Unexpected native math archive entry $name"
-            unless $name eq $root || index( $name, "$root/" ) == 0;
-        croak "Unsafe link $name in $archive"
-            if $item->is_symlink || $item->is_hardlink;
+        if (   $name =~ m{\A[/\\]}xms
+            || $name =~ m{[\\]}xms
+            || $name =~ m{\A[[:alpha:]]:}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms )
+        {
+            croak "Unsafe entry $name in $archive";
+        }
+        if ( !( $name eq $root || index( $name, "$root/" ) == 0 ) ) {
+            croak "Unexpected native math archive entry $name";
+        }
+        if ( $item->is_symlink || $item->is_hardlink ) {
+            croak "Unsafe link $name in $archive";
+        }
     }
     my $before = getcwd();
-    chdir $target or croak "Cannot enter $target: $!";
+    chdir $target or croak "Cannot enter $target: $OS_ERROR";
     my $okay  = eval { $tar->extract or croak "Cannot extract $archive"; 1 };
-    my $error = $@;
-    chdir $before or croak "Cannot return to $before: $!";
-    croak $error unless $okay;
+    my $error = $EVAL_ERROR;
+    chdir $before or croak "Cannot return to $before: $OS_ERROR";
+    if ( !($okay) ) {
+        croak $error;
+    }
     my $source = File::Spec->catdir( $target, $root );
-    croak "Native math archive did not create $source" unless -d $source;
+    if ( !( -d $source ) ) {
+        croak "Native math archive did not create $source";
+    }
     return $source;
 }
 
 sub _check_math_prefix {
-    my ( $prefix, $kind ) = @_;
+    my ( $prefix, $kind ) = @ARG;
     my @libraries
-        = $kind eq 'gmp'  ? ('gmp')
-        : $kind eq 'mpfr' ? ( 'gmp', 'mpfr' )
-        : $kind eq 'mpc'  ? ( 'gmp', 'mpfr', 'mpc' )
+        = $kind eq 'gmp'  ? qw(gmp)
+        : $kind eq 'mpfr' ? qw(gmp mpfr)
+        : $kind eq 'mpc'  ? qw(gmp mpfr mpc)
         :                   croak "Unsupported native math kind $kind";
     for my $library (@libraries) {
         for my $name ( "include/$library.h", "lib/$library.lib",
             "bin/$runtime_dll{$library}" )
         {
-            my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-            croak "Missing $kind build file $path" unless -s $path;
+            my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+            if ( !( -s $path ) ) {
+                croak "Missing $kind build file $path";
+            }
         }
     }
     return;
 }
 
 sub _copy_required {
-    my ( $source, $dest ) = @_;
-    croak "Missing native math file $source" unless -s $source;
-    return if -f $dest && compare( $source, $dest ) == 0;
-    chmod 0644, $dest or croak "Cannot make $dest writable: $!"
-        if -e $dest;
-    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $!";
-    croak "Native math copy differs from source: $dest"
-        unless compare( $source, $dest ) == 0;
+    my ( $source, $dest ) = @ARG;
+    if ( !( -s $source ) ) {
+        croak "Missing native math file $source";
+    }
+    if ( -f $dest && compare( $source, $dest ) == 0 ) {
+        return;
+    }
+    if ( -e $dest ) {
+        chmod WRITABLE_FILE_MODE, $dest
+            or croak "Cannot make $dest writable: $OS_ERROR";
+    }
+    copy( $source, $dest ) or croak "Cannot copy $source to $dest: $OS_ERROR";
+    if ( !( compare( $source, $dest ) == 0 ) ) {
+        croak "Native math copy differs from source: $dest";
+    }
     return;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve native math work directory $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve native math work directory $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside native math work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak
+            "Refusing to remove path outside native math work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

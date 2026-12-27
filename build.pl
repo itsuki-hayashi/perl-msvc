@@ -1,6 +1,17 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
+use Carp    qw(croak);
+use English qw(-no_match_vars);
+sub MINIMUM_TOOLSET_MINOR () { return 50; }
+sub TOOLCHAIN_VERSION_14 ()  { return 14; }
+sub TOOLCHAIN_VERSION_15 ()  { return 15; }
+sub TOOLCHAIN_VERSION_16 ()  { return 16; }
+sub TOOLCHAIN_VERSION_17 ()  { return 17; }
+sub TOOLCHAIN_VERSION_18 ()  { return 18; }
+sub DOLLAR_SIGN ()           { return q{$}; }
+sub BACKSLASH ()             { return q{\\}; }
+our $VERSION = '0.1.0';
 use utf8;
 use FindBin ();
 use lib "$FindBin::Bin/lib";
@@ -54,9 +65,15 @@ sub main {
     }
 
     my $exe = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
-    die "Install did not produce $exe\n" unless -f $exe;
+    if ( !( -f $exe ) ) {
+        die "Install did not produce $exe\n";
+    }
     run_in( $stage, $exe, '-e',
-        'use Config; use DynaLoader; print qq(Perl $] installed\n)' );
+              q{use Config; use DynaLoader; print qq(Perl }
+            . DOLLAR_SIGN
+            . q{] installed}
+            . BACKSLASH
+            . q{n)} );
     verify_stage( $stage, $out );
     verify_relocation( $stage, $out );
     if ( $target eq 'portable' || $target eq 'package' ) {
@@ -64,13 +81,13 @@ sub main {
         verify_zip( $zip, $out );
     }
     elsif ( $target eq 'core' || $target eq 'modules' ) {
-        print "Stage: $stage\n";
+        print "Stage: $stage\n" or croak 'Cannot print: ' . $OS_ERROR;
     }
     return;
 }
 
 sub build_bundled_modules {
-    my ($reuse_openssl) = @_;
+    my ($reuse_openssl) = @ARG;
     require PerlMsvc::Build::OpenSSL;
     require PerlMsvc::Build::Database;
     require PerlMsvc::Build::Expat;
@@ -84,15 +101,16 @@ sub build_bundled_modules {
     if ($reuse_openssl) {
         my $crypto = File::Spec->catfile( $openssl_prefix, 'bin',
             'libcrypto-3-x64.dll' );
-        die "Build OpenSSL before resuming modules: missing $crypto\n"
-            unless -f $crypto;
+        if ( !( -f $crypto ) ) {
+            die "Build OpenSSL before resuming modules: missing $crypto\n";
+        }
     }
-    unless ($reuse_openssl) {
+    if ( !($reuse_openssl) ) {
         $openssl_prefix = PerlMsvc::Build::OpenSSL::build_and_stage(
             root      => $root,
             out       => $out,
             stage     => $stage,
-            host_perl => $^X,
+            host_perl => $EXECUTABLE_NAME,
             test      => $test,
             run       => \&run_in,
         );
@@ -160,64 +178,89 @@ sub parse_options {
         'resume=s' => \$resume,
         'help'     => \$help,
     ) or usage();
-    usage() if $help;
-    die "Only x64 is supported\n" unless $arch eq 'x64';
-    die "--resume requires --target modules\n"
-        if defined $resume && $target ne 'modules';
-    die "Supported targets: core, portable, modules, verify, package, msi\n"
-        unless $target eq 'core'
-        || $target eq 'portable'
-        || $target eq 'modules'
-        || $target eq 'verify'
-        || $target eq 'package'
-        || $target eq 'msi';
-    die "This build requires Windows\n" unless $^O eq 'MSWin32';
+    if ($help) {
+        usage();
+    }
+    if ( !( $arch eq 'x64' ) ) {
+        die "Only x64 is supported\n";
+    }
+    if ( defined $resume && $target ne 'modules' ) {
+        die "--resume requires --target modules\n";
+    }
+    if (!(     $target eq 'core'
+            || $target eq 'portable'
+            || $target eq 'modules'
+            || $target eq 'verify'
+            || $target eq 'package'
+            || $target eq 'msi'
+        )
+        )
+    {
+        die
+            "Supported targets: core, portable, modules, verify, package, msi\n";
+    }
+    if ( !( $OSNAME eq 'MSWin32' ) ) {
+        die "This build requires Windows\n";
+    }
     return;
 }
 
 sub validate_environment {
-    die "Perl submodule is missing\n"
-        unless -f File::Spec->catfile( $source, 'win32', 'Makefile' );
+    if ( !( -f File::Spec->catfile( $source, 'win32', 'Makefile' ) ) ) {
+        die "Perl submodule is missing\n";
+    }
     my $pinned   = 'e634cc838fb1785dfafb5d13b52807ea16b5c52c';
     my $revision = capture( 'git', '-C', $source, 'rev-parse', 'HEAD' );
     chomp $revision;
-    die "Perl submodule is at $revision, expected $pinned\n"
-        unless $revision eq $pinned;
-    for my $command (qw(cl nmake link)) {
-        my $found = system( 'cmd', '/d', '/c', "where $command >nul 2>nul" );
-        die
-            "$command is unavailable; run from an x64 Visual Studio Developer Command Prompt\n"
-            if $found != 0;
+    if ( !( $revision eq $pinned ) ) {
+        die "Perl submodule is at $revision, expected $pinned\n";
     }
-    die "Use an x64 MSVC Developer Command Prompt\n"
-        unless ( $ENV{VSCMD_ARG_TGT_ARCH} // '' ) eq 'x64'
-        || ( $ENV{Platform} // '' ) eq 'x64';
+    for my $command (qw(cl nmake link)) {
+        my $found = system 'cmd', '/d', '/c', "where $command >nul 2>nul";
+        if ( $found != 0 ) {
+            die
+                "$command is unavailable; run from an x64 Visual Studio Developer Command Prompt\n";
+        }
+    }
+    if (!(     ( $ENV{VSCMD_ARG_TGT_ARCH} // q{} ) eq 'x64'
+            || ( $ENV{Platform} // q{} ) eq 'x64'
+        )
+        )
+    {
+        die "Use an x64 MSVC Developer Command Prompt\n";
+    }
     my ($vs_major)
-        = (
-        ( $ENV{VSCMD_VER} // $ENV{VisualStudioVersion} // '' ) =~ /^(\d+)/x );
-    die "Bundled Term::ReadLine::Gnu requires Visual Studio 2026 (v145)\n"
-        unless $vs_major && $vs_major == 18;
+        = ( ( $ENV{VSCMD_VER} // $ENV{VisualStudioVersion} // q{} )
+        =~ /^(\d+)/xms );
+    if ( !( $vs_major && $vs_major == TOOLCHAIN_VERSION_18 ) ) {
+        die
+            "Bundled Term::ReadLine::Gnu requires Visual Studio 2026 (v145)\n";
+    }
     my ( $tools_major, $tools_minor )
-        = ( ( $ENV{VCToolsVersion} // '' ) =~ /^(\d+)\.(\d+)/x );
-    die "Select the Visual C++ v145 x64 toolset\n"
-        if !$tools_major
-        || $tools_major != 14
+        = ( ( $ENV{VCToolsVersion} // q{} ) =~ /^(\d+)[.](\d+)/xms );
+    if (  !$tools_major
+        || $tools_major != TOOLCHAIN_VERSION_14
         || !defined $tools_minor
-        || $tools_minor < 50;
+        || $tools_minor < MINIMUM_TOOLSET_MINOR )
+    {
+        die "Select the Visual C++ v145 x64 toolset\n";
+    }
     my %cctype = (
-        14 => 'MSVC140',
-        15 => 'MSVC141',
-        16 => 'MSVC142',
-        17 => 'MSVC143',
-        18 => 'MSVC145',
+        TOOLCHAIN_VERSION_14() => 'MSVC140',
+        TOOLCHAIN_VERSION_15() => 'MSVC141',
+        TOOLCHAIN_VERSION_16() => 'MSVC142',
+        TOOLCHAIN_VERSION_17() => 'MSVC143',
+        TOOLCHAIN_VERSION_18() => 'MSVC145',
     );
-    die "Unsupported or unknown Visual Studio toolset\n"
-        unless $vs_major && $cctype{$vs_major};
+    if ( !( $vs_major && $cctype{$vs_major} ) ) {
+        die "Unsupported or unknown Visual Studio toolset\n";
+    }
     return $cctype{$vs_major};
 }
 
 sub usage {
     print
-        "Usage: perl build.pl [--target core|portable|modules|verify|package|msi] [--arch x64] [--test] [--resume CPAN-DISTRIBUTION]\n";
+        "Usage: perl build.pl [--target core|portable|modules|verify|package|msi] [--arch x64] [--test] [--resume CPAN-DISTRIBUTION]\n"
+        or croak 'Cannot print: ' . $OS_ERROR;
     exit 0;
 }

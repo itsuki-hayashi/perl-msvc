@@ -2,6 +2,10 @@ package PerlMsvc::Build::FFI;
 
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub SHA256_BITS () { return 256; }
+sub DOLLAR_SIGN () { return q{$}; }
+our $VERSION = '0.1.0';
 
 use Carp                  qw(croak);
 use Cwd                   qw(abs_path);
@@ -16,6 +20,7 @@ use File::Spec            ();
 use IO::Uncompress::Unzip qw($UnzipError);
 use JSON::PP              qw(decode_json);
 use MIME::Base64          qw(encode_base64);
+use PerlMsvc::Build::Util ();
 
 our @EXPORT_OK = qw(prepare_libffi build_options bundle_dll);
 
@@ -29,12 +34,15 @@ my %ARCHIVE_PATH = (
 );
 
 sub prepare_libffi {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(root out stage run)) {
-        croak "Missing $key for libffi preparation"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for libffi preparation";
+        }
     }
-    croak 'run must be a code reference' unless ref $arg{run} eq 'CODE';
+    if ( !( ref $arg{run} eq 'CODE' ) ) {
+        croak 'run must be a code reference';
+    }
 
     my $lock_file = File::Spec->catfile( $arg{root}, 'native-lock.json' );
     my $entry     = _read_lock($lock_file);
@@ -56,22 +64,23 @@ sub prepare_libffi {
     copy(
         File::Spec->catfile( $prefix,      'LICENSE' ),
         File::Spec->catfile( $license_dir, 'LICENSE' )
-    ) or croak "Cannot stage libffi license in $license_dir: $!";
+    ) or croak "Cannot stage libffi license in $license_dir: $OS_ERROR";
     my $native_license_dir
         = File::Spec->catdir( $arg{stage}, 'licenses', 'native' );
     copy( $lock_file,
         File::Spec->catfile( $native_license_dir, 'lock.json' ) )
-        or croak "Cannot stage native lock in $native_license_dir: $!";
+        or croak "Cannot stage native lock in $native_license_dir: $OS_ERROR";
     return $prefix;
 }
 
 sub build_options {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     my $prefix = $arg{prefix} // croak 'Missing libffi prefix';
     _check_libffi($prefix);
     my $pkgconfig = File::Spec->catdir( $prefix, 'lib', 'pkgconfig' );
-    croak "Missing libffi pkg-config file in $pkgconfig"
-        unless -s File::Spec->catfile( $pkgconfig, 'libffi.pc' );
+    if ( !( -s File::Spec->catfile( $pkgconfig, 'libffi.pc' ) ) ) {
+        croak "Missing libffi pkg-config file in $pkgconfig";
+    }
     my $include = File::Spec->catdir( $prefix, 'include' );
     my $lib     = File::Spec->catdir( $prefix, 'lib' );
     my $bin     = File::Spec->catdir( $prefix, 'bin' );
@@ -81,9 +90,9 @@ sub build_options {
     return {
         env => {
             PKG_CONFIG_PATH => $pkgconfig,
-            INCLUDE         => $include . ';' . ( $ENV{INCLUDE} // q{} ),
-            LIB             => $lib . ';' .     ( $ENV{LIB}     // q{} ),
-            PATH            => $bin . ';' .     ( $ENV{PATH}    // q{} ),
+            INCLUDE         => $include . q{;} . ( $ENV{INCLUDE} // q{} ),
+            LIB             => $lib . q{;} .     ( $ENV{LIB}     // q{} ),
+            PATH            => $bin . q{;} .     ( $ENV{PATH}    // q{} ),
         },
         unset_env     => ['ALIEN_INSTALL_TYPE'],
         makefile_args => [],
@@ -91,82 +100,106 @@ sub build_options {
 }
 
 sub bundle_dll {
-    my (%arg) = @_;
+    my (%arg) = @ARG;
     for my $key (qw(stage prefix)) {
-        croak "Missing $key for libffi DLL bundling"
-            unless defined $arg{$key};
+        if ( !( defined $arg{$key} ) ) {
+            croak "Missing $key for libffi DLL bundling";
+        }
     }
     my @xs_dlls;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                return unless -f $File::Find::name;
-                push @xs_dlls, $File::Find::name
-                    if $File::Find::name
-                    =~ m{[\\/]auto[\\/]FFI[\\/]Platypus[\\/]Platypus\.dll\z}ix;
+                if ( !( -f $File::Find::name ) ) {
+                    return;
+                }
+                if ( $File::Find::name
+                    =~ m{[\\/]auto[\\/]FFI[\\/]Platypus[\\/]Platypus[.]dll\z}ixms
+                    )
+                {
+                    push @xs_dlls, $File::Find::name;
+                }
             }
         },
         $arg{stage}
     );
-    croak 'Expected one FFI::Platypus XS DLL, found ' . scalar @xs_dlls
-        unless @xs_dlls == 1;
+    if ( !( @xs_dlls == 1 ) ) {
+        croak 'Expected one FFI::Platypus XS DLL, found ' . scalar @xs_dlls;
+    }
     my $source = File::Spec->catfile( $arg{prefix}, 'bin', 'libffi-8.dll' );
-    croak "Missing libffi runtime DLL $source" unless -s $source;
+    if ( !( -s $source ) ) {
+        croak "Missing libffi runtime DLL $source";
+    }
     my $destination
         = File::Spec->catfile( dirname( $xs_dlls[0] ), 'libffi-8.dll' );
     copy( $source, $destination )
-        or croak "Cannot stage $destination: $!";
+        or croak "Cannot stage $destination: $OS_ERROR";
     return $destination;
 }
 
 sub _read_lock {
-    my ($path) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    local $/ = undef;
+    my ($path) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$fh>;
-    close $fh or croak "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my $lock = eval { decode_json($body) }
-        or croak "Invalid native lock $path: $@";
-    croak 'Native lock needs a libraries array'
-        unless ref $lock->{libraries} eq 'ARRAY';
-    my @entries = grep { $_->{id} eq 'libffi' } @{ $lock->{libraries} };
-    croak 'Native lock must pin exactly one libffi archive'
-        unless @entries == 1;
+        or croak "Invalid native lock $path: $EVAL_ERROR";
+    if ( !( ref $lock->{libraries} eq 'ARRAY' ) ) {
+        croak 'Native lock needs a libraries array';
+    }
+    my @entries = grep { $ARG->{id} eq 'libffi' } @{ $lock->{libraries} };
+    if ( !( @entries == 1 ) ) {
+        croak 'Native lock must pin exactly one libffi archive';
+    }
     my $entry = $entries[0];
 
     for my $key (qw(id version archive architecture provider sha256 url)) {
-        croak "Missing $key for libffi in native lock"
-            unless defined $entry->{$key};
+        if ( !( defined $entry->{$key} ) ) {
+            croak "Missing $key for libffi in native lock";
+        }
     }
-    croak 'libffi native archive must be x64'
-        unless $entry->{architecture} eq 'x64';
-    croak 'Invalid libffi version'
-        unless $entry->{version} =~ /\A\d+\.\d+\.\d+\z/x;
-    croak 'Unsafe libffi archive name'
-        unless $entry->{archive}
-        =~ /\Alibffi-[A-Za-z0-9_.+-]+-x86-64bit-msvc-binaries\.zip\z/x;
-    croak 'Invalid libffi SHA-256'
-        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
+    if ( !( $entry->{architecture} eq 'x64' ) ) {
+        croak 'libffi native archive must be x64';
+    }
+    if ( !( $entry->{version} =~ /\A\d+[.]\d+[.]\d+\z/xms ) ) {
+        croak 'Invalid libffi version';
+    }
+    if (!(  $entry->{archive}
+            =~ /\Alibffi-[[:alnum:]_.+-]+-x86-64bit-msvc-binaries[.]zip\z/xms
+        )
+        )
+    {
+        croak 'Unsafe libffi archive name';
+    }
+    if ( !( $entry->{sha256} =~ /\A[[:xdigit:]]{64}\z/xms ) ) {
+        croak 'Invalid libffi SHA-256';
+    }
     my $expected_url
         = 'https://github.com/libffi/libffi/releases/download/v'
-        . $entry->{version} . '/'
+        . $entry->{version} . q{/}
         . $entry->{archive};
-    croak 'Invalid libffi release URL'
-        unless $entry->{url} eq $expected_url;
+    if ( !( $entry->{url} eq $expected_url ) ) {
+        croak 'Invalid libffi release URL';
+    }
     return $entry;
 }
 
 sub _cached_archive {
-    my ( $entry, $cache, $arg ) = @_;
+    my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
         _check_hash( $archive, $entry->{sha256} );
         return $archive;
     }
-    my $temp = "$archive.$$";
-    unlink $temp if -e $temp;
+    my $temp = "$archive.$PID";
+    if ( -e $temp ) {
+        unlink $temp;
+    }
     my $script
-        = "\$ErrorActionPreference = 'Stop'; \$ProgressPreference = 'SilentlyContinue'; "
+        = q{$}
+        . q{ErrorActionPreference = 'Stop'; } . q{$}
+        . q{ProgressPreference = 'SilentlyContinue'; }
         . 'Invoke-WebRequest -UseBasicParsing -Uri '
         . _ps_quote( $entry->{url} )
         . ' -OutFile '
@@ -179,75 +212,78 @@ sub _cached_archive {
         );
         _check_hash( $temp, $entry->{sha256} );
         rename $temp, $archive
-            or croak "Cannot cache $archive: $!";
+            or croak "Cannot cache $archive: $OS_ERROR";
     } or do {
-        my $error = $@;
-        unlink $temp if -f $temp;
+        my $error = $EVAL_ERROR;
+        if ( -f $temp ) {
+            unlink $temp;
+        }
         croak $error;
     };
     return $archive;
 }
 
 sub _ps_quote {
-    my ($value) = @_;
-    $value =~ s/'/''/gx;
+    my ($value) = @ARG;
+    $value =~ s/'/''/gxms;
     return "'$value'";
 }
 
 sub _check_hash {
-    my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
-    croak "SHA-256 mismatch for $path: expected $wanted, got $got"
-        unless $got eq $wanted;
+    my ( $path, $wanted ) = @ARG;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $OS_ERROR";
+    my $got = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    if ( !( $got eq $wanted ) ) {
+        croak "SHA-256 mismatch for $path: expected $wanted, got $got";
+    }
     return;
 }
 
 sub _extract_libffi {
-    my ( $archive, $prefix ) = @_;
+    my ( $archive, $prefix ) = @ARG;
     my $reader = IO::Uncompress::Unzip->new($archive)
         or croak "Cannot open $archive: $UnzipError";
-    my %needed = map { $_ => 1 } keys %ARCHIVE_PATH;
-    for ( ;; ) {
+    my %needed = map { $ARG => 1 } keys %ARCHIVE_PATH;
+    while (1) {
         my $name = $reader->getHeaderInfo->{Name};
-        croak "Unexpected libffi archive entry $name"
-            unless exists $ARCHIVE_PATH{$name};
-        croak "Duplicate libffi archive entry $name"
-            unless delete $needed{$name};
+        if ( !( exists $ARCHIVE_PATH{$name} ) ) {
+            croak "Unexpected libffi archive entry $name";
+        }
+        if ( !( delete $needed{$name} ) ) {
+            croak "Duplicate libffi archive entry $name";
+        }
         my $path = File::Spec->catfile( $prefix, @{ $ARCHIVE_PATH{$name} } );
         make_path( dirname($path) );
         open my $fh, '>:raw', $path
-            or croak "Cannot create $path: $!";
-        my $data;
-        while (1) {
-            my $size = $reader->read($data);
-            croak "ZIP read error in $archive: $UnzipError" if $size < 0;
-            last                                            if $size == 0;
-            print {$fh} $data or croak "Cannot write $path: $!";
-        }
-        close $fh or croak "Cannot close $path: $!";
-        last unless $reader->nextStream();
+            or croak "Cannot create $path: $OS_ERROR";
+        PerlMsvc::Build::Util::copy_unzip_entry( $reader, $fh, $archive );
+        close $fh or croak "Cannot close $path: $OS_ERROR";
+        if ( !( $reader->nextStream() ) ) { last; }
     }
-    croak 'Missing libffi archive entries: ' . join( ', ', sort keys %needed )
-        if %needed;
+    if (%needed) {
+        croak 'Missing libffi archive entries: ' . join q{, },
+            sort keys %needed;
+    }
     return;
 }
 
 sub _check_libffi {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     for my $name (
         qw(include/ffi.h include/ffitarget.h lib/libffi-8.lib bin/libffi-8.dll)
         )
     {
-        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
-        croak "Missing libffi file $path" unless -s $path;
+        my $path = File::Spec->catfile( $prefix, split m{/}xms, $name );
+        if ( !( -s $path ) ) {
+            croak "Missing libffi file $path";
+        }
     }
     return;
 }
 
 sub _write_pkgconfig {
-    my ( $prefix, $version ) = @_;
+    my ( $prefix, $version ) = @ARG;
     my $dir  = File::Spec->catdir( $prefix, 'lib', 'pkgconfig' );
     my $file = File::Spec->catfile( $dir, 'libffi.pc' );
     make_path($dir);
@@ -256,33 +292,45 @@ sub _write_pkgconfig {
     $normalized =~ tr{\\}{/};
     my $body
         = "prefix=$normalized\n"
-        . 'exec_prefix=${prefix}' . "\n"
-        . 'libdir=${exec_prefix}/lib' . "\n"
-        . 'includedir=${prefix}/include' . "\n"
+        . q{exec_prefix=}
+        . DOLLAR_SIGN
+        . q<{prefix}> . "\n"
+        . q{libdir=}
+        . DOLLAR_SIGN
+        . q<{exec_prefix}/lib> . "\n"
+        . q{includedir=}
+        . DOLLAR_SIGN
+        . q<{prefix}/include> . "\n"
         . "Name: libffi\nDescription: libffi MSVC x64\n"
         . "Version: $version\n"
         . "Libs: libffi-8.lib\n"
         . "Cflags:\n";
     open my $fh, '>:raw', $file
-        or croak "Cannot write $file: $!";
-    print {$fh} $body or croak "Cannot write $file: $!";
-    close $fh         or croak "Cannot close $file: $!";
+        or croak "Cannot write $file: $OS_ERROR";
+    print {$fh} $body or croak "Cannot write $file: $OS_ERROR";
+    close $fh         or croak "Cannot close $file: $OS_ERROR";
     return;
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $work ) = @_;
-    return unless -d $tree;
+    my ( $tree, $work ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $work_path = abs_path($work);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve libffi work directory $tree"
-        unless defined $work_path && defined $tree_path;
+    if ( !( defined $work_path && defined $tree_path ) ) {
+        croak "Cannot resolve libffi work directory $tree";
+    }
     $work_path =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside libffi work directory: $tree"
-        unless index( lc $tree_path, lc( $work_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $work_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside libffi work directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 

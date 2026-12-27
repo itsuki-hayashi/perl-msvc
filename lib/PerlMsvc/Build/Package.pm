@@ -1,6 +1,10 @@
 package PerlMsvc::Build::Package;
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub COPY_BUFFER_BYTES () { return 65_536; }
+sub SHA256_BITS ()       { return 256; }
+our $VERSION = '0.1.0';
 use Carp           qw(croak);
 use Digest::SHA    ();
 use File::Basename qw(dirname);
@@ -13,22 +17,26 @@ use PerlMsvc::Build::Util qw(run_in write_file);
 our @EXPORT_OK = qw(package_archive build_msi);
 
 sub package_archive {
-    my ( $stage, $zip ) = @_;
+    my ( $stage, $zip ) = @ARG;
     create_zip( $stage, $zip );
-    open my $fh, '<:raw', $zip or croak "Cannot read $zip: $!";
-    my $sha = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh;
-    print "ZIP: $zip\nSHA-256: $sha\n";
+    open my $fh, '<:raw', $zip or croak "Cannot read $zip: $OS_ERROR";
+    my $sha = Digest::SHA->new(SHA256_BITS)->addfile($fh)->hexdigest;
+    close $fh or croak 'Cannot close file: ' . $OS_ERROR;
+    print "ZIP: $zip\nSHA-256: $sha\n" or croak 'Cannot print: ' . $OS_ERROR;
     return;
 }
 
 sub build_msi {
-    my ( $root, $out, $stage ) = @_;
+    my ( $root, $out, $stage ) = @ARG;
     my $perl = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
-    die "Build Perl core before the MSI: missing $perl\n" unless -f $perl;
+    if ( !( -f $perl ) ) {
+        die "Build Perl core before the MSI: missing $perl\n";
+    }
     my $wix = $ENV{WIX_EXE}
         // 'C:\\Program Files\\WiX Toolset v7.0\\bin\\wix.exe';
-    die "WiX v7 is unavailable: $wix\n" unless -f $wix;
+    if ( !( -f $wix ) ) {
+        die "WiX v7 is unavailable: $wix\n";
+    }
     my $installer = File::Spec->catdir( $out, 'installer' );
     make_path($installer);
     my $license = File::Spec->catfile( $installer, 'Perl-license.rtf' );
@@ -37,7 +45,7 @@ sub build_msi {
         = File::Spec->catfile( $root, 'installer', 'wix', 'PerlMsvc.wxs' );
     my $msi = File::Spec->catfile( $out, 'perl-msvc-5.44.0-x64.msi' );
     my $candidate
-        = File::Spec->catfile( $installer, "perl-msvc-5.44.0-x64-$$.msi" );
+        = File::Spec->catfile( $installer, "perl-msvc-5.44.0-x64-$PID.msi" );
     run_in(
         $root,                  $wix,
         'build',                '-arch',
@@ -53,36 +61,38 @@ sub build_msi {
     my $previous = "$msi.previous";
 
     if ( -f $previous ) {
-        unlink $previous or croak "Cannot remove $previous: $!";
+        unlink $previous or croak "Cannot remove $previous: $OS_ERROR";
     }
     if ( -f $msi ) {
-        rename $msi, $previous or croak "Cannot preserve $msi: $!";
+        rename $msi, $previous or croak "Cannot preserve $msi: $OS_ERROR";
     }
-    unless ( rename $candidate, $msi ) {
-        my $error = $!;
-        rename $previous, $msi if -f $previous;
+    if ( !( rename $candidate, $msi ) ) {
+        my $error = $OS_ERROR;
+        if ( -f $previous ) {
+            rename $previous, $msi;
+        }
         croak "Cannot publish $msi: $error";
     }
     if ( -f $previous ) {
-        unlink $previous or croak "Cannot remove $previous: $!";
+        unlink $previous or croak "Cannot remove $previous: $OS_ERROR";
     }
-    print "MSI: $msi\n";
+    print "MSI: $msi\n" or croak 'Cannot print: ' . $OS_ERROR;
     return;
 }
 
 sub write_license_rtf {
-    my ( $stage, $path ) = @_;
+    my ( $stage, $path ) = @ARG;
     my $rtf
         = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Courier New;}}\\f0\\fs18\n";
     for my $name (qw(Artistic Copying)) {
         my $file = File::Spec->catfile( $stage, $name );
-        open my $fh, '<:raw', $file or croak "Cannot read $file: $!";
-        local $/ = undef;
+        open my $fh, '<:raw', $file or croak "Cannot read $file: $OS_ERROR";
+        local $INPUT_RECORD_SEPARATOR = undef;
         my $body = <$fh>;
-        close $fh or croak "Cannot close $file: $!";
-        $body =~ s/([^\x09\x0A\x0D\x20-\x7E])/?/gx;
-        $body =~ s/([\\{}])/\\$1/gx;
-        $body =~ s/\r?\n/\\par\n/gx;
+        close $fh or croak "Cannot close $file: $OS_ERROR";
+        $body =~ s/([^\x09\x0A\x0D\x20-\x7E])/?/gxms;
+        $body =~ s/([\[{]}])/\[$]1/gxms;
+        $body =~ s/\r?\n/\\par\n/gxms;
         $rtf .= "$name\\par\n$body\\par\\par\n";
     }
     write_file( $path, $rtf . "}\n" );
@@ -90,18 +100,22 @@ sub write_license_rtf {
 }
 
 sub create_zip {
-    my ( $from, $file ) = @_;
+    my ( $from, $file ) = @ARG;
     my @files;
     find(
         {   no_chdir => 1,
             wanted   => sub {
-                push @files, $File::Find::name if -f $File::Find::name;
+                if ( -f $File::Find::name ) {
+                    push @files, $File::Find::name;
+                }
             }
         },
         $from
     );
     @files = sort @files;
-    die "Nothing to package\n" unless @files;
+    if ( !(@files) ) {
+        die "Nothing to package\n";
+    }
     my $zipper;
     for my $path (@files) {
         my $name = File::Spec->abs2rel( $path, dirname($from) );
@@ -114,13 +128,14 @@ sub create_zip {
             $zipper->newStream( Name => $name )
                 or croak "Cannot add $name: $ZipError\n";
         }
-        open my $input, '<:raw', $path or croak "Cannot read $path: $!";
+        open my $input, '<:raw', $path
+            or croak "Cannot read $path: $OS_ERROR";
         my $buffer;
-        while ( read( $input, $buffer, 65536 ) ) {
+        while ( read $input, $buffer, COPY_BUFFER_BYTES ) {
             $zipper->print($buffer)
                 or croak "Cannot write $name: $ZipError\n";
         }
-        close $input;
+        close $input or croak 'Cannot close file: ' . $OS_ERROR;
     }
     $zipper->close or croak "Cannot finish ZIP: $ZipError\n";
     return;

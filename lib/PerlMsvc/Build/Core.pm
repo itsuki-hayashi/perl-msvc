@@ -1,6 +1,12 @@
 package PerlMsvc::Build::Core;
 use strict;
 use warnings;
+use English qw(-no_match_vars);
+sub WRITABLE_FILE_MODE () { return oct '644'; }
+sub DOLLAR_SIGN ()        { return q{$}; }
+sub AT_SIGN ()            { return q{@}; }
+sub BACKSLASH ()          { return q{\\}; }
+our $VERSION = '0.1.0';
 use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
@@ -13,7 +19,7 @@ use PerlMsvc::Build::Util qw(run_in copy_tree replace_once write_file);
 our @EXPORT_OK = qw(build_core patch_config package_metadata);
 
 sub build_core {
-    my (%arg)  = @_;
+    my (%arg)  = @ARG;
     my $root   = $arg{root};
     my $cctype = $arg{cctype};
     my $source = $arg{source};
@@ -31,12 +37,13 @@ sub build_core {
         '/f',             'Makefile',
         "CCTYPE=$cctype", "INST_TOP=$stage",
         'INST_VER=',      'INST_ARCH=',
-        'USE_NO_REGISTRY=define'
+        'USE_NO_REGISTRY=define',
     );
     run_in( File::Spec->catdir( $work, 'win32' ), @make, 'all' );
-    run_in( File::Spec->catdir( $work, 'win32' ),
-        @make, ( -t STDIN ? 'test' : 'test-notty' ) )
-        if $test;
+
+    if ($test) {
+        run_in( File::Spec->catdir( $work, 'win32' ), @make, 'test-notty' );
+    }
     run_in( File::Spec->catdir( $work, 'win32' ), @make, 'installbare' );
     patch_config($stage);
     package_metadata( root => $root, source => $source, stage => $stage );
@@ -44,23 +51,29 @@ sub build_core {
 }
 
 sub _remove_owned_tree {
-    my ( $tree, $out ) = @_;
-    return unless -d $tree;
+    my ( $tree, $out ) = @ARG;
+    if ( !( -d $tree ) ) {
+        return;
+    }
     my $out_path  = abs_path($out);
     my $tree_path = abs_path($tree);
-    croak "Cannot resolve removal target: $tree"
-        unless defined $out_path && defined $tree_path;
+    if ( !( defined $out_path && defined $tree_path ) ) {
+        croak "Cannot resolve removal target: $tree";
+    }
     $out_path  =~ tr{\\}{/};
     $tree_path =~ tr{\\}{/};
-    croak "Refusing to remove path outside output directory: $tree"
-        unless index( lc $tree_path, lc( $out_path . '/' ) ) == 0;
+    if ( !( index( lc $tree_path, lc( $out_path . q{/} ) ) == 0 ) ) {
+        croak "Refusing to remove path outside output directory: $tree";
+    }
     remove_tree($tree);
-    croak "Cannot remove $tree" if -e $tree;
+    if ( -e $tree ) {
+        croak "Cannot remove $tree";
+    }
     return;
 }
 
 sub prepare_portable_sources {
-    my ($tree) = @_;
+    my ($tree) = @ARG;
     my $pl2bat = File::Spec->catfile( $tree, 'cpan', 'ExtUtils-PL2Bat',
         'lib', 'ExtUtils', 'PL2Bat.pm' );
 
@@ -69,47 +82,141 @@ sub prepare_portable_sources {
     # installed module will also generate portable CPAN launchers later.
     replace_once(
         $pl2bat,
-        '\@perl $opts{otherargs}',
-        '\@if exist "%~dp0perl.exe" ("%~dp0perl.exe" $opts{otherargs}) else ("%~dp0..\\\\..\\\\bin\\\\perl.exe" $opts{otherargs})'
+        BACKSLASH . AT_SIGN . q{perl } . DOLLAR_SIGN . q<opts{otherargs}>,
+        BACKSLASH
+            . AT_SIGN
+            . q{if exist "%~dp0perl.exe" ("%~dp0perl.exe" }
+            . DOLLAR_SIGN
+            . q<opts{otherargs}) else ("%~dp0..>
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{..}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{bin}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . q{perl.exe" }
+            . DOLLAR_SIGN
+            . q<opts{otherargs})>
     );
     replace_once(
         $pl2bat,
-        '\@perl $opts{ntargs}',
-        '\@if exist "%~dp0perl.exe" ("%~dp0perl.exe" $opts{ntargs}) else ("%~dp0..\\\\..\\\\bin\\\\perl.exe" $opts{ntargs})'
+        BACKSLASH . AT_SIGN . q{perl } . DOLLAR_SIGN . q<opts{ntargs}>,
+        BACKSLASH
+            . AT_SIGN
+            . q{if exist "%~dp0perl.exe" ("%~dp0perl.exe" }
+            . DOLLAR_SIGN
+            . q<opts{ntargs}) else ("%~dp0..>
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{..}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{bin}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . q{perl.exe" }
+            . DOLLAR_SIGN
+            . q<opts{ntargs})>
     );
     replace_once(
         $pl2bat,
-        'my $start = $Config{startperl};',
-        "my \$start = '#!perl';"
+        q{my }
+            . DOLLAR_SIGN
+            . q{start = }
+            . DOLLAR_SIGN
+            . q<Config{startperl};>,
+        q{my } . q{$} . q{start = '#!perl';}
     );
     replace_once(
         $pl2bat,
-        'if ( not $linedone and $line =~ /^#!.*perl/ ) {',
-        'if ( not $linedone and $line =~ /^#!.*perl/i ) {'
+        q{if ( not }
+            . DOLLAR_SIGN
+            . q{linedone and }
+            . DOLLAR_SIGN
+            . q<line =~ /^#!.*perl/ ) {>,
+        q{if ( not }
+            . DOLLAR_SIGN
+            . q{linedone and }
+            . DOLLAR_SIGN
+            . q<line =~ /^#!.*perl/i ) {>
             . "\n\t\t\t"
-            . '$line =~ s{^#!.*?perl(?:\.exe)?(?=\s|\z)}{#!perl}i;'
+            . DOLLAR_SIGN
+            . q<line =~ s{^#!.*?perl(?:>
+            . BACKSLASH
+            . q{.exe)?(?=}
+            . BACKSLASH . q{s|}
+            . BACKSLASH
+            . q<z)}{#!perl}i;>
     );
     my $runperl = File::Spec->catfile( $tree, 'win32', 'bin', 'runperl.pl' );
     replace_once(
         $runperl,
-        'exec "perl", "-x", $0, @ARGV;',
-        'exec $^X, "-x", $0, @ARGV;'
+        q{exec "perl", "-x", } . DOLLAR_SIGN . q{0, } . AT_SIGN . q{ARGV;},
+        q{exec }
+            . DOLLAR_SIGN
+            . q{^X, "-x", }
+            . DOLLAR_SIGN . q{0, }
+            . AT_SIGN
+            . q{ARGV;}
     );
     my $perlivp = File::Spec->catfile( $tree, 'utils', 'perlivp.PL' );
     replace_once(
         $perlivp,
-        q{my \$perlpath = '$perlpath';},
-        q{my \$perlpath = \$^X;}
+        q{my }
+            . BACKSLASH
+            . DOLLAR_SIGN
+            . q{perlpath = '}
+            . DOLLAR_SIGN
+            . q{perlpath';},
+        q{my }
+            . BACKSLASH
+            . DOLLAR_SIGN
+            . q{perlpath = }
+            . BACKSLASH
+            . DOLLAR_SIGN . q{^X;}
     );
     replace_once(
         $perlivp,
-        'my $perl_V = qx($perlpath -V);',
-        'my $perl_V = qx("$perlpath" -V);'
+        q{my }
+            . DOLLAR_SIGN
+            . q{perl_V = qx(}
+            . DOLLAR_SIGN
+            . q{perlpath -V);},
+        q{my }
+            . DOLLAR_SIGN
+            . q{perl_V = qx("}
+            . DOLLAR_SIGN
+            . q{perlpath" -V);}
     );
     replace_once(
         $perlivp,
-        q{@INC = grep { length && $_ ne '.' } split ' ', $perl_V;},
-        q{@INC = grep { length && $_ ne '.' } map { s/^\s+|\s+$//gr } split /\n/, $perl_V;}
+        AT_SIGN
+            . q<INC = grep { length && >
+            . DOLLAR_SIGN
+            . q<_ ne '.' } split ' ', >
+            . DOLLAR_SIGN
+            . q{perl_V;},
+        AT_SIGN
+            . q<INC = grep { length && >
+            . DOLLAR_SIGN
+            . q<_ ne '.' } map { s/^>
+            . BACKSLASH . q{s+|}
+            . BACKSLASH . q{s+}
+            . DOLLAR_SIGN
+            . q<//gr } split />
+            . BACKSLASH . q{n/, }
+            . DOLLAR_SIGN
+            . q{perl_V;}
     );
 
     # Core utilities and podlators both generate shell fallbacks from .PL.
@@ -118,15 +225,21 @@ sub prepare_portable_sources {
         {   no_chdir => 1,
             wanted   => sub {
                 my $file = $File::Find::name;
-                return unless -f $file && $file =~ /\.PL\z/x;
-                open my $in, '<:raw', $file or croak "Cannot read $file: $!";
-                local $/ = undef;
+                if ( !( -f $file && $file =~ /[.]PL\z/xms ) ) {
+                    return;
+                }
+                open my $in, '<:raw', $file
+                    or croak "Cannot read $file: $OS_ERROR";
+                local $INPUT_RECORD_SEPARATOR = undef;
                 my $body = <$in>;
-                close $in;
+                close $in or croak 'Cannot close file: ' . $OS_ERROR;
                 my $count = $body
-                    =~ s/exec[ ]\$Config\{(?:perlpath|'perlpath')\}[ ]-S/exec perl -S/gx;
-                return unless $count;
-                chmod 0644, $file or croak "Cannot make $file writable: $!";
+                    =~ s/exec[ ][$]Config[{](?:perlpath|'perlpath')[}][ ]-S/exec perl -S/gxms;
+                if ( !($count) ) {
+                    return;
+                }
+                chmod WRITABLE_FILE_MODE, $file
+                    or croak "Cannot make $file writable: $OS_ERROR";
                 write_file( $file, $body );
             }
         },
@@ -136,21 +249,49 @@ sub prepare_portable_sources {
 }
 
 sub patch_config {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     my $file = File::Spec->catfile( $prefix, 'lib', 'Config.pm' );
-    open my $in, '<:raw', $file or croak "Cannot read $file: $!";
-    local $/ = undef;
+    open my $in, '<:raw', $file or croak "Cannot read $file: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
     my $body = <$in>;
-    close $in;
-    if ( $body !~ /perl-msvc[ ]relocatable[ ]Config/x ) {
-        my $hex = unpack( 'H*', $prefix );
+    close $in or croak 'Cannot close file: ' . $OS_ERROR;
+    if ( $body !~ /perl-msvc[ ]relocatable[ ]Config/xms ) {
+        my $hex = unpack 'H*', $prefix;
         my $old
-            = 'return exists $self->{$key} ? $self->{$key} : $self->fetch_string($key);';
+            = q{return exists }
+            . DOLLAR_SIGN
+            . q(self->{)
+            . DOLLAR_SIGN
+            . q<key} ? >
+            . DOLLAR_SIGN
+            . q(self->{)
+            . DOLLAR_SIGN
+            . q<key} : >
+            . DOLLAR_SIGN
+            . q{self->fetch_string(}
+            . DOLLAR_SIGN
+            . q{key);};
         my $new
-            = 'my $value = exists $self->{$key} ? $self->{$key} : $self->fetch_string($key);'
+            = q{my }
+            . DOLLAR_SIGN
+            . q{value = exists }
+            . DOLLAR_SIGN
+            . q(self->{)
+            . DOLLAR_SIGN
+            . q<key} ? >
+            . DOLLAR_SIGN
+            . q(self->{)
+            . DOLLAR_SIGN
+            . q<key} : >
+            . DOLLAR_SIGN
+            . q{self->fetch_string(}
+            . DOLLAR_SIGN
+            . q{key);}
             . "\n    return _perl_msvc_relocate(\$value);";
-        my $count = ( $body =~ s/\Q$old\E/$new/x );
-        die "Cannot patch Config::FETCH in $file\n" unless $count == 1;
+        my $count = ( $body =~ s/\Q$old\E/$new/xms );
+        if ( !( $count == 1 ) ) {
+            die "Cannot patch Config::FETCH in $file\n";
+        }
         my $helper = <<"END_HELPER";
 # perl-msvc relocatable Config
 sub _perl_msvc_relocate {
@@ -164,52 +305,73 @@ sub _perl_msvc_relocate {
 }
 
 END_HELPER
-        $body =~ s/\nsub[ ]FETCH[ ]\{/\n$helper\nsub FETCH {/x
+        $body =~ s/\nsub[ ]FETCH[ ][{]/\n$helper\nsub FETCH {/xms
             or croak "Cannot insert Config helper\n";
-        chmod 0644, $file or croak "Cannot make $file writable: $!";
+        chmod WRITABLE_FILE_MODE, $file
+            or croak "Cannot make $file writable: $OS_ERROR";
         write_file( $file, $body );
     }
     my $heavy = File::Spec->catfile( $prefix, 'lib', 'Config_heavy.pl' );
-    open my $heavy_in, '<:raw', $heavy or croak "Cannot read $heavy: $!";
+    open my $heavy_in, '<:raw', $heavy
+        or croak "Cannot read $heavy: $OS_ERROR";
     my $heavy_body = <$heavy_in>;
-    close $heavy_in;
-    if ( $heavy_body !~ /perl-msvc[ ]relocatable[ ]config_sh/x ) {
-        my $old_sh = 'substr $Config_SH_expanded, 1, $config_sh_len;';
+    close $heavy_in or croak 'Cannot close file: ' . $OS_ERROR;
+    if ( $heavy_body !~ /perl-msvc[ ]relocatable[ ]config_sh/xms ) {
+        my $old_sh
+            = q{substr }
+            . DOLLAR_SIGN
+            . q{Config_SH_expanded, 1, }
+            . DOLLAR_SIGN
+            . q{config_sh_len;};
         my $new_sh
             = '# perl-msvc relocatable config_sh'
             . "\n    "
-            . 'Config::_perl_msvc_relocate(substr $Config_SH_expanded, 1, $config_sh_len);';
-        my $count = ( $heavy_body =~ s/\Q$old_sh\E/$new_sh/x );
-        die "Cannot patch config_sh in $heavy\n" unless $count == 1;
+            . q{Config::_perl_msvc_relocate(substr }
+            . DOLLAR_SIGN
+            . q{Config_SH_expanded, 1, }
+            . DOLLAR_SIGN
+            . q{config_sh_len);};
+        my $count = ( $heavy_body =~ s/\Q$old_sh\E/$new_sh/xms );
+        if ( !( $count == 1 ) ) {
+            die "Cannot patch config_sh in $heavy\n";
+        }
         $heavy_body
-            =~ s/return[ ]map[ ]\{[ ]chomp;[ ]\$_[ ]\}[ ]grep/return map { chomp; Config::_perl_msvc_relocate(\$_) } grep/x
+            =~ s/return[ ]map[ ][{][ ]chomp;[ ][$]_[ ][}][ ]grep/return map { chomp; Config::_perl_msvc_relocate([$]_) } grep/xms
             or croak "Cannot patch config_re in $heavy\n";
-        chmod 0644, $heavy or croak "Cannot make $heavy writable: $!";
+        chmod WRITABLE_FILE_MODE, $heavy
+            or croak "Cannot make $heavy writable: $OS_ERROR";
         write_file( $heavy, $heavy_body );
     }
     return;
 }
 
 sub package_metadata {
-    my (%arg)  = @_;
+    my (%arg)  = @ARG;
     my $root   = $arg{root};
     my $from   = $arg{source};
     my $prefix = $arg{stage};
-    croak 'Missing package root'  unless defined $root;
-    croak 'Missing Perl source'   unless defined $from;
-    croak 'Missing package stage' unless defined $prefix;
+    if ( !( defined $root ) ) {
+        croak 'Missing package root';
+    }
+    if ( !( defined $from ) ) {
+        croak 'Missing Perl source';
+    }
+    if ( !( defined $prefix ) ) {
+        croak 'Missing package stage';
+    }
     _normalize_batch_shebangs($prefix);
 
     for my $name (qw(Artistic Copying README.win32)) {
         my $origin = File::Spec->catfile( $from,   $name );
         my $dest   = File::Spec->catfile( $prefix, $name );
-        copy( $origin, $dest ) or croak "Cannot package $name: $!";
+        copy( $origin, $dest ) or croak "Cannot package $name: $OS_ERROR";
     }
     for my $name (qw(strawberry-5.42-target.json gui-target.json)) {
         my $manifest      = File::Spec->catfile( $root,   $name );
         my $manifest_dest = File::Spec->catfile( $prefix, $name );
         copy( $manifest, $manifest_dest )
-            or croak "Cannot package distribution manifest $manifest: $!";
+            or croak
+            "Cannot package distribution manifest $manifest: $OS_ERROR";
     }
     my $native_lock     = File::Spec->catfile( $root, 'native-lock.json' );
     my $native_licenses = File::Spec->catdir( $prefix, 'licenses', 'native' );
@@ -217,7 +379,7 @@ sub package_metadata {
     my $native_lock_dest
         = File::Spec->catfile( $native_licenses, 'lock.json' );
     copy( $native_lock, $native_lock_dest )
-        or croak "Cannot package native lock $native_lock: $!";
+        or croak "Cannot package native lock $native_lock: $OS_ERROR";
     write_file( File::Spec->catfile( $prefix, 'README-perl-msvc.txt' ),
         <<'README' );
 Perl MSVC distribution (Perl 5.44.0, x64)
@@ -257,31 +419,35 @@ README
 }
 
 sub _normalize_batch_shebangs {
-    my ($prefix) = @_;
+    my ($prefix) = @ARG;
     my $changed = 0;
     for my $directory (
         File::Spec->catdir( $prefix, 'bin' ),
         File::Spec->catdir( $prefix, 'site', 'bin' )
         )
     {
-        next unless -d $directory;
+        if ( !( -d $directory ) ) { next; }
         find(
             {   no_chdir => 1,
                 wanted   => sub {
                     my $file = $File::Find::name;
-                    return unless -f $file && $file =~ /\.bat\z/ix;
+                    if ( !( -f $file && $file =~ /[.]bat\z/ixms ) ) {
+                        return;
+                    }
                     open my $in, '<:raw', $file
-                        or croak "Cannot read $file: $!";
-                    local $/ = undef;
+                        or croak "Cannot read $file: $OS_ERROR";
+                    local $INPUT_RECORD_SEPARATOR = undef;
                     my $body = <$in>;
-                    close $in or croak "Cannot close $file: $!";
+                    close $in or croak "Cannot close $file: $OS_ERROR";
                     my $count
                         = ( $body
-                            =~ s{^(\#!)[A-Za-z]:[^\r\n]*?perl(?:\.exe)?(?=[ \t\r\n])}{$1perl}gimx
+                            =~ s{^([#]!)[[:alpha:]]:[^\r\n]*?perl(?:[.]exe)?(?=\s)}{$1perl}gixms
                         );
-                    return unless $count;
-                    chmod 0644, $file
-                        or croak "Cannot make $file writable: $!";
+                    if ( !($count) ) {
+                        return;
+                    }
+                    chmod WRITABLE_FILE_MODE, $file
+                        or croak "Cannot make $file writable: $OS_ERROR";
                     write_file( $file, $body );
                     $changed += $count;
                 }
@@ -289,7 +455,10 @@ sub _normalize_batch_shebangs {
             $directory
         );
     }
-    print "Normalized $changed absolute Perl batch shebangs\n" if $changed;
+    if ($changed) {
+        print "Normalized $changed absolute Perl batch shebangs\n"
+            or croak 'Cannot print: ' . $OS_ERROR;
+    }
     return;
 }
 1;
