@@ -1,1 +1,4 @@
 --perl-best-practices
+--backup-and-modify-in-place
+--nostandard-output
+--backup-file-extension=/
