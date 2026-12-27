@@ -54,7 +54,7 @@ sub build_and_stage {
     _run( $run, $work, 'nmake', '/nologo', 'install_sw' );
 
     _check_products($prefix);
-    _stage_development_files( $prefix, $stage, $source );
+    _stage_license( $stage, $source );
     return $prefix;
 }
 
@@ -174,20 +174,8 @@ sub _check_products {
     return;
 }
 
-sub _stage_development_files {
-    my ( $prefix, $stage, $source ) = @_;
-    my $sdk = File::Spec->catdir( $stage, 'sdk', 'openssl' );
-    _copy_tree(
-        File::Spec->catdir( $prefix, 'include' ),
-        File::Spec->catdir( $sdk,    'include' )
-    );
-    my $library_dir = File::Spec->catdir( $sdk, 'lib' );
-    make_path($library_dir);
-    for my $name (@IMPORT_LIBS) {
-        my $from = File::Spec->catfile( $prefix, 'lib', $name );
-        my $to   = File::Spec->catfile( $library_dir, $name );
-        copy( $from, $to ) or croak "Cannot copy $from to $to: $!";
-    }
+sub _stage_license {
+    my ( $stage, $source ) = @_;
     my $license_dir = File::Spec->catdir( $stage, 'licenses', 'OpenSSL' );
     my $license     = File::Spec->catfile( $license_dir, 'LICENSE.txt' );
     make_path($license_dir);

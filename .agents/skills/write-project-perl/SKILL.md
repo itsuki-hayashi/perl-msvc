@@ -1,14 +1,14 @@
 ---
 name: write-project-perl
-description: Write or refactor this project's Perl build orchestration and tests using its core-only host Perl constraint, MSVC workflow, and relocatable package conventions.
+description: Write or refactor this project's Perl code with clear module boundaries, idiomatic Perl, and portable build behavior. Use for build scripts, reusable modules, and tests.
 ---
 
 # Write project Perl
 
-Read the relevant build module, `build.pl`, `README.md`, `.perltidyrc`, and `.perlcriticrc` before changing build behavior. Keep `build.pl` focused on options and orchestration; put substantial source, build, staging, and verification work in small modules with clear inputs and errors. Avoid abstractions that have no second use or hide the actual command sequence.
+Read the relevant code, project documentation, and applicable configuration before changing behavior. Keep command-line entry points focused on options and orchestration. Put reusable build, staging, and verification work in modules with clear inputs, outputs, and errors; avoid abstractions that hide the actual command sequence.
 
-Host-side code must use Perl core modules. Run target module builds with the target Perl and MSVC environment; never reuse host Perl XS binaries, headers, or libraries. Use list-form subprocess calls for commands and localize environment changes to the command that needs them. Handle Windows paths with `File::Spec` and avoid hardcoded build or install prefixes in packaged output.
+Apply constraints where they belong. Host-side build code must use Perl core modules so a full host Perl can bootstrap the project. Run target module builds with the target Perl and compatible toolchain; keep host Perl binaries, headers, and XS objects out of the package. Preserve the established relocation and launcher behavior when changing packaging code.
 
-Use `strict` and `warnings`, lexical variables and filehandles, three-argument `open`, checked I/O, and meaningful error messages. Keep functions short enough to expose their responsibility. Preserve the Portable::Dist based launcher generation and the existing relocation checks when refactoring. Add a focused test for a behavior that could otherwise regress, rather than a test that only repeats implementation details.
+Use `strict` and `warnings`, lexical variables and filehandles, three-argument `open`, checked I/O, and errors that identify the failed operation. Prefer named arguments for functions with several inputs. Use list-form subprocess calls and localize temporary environment changes. Handle paths with `File::Spec` and derive package paths from the running Perl or package root instead of recording the build machine's prefix.
 
-Format and critique changed project Perl files with the `check-project-perl` skill before finishing. Do not format or critique vendored upstream source as part of a project code change.
+Add focused tests for behavior that could regress, especially after moving an installed package. Run the `check-project-perl` skill on changed Perl files before finishing. Do not format or critique vendored sources as part of a project code change.

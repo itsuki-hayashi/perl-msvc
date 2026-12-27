@@ -5,7 +5,8 @@
            Version="5.44.0"
            UpgradeCode="5F7DD31B-E838-4DD8-A577-E353E827513E"
            Scope="perMachineOrUser">
-    <MajorUpgrade DowngradeErrorMessage="A newer Perl MSVC version is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer Perl MSVC version is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
@@ -90,9 +91,9 @@
                  Width="320" Height="60" Property="INSTALLSCOPE">
           <RadioButtonGroup Property="INSTALLSCOPE">
             <RadioButton Value="machine" X="0" Y="0" Width="300" Height="20"
-                         Text="All users - Program Files\Perl (administrator approval)" />
+                         Text="All users - C:\Program Files\Perl (administrator approval)" />
             <RadioButton Value="user" X="0" Y="30" Width="300" Height="20"
-                         Text="Only me - AppData\Local\Programs\Perl" />
+                         Text="Only me - C:\Users\%USERNAME%\AppData\Local\Programs\Perl" />
           </RadioButtonGroup>
         </Control>
         <Control Id="AssociatePl" Type="CheckBox" X="24" Y="152"

@@ -19,16 +19,8 @@ our @EXPORT_OK
 sub verify_stage {
     my ( $prefix, $output ) = @_;
     my $sdk = File::Spec->catdir( $prefix, 'sdk', 'openssl' );
-    for my $parts (
-        [ 'include', 'openssl', 'ssl.h' ],
-        [ 'lib',     'libssl.lib' ],
-        [ 'lib',     'libcrypto.lib' ],
-        )
-    {
-        my $path = File::Spec->catfile( $sdk, @{$parts} );
-        die "Missing bundled OpenSSL development file: $path\n"
-            unless -s $path;
-    }
+    die "Unusable OpenSSL development files remain in the stage: $sdk\n"
+        if -d $sdk;
     my @xs;
     find(
         {   no_chdir => 1,

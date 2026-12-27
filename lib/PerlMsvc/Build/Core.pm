@@ -205,9 +205,9 @@ The Microsoft Visual C++ Redistributable compatible with the build toolset is
 required on the target computer. Building XS modules requires an x64 MSVC
 Developer Command Prompt. CPAN modules install into this extracted tree.
 This package includes LWP, HTTPS support, Perl::Tidy, Perl::Critic, their
-dependencies, and OpenSSL 3.5.10. OpenSSL DLLs are private to Net::SSLeay;
-OpenSSL headers and import libraries are under sdk\openssl. The OpenSSL
-command line tool and optional providers are not included.
+dependencies, and OpenSSL 3.5.10. OpenSSL DLLs are private to Net::SSLeay.
+OpenSSL development files, the command line tool, and optional providers are
+not included. Perl development files support building compatible XS modules.
 
 Perl source: https://github.com/Perl/perl5 tag v5.44.0
 OpenSSL source: https://github.com/openssl/openssl tag openssl-3.5.10
