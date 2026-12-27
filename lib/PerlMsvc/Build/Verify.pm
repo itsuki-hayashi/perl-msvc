@@ -131,25 +131,14 @@ sub verify_https {
 sub verify_bundled_modules {
     my ( $prefix, $output ) = @_;
     my $perl = File::Spec->catfile( $prefix, 'bin', 'perl.exe' );
+    my $test
+        = File::Spec->catfile( dirname($output), 't', 'verify-bundle.pl' );
+    die "Missing bundled module verification script: $test\n" unless -f $test;
     local $ENV{PERL5LIB} = undef;
     local $ENV{PERLLIB}  = undef;
     local $ENV{PATH}
         = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
-    for my $module (
-        qw(
-        HTTP::Tiny
-        LWP::UserAgent
-        LWP::Protocol::https
-        IO::Socket::SSL
-        Net::SSLeay
-        Mozilla::CA
-        Perl::Tidy
-        Perl::Critic
-        )
-        )
-    {
-        run_in( $output, $perl, "-M$module", '-e', 'print qq(ok\n)' );
-    }
+    run_in( $output, $perl, $test );
     return;
 }
 
@@ -206,20 +195,57 @@ use RelocProbe;
 die "XS probe failed\n" unless RelocProbe::answer() == 42;
 die "OpenSSL loaded at startup\n"
     if defined RelocProbe::loaded_dll_path('libcrypto-3-x64.dll');
-require Net::SSLeay;
+my $order = shift(@ARGV) // 'net-first';
+if ($order eq 'database-first') {
+    require DBD::Pg;
+    require DBD::mysql;
+    require Net::SSLeay;
+}
+else {
+    require Net::SSLeay;
+    require DBD::Pg;
+    require DBD::mysql;
+}
 my $root = $^X;
 $root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
 $root =~ tr{\\}{/};
+for my $entry (
+    [ 'libpq.dll', 'auto/DBD/Pg' ],
+    [ 'libintl-8.dll', 'auto/DBD/Pg' ],
+    [ 'libiconv-2.dll', 'auto/DBD/Pg' ],
+    [ 'libmysql.dll', 'auto/DBD/mysql' ],
+) {
+    my ( $name, $folder ) = @{$entry};
+    my $path = RelocProbe::loaded_dll_path($name);
+    die "Missing $name\n" unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong DLL: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/\Q$folder\E/\Q$name\E$}i;
+}
 for my $name (qw(libcrypto-3-x64.dll libssl-3-x64.dll)) {
     my $path = RelocProbe::loaded_dll_path($name);
     die "Missing $name\n" unless defined $path;
     $path =~ tr{\\}{/};
     die "Wrong DLL: $path\n"
         unless index(lc($path), lc($root)) == 0
-        && $path =~ m{/auto/Net/SSLeay/\Q$name\E$}i;
+        && $path =~ m{/auto/(?:Net/SSLeay|DBD/Pg|DBD/mysql)/\Q$name\E$}i;
 }
 PERL
-    run_in( $output, $perl, $check );
+    my $conflict = File::Spec->catdir( $fixture, 'conflicting-dlls' );
+    make_path($conflict);
+
+    for my $name (
+        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll)
+        )
+    {
+        write_file( File::Spec->catfile( $conflict, $name ), q{} );
+    }
+    local $ENV{PATH}
+        = $conflict . ';'
+        . File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
+    run_in( $output, $perl, $check, 'net-first' );
+    run_in( $output, $perl, $check, 'database-first' );
     return;
 }
 
@@ -312,9 +338,14 @@ sub verify_launchers {
         = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
     run_in( $output, File::Spec->catfile( $bin, 'prove.bat' ), '--version' );
     run_in( $output, File::Spec->catfile( $bin, 'perlivp.bat' ), '-p' );
-    for my $tool (qw(perltidy perlcritic)) {
+    for my $tool (
+        qw(perltidy perlcritic ack cpanm dzil carton dbicadmin tpage ttree))
+    {
         my $launcher = File::Spec->catfile( $bin, "$tool.bat" );
         die "Missing bundled launcher: $launcher\n" unless -f $launcher;
+    }
+    for my $tool (qw(perltidy perlcritic ack cpanm dzil carton)) {
+        my $launcher = File::Spec->catfile( $bin, "$tool.bat" );
         run_in( $output, $launcher, '--version' );
     }
     run_in( $output, $batch );

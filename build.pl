@@ -15,10 +15,11 @@ use PerlMsvc::Build::Verify  qw(verify_stage verify_relocation verify_zip);
 my $root   = $FindBin::Bin;
 my $source = File::Spec->catdir( $root, 'upstream', 'perl' );
 my $out    = File::Spec->catdir( $root, 'out' );
-my $work   = File::Spec->catdir( $out, 'work',  'perl-portable' );
-my $stage  = File::Spec->catdir( $out, 'stage', 'perl-msvc-5.44.0-x64' );
+my $work   = File::Spec->catdir( $out,  'work',  'perl-portable' );
+my $stage  = File::Spec->catdir( $out,  'stage', 'perl-msvc-5.44.0-x64' );
 my $zip    = File::Spec->catfile( $out, 'perl-msvc-5.44.0-x64.zip' );
-my ( $target, $arch, $test, $help ) = ( 'portable', 'x64', 0, 0 );
+my ( $target, $arch, $test, $help, $resume )
+    = ( 'portable', 'x64', 0, 0, undef );
 
 main();
 
@@ -70,7 +71,9 @@ sub main {
 sub build_bundled_modules {
     my ($reuse_openssl) = @_;
     require PerlMsvc::Build::OpenSSL;
+    require PerlMsvc::Build::Database;
     require PerlMsvc::Build::CPAN;
+    require PerlMsvc::Build::ReadLine;
     my $openssl_prefix
         = File::Spec->catdir( $out, 'work', 'openssl-install' );
     if ($reuse_openssl) {
@@ -89,20 +92,37 @@ sub build_bundled_modules {
             run       => \&run_in,
         );
     }
-    my $perl = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
-    PerlMsvc::Build::CPAN::install_locked_modules(
+    my $perl            = File::Spec->catfile( $stage, 'bin', 'perl.exe' );
+    my $client_prefixes = PerlMsvc::Build::Database::prepare_clients(
         root           => $root,
+        out            => $out,
         stage          => $stage,
-        target_perl    => $perl,
-        work           => File::Spec->catdir( $out, 'work', 'cpan' ),
-        cache          => File::Spec->catdir( $out, 'cpan-cache' ),
         openssl_prefix => $openssl_prefix,
         run            => \&run_in,
-        test           => $test,
+    );
+    PerlMsvc::Build::CPAN::install_locked_modules(
+        root            => $root,
+        stage           => $stage,
+        target_perl     => $perl,
+        work            => File::Spec->catdir( $out, 'work', 'cpan' ),
+        cache           => File::Spec->catdir( $out, 'cpan-cache' ),
+        openssl_prefix  => $openssl_prefix,
+        native_prefixes => $client_prefixes,
+        resume          => $resume,
+        run             => \&run_in,
+        test            => $test,
     );
     PerlMsvc::Build::OpenSSL::bundle_net_ssleay_dlls(
         stage          => $stage,
         openssl_prefix => $openssl_prefix,
+    );
+    PerlMsvc::Build::ReadLine::build_and_stage(
+        root        => $root,
+        out         => $out,
+        stage       => $stage,
+        target_perl => $perl,
+        run         => \&run_in,
+        test        => $test,
     );
     return;
 }
@@ -112,10 +132,13 @@ sub parse_options {
         'target=s' => \$target,
         'arch=s'   => \$arch,
         'test!'    => \$test,
+        'resume=s' => \$resume,
         'help'     => \$help,
     ) or usage();
     usage() if $help;
     die "Only x64 is supported\n" unless $arch eq 'x64';
+    die "--resume requires --target modules\n"
+        if defined $resume && $target ne 'modules';
     die "Supported targets: core, portable, modules, verify, package, msi\n"
         unless $target eq 'core'
         || $target eq 'portable'
@@ -147,6 +170,15 @@ sub validate_environment {
     my ($vs_major)
         = (
         ( $ENV{VSCMD_VER} // $ENV{VisualStudioVersion} // '' ) =~ /^(\d+)/x );
+    die "Bundled Term::ReadLine::Gnu requires Visual Studio 2026 (v145)\n"
+        unless $vs_major && $vs_major == 18;
+    my ( $tools_major, $tools_minor )
+        = ( ( $ENV{VCToolsVersion} // '' ) =~ /^(\d+)\.(\d+)/x );
+    die "Select the Visual C++ v145 x64 toolset\n"
+        if !$tools_major
+        || $tools_major != 14
+        || !defined $tools_minor
+        || $tools_minor < 50;
     my %cctype = (
         14 => 'MSVC140',
         15 => 'MSVC141',
@@ -161,6 +193,6 @@ sub validate_environment {
 
 sub usage {
     print
-        "Usage: perl build.pl [--target core|portable|modules|verify|package|msi] [--arch x64] [--test]\n";
+        "Usage: perl build.pl [--target core|portable|modules|verify|package|msi] [--arch x64] [--test] [--resume CPAN-DISTRIBUTION]\n";
     exit 0;
 }

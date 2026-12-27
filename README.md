@@ -59,6 +59,7 @@ perl-msvc/
 ├── t/                   # HTTPS verification and test certificates
 ├── out/                 # Generated files and CPAN archive cache (not tracked)
 ├── cpan-lock.json       # Exact CPAN archives and SHA-256 hashes
+├── native-lock.json     # Exact database client archives and SHA-256 hashes
 ├── build.pl             # Perl build entry point
 ├── .gitmodules
 ├── vcpkg.json
@@ -70,7 +71,7 @@ perl-msvc/
 
 Perl itself and selected native libraries are maintained as Git submodules under `upstream/`. The superproject pins each submodule to an exact commit.
 
-The core distribution builds the pinned OpenSSL 3.5.10 source as shared MSVC libraries. Other native libraries remain candidates for later features and are not required by the bundled HTTP clients.
+The core distribution builds the pinned OpenSSL 3.5.10 source as shared MSVC libraries. PostgreSQL and MySQL client development and runtime files come from exact, hash-verified x64 vendor archives recorded in `native-lock.json`. The patched Term::ReadLine::Gnu source is pinned as a submodule and builds its vendored GNU Readline with MSVC.
 
 Downstream modifications are maintained separately in `patches/` rather than committed to upstream submodule working trees. Builds operate on prepared source copies.
 
@@ -82,8 +83,8 @@ CPAN distributions are pinned through archive versions and checksums rather than
 
 The intended development environment consists of:
 
-- Windows with a supported Microsoft C++ toolchain.
-- Visual Studio or Visual Studio Build Tools with the Desktop development with C++ workload.
+- Windows 11 or Windows Server 2025 with a supported Microsoft C++ toolchain.
+- Visual Studio 2026 or Visual Studio Build Tools 2026 with the v145 x64 toolset and Desktop development with C++ workload, required by the pinned Term::ReadLine::Gnu fork.
 - An appropriate Windows SDK.
 - An existing, working Perl installation with its full set of core modules, available on `PATH`.
 - Git.
@@ -99,7 +100,7 @@ Perl itself is built using its upstream MSVC-compatible Windows build system. Th
 Perl MSVC uses an existing host Perl interpreter to build a new Perl distribution. The project intentionally does not implement its own bootstrap system or require PowerShell build scripts.
 
 1. **Validate the host environment:** The existing Perl interpreter runs `build.pl`, checks the required core modules and toolchain, and verifies the pinned sources.
-2. **Build native dependencies:** Perl build recipes configure, compile, test, and stage the required third-party C and C++ libraries.
+2. **Prepare native dependencies:** Perl build recipes compile pinned source where supported and extract the required client files from hash-verified vendor archives.
 3. **Build target Perl:** The orchestrator invokes upstream Perl's MSVC-compatible Windows build system, retaining its normal internal build steps, including `miniperl` where required by upstream.
 4. **Build the distribution:** The orchestrator coordinates compatible XS and CPAN module builds using the target Perl and its configuration whenever it can run on the build host, then performs testing and packaging.
 
@@ -146,19 +147,22 @@ perl build.pl --target portable --arch x64
 rem Resume module installation against an existing Perl and OpenSSL build.
 perl build.pl --target modules --arch x64
 
+rem After a failed CPAN build, retry from its printed distribution name.
+perl build.pl --target modules --arch x64 --resume DBD-Pg-3.21.2
+
 rem Package the staged Perl distribution as a Windows Installer package.
 perl build.pl --target msi --arch x64
 ```
 
 Generated artifacts are staged under `out/`, keeping tracked sources and submodule working trees clean. The existing host Perl installation is not modified by the build.
 
-The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory and run `bin\perl.exe` directly. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed into `bin`. The ZIP contains Perl core, LWP, LWP::Protocol::https, IO::Socket::SSL, Net::SSLeay, Mozilla::CA, Perl::Tidy, Perl::Critic, their locked dependencies, and OpenSSL. It also contains Perl headers and its import library, so a user with a compatible x64 MSVC toolchain can build XS modules. A compatible Microsoft Visual C++ Redistributable is required on the target PC.
+The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory on Windows 11 or Windows Server 2025 and run `bin\perl.exe` directly. The bundled GNU Readline backend requires those Windows versions. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed into `bin`. The ZIP contains Perl core and the networking, database, application, and development modules listed in the package scope below, with their locked dependencies. It also contains Perl headers and its import library, so a user with a compatible x64 MSVC toolchain can build XS modules. A compatible Microsoft Visual C++ Redistributable is required on the target PC.
 
-OpenSSL's runtime DLLs are private to `Net::SSLeay` under its `auto\Net\SSLeay` directory. They are not placed in `bin` or added to the system `PATH`. OpenSSL headers and import libraries are used from `out/work/openssl-install` while building this package but are not shipped: future CPAN builds do not automatically discover a private SDK prefix, and Net::SSLeay also requires `openssl.exe` there. The ZIP does not include that executable or optional provider modules. A future CPAN module that links directly to OpenSSL needs an explicit native build setup and its own runtime DLL placement.
+OpenSSL's runtime DLLs are private to their XS consumers under `auto\Net\SSLeay`, `auto\DBD\Pg`, and `auto\DBD\mysql`. PostgreSQL's `libpq.dll` and its support DLLs are private to DBD::Pg; MySQL's `libmysql.dll` is private to DBD::mysql. These DLLs are not placed in `bin` or added to the system `PATH`. All three consumers receive copies of the same pinned OpenSSL build, because Windows can reuse an already loaded DLL with the same name. OpenSSL, PostgreSQL, and MySQL development files are used under `out/work/` while building this package but are not shipped: future CPAN builds do not automatically discover an arbitrary SDK prefix. The ZIP does not include database servers, `openssl.exe`, or optional OpenSSL provider modules.
 
-The CPAN source lock records exact archive URLs and SHA-256 hashes. The build downloads missing archives into `out/cpan-cache`, verifies cached and downloaded bytes, and can run without network access when that cache is complete. The host Perl still needs only core modules; installed CPAN modules are built with the newly built target Perl.
+The CPAN source lock records exact archive URLs and SHA-256 hashes. The native lock does the same for vendor database client archives. The build downloads missing archives into `out/cpan-cache` and `out/native-cache`, verifies cached and downloaded bytes, and can run without network access when those caches are complete. The host Perl still needs only core modules; installed CPAN modules are built with the newly built target Perl.
 
-The build script checks the pinned Perl and OpenSSL revisions, copies sources into `out/work/`, invokes upstream NMAKE, builds the locked CPAN modules, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl, OpenSSL, and bundled CPAN test targets as well; the package always runs its relocation and local HTTPS checks. If a CPAN module build fails after Perl and OpenSSL finish, `--target modules` retries that phase using the existing stage and OpenSSL work install; then `--target package` recreates the ZIP from the completed stage.
+The build script checks pinned submodule revisions, copies sources into `out/work/`, invokes upstream NMAKE, builds the locked CPAN modules, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl, OpenSSL, and selected bundled module test targets as well; the package always runs relocation, SQLite, template, YAML, and local HTTPS checks. If a CPAN module build fails after Perl and OpenSSL finish, `--target modules --resume NAME` retries from that locked distribution using the existing stage and OpenSSL work install; then `--target package` recreates the ZIP from the completed stage.
 
 The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
@@ -166,7 +170,11 @@ The MSI product version is exactly `5.44.0` for Perl `5.44.0`, including rebuilt
 
 ### Package scope
 
-The current `core`, `portable`, and `msi` targets use one package stage. In this project, core includes the requested networking and code quality modules, their dependencies, and OpenSSL. Additional profiles remain future work.
+The current `core`, `portable`, and `msi` targets use one package stage. In this project, core includes LWP, LWP::Protocol::https, IO::Socket::SSL, Net::SSLeay, Mozilla::CA, Perl::Tidy, Perl::Critic, DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla, Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl, Term::ReadLine::Gnu, and Term::ReadKey, with their locked dependencies and native client DLLs. Additional profiles remain future work.
+
+Windows Event Log integration through the optional Sys::Syslog backend is not bundled. That backend needs Win32::EventLog and registry registration, which would complicate current-user installs. Log::Log4perl's ordinary logger initialization works without it.
+
+The pinned `ack` 3.10.0 release has outstanding reports for [CVE-2026-49145 and CVE-2026-49147](https://github.com/beyondgrep/ack3/issues/408). Use care when running it in an untrusted project tree or displaying untrusted filenames until a corrected release is available and pinned here.
 
 ### Architecture and ABI
 
@@ -178,7 +186,7 @@ The project aims to document binary compatibility across Perl releases, architec
 
 Once release packages are available, download the appropriate MSI or portable ZIP from the repository's GitHub Releases page.
 
-The current MSI installs the same staged package as the ZIP. Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
+The current MSI installs the same staged package as the ZIP and requires Windows 11 or Windows Server 2025 (or newer). Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
 
 After installation, run Perl from the chosen install directory. For an all-users installation:
 

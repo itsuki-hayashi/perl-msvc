@@ -30,9 +30,14 @@ sub install_locked_modules {
     my $lock      = _read_lock($lock_file);
     my $work      = File::Spec->catdir( $arg{work}, 'cpan' );
     make_path( $work, $arg{cache} );
-    my $run = $arg{run};
+    my $run      = $arg{run};
+    my $resuming = defined $arg{resume};
 
     for my $entry ( @{ $lock->{distributions} } ) {
+        if ($resuming) {
+            next unless $entry->{name} eq $arg{resume};
+            $resuming = 0;
+        }
         my $archive = _cached_archive( $entry, \%arg );
         my $source  = _extract( $archive, $entry, $work );
         _prepare_source( $entry, $source );
@@ -50,11 +55,36 @@ sub install_locked_modules {
                 openssl_prefix => $arg{openssl_prefix},
             );
         }
+        elsif ( $entry->{native} ) {
+            require PerlMsvc::Build::Database;
+            my $kind   = $entry->{native};
+            my $prefix = $arg{native_prefixes}{$kind}
+                or croak "Missing $kind client for $entry->{name}";
+            my $options = PerlMsvc::Build::Database::dbd_build_options(
+                kind   => $kind,
+                prefix => $prefix,
+            );
+            local %ENV = ( %ENV, %{ $options->{env} } );
+            local $ENV{PATH}
+                = File::Spec->catdir( $prefix,              'bin' ) . ';'
+                . File::Spec->catdir( $prefix,              'lib' ) . ';'
+                . File::Spec->catdir( $arg{openssl_prefix}, 'bin' ) . ';'
+                . ( $ENV{PATH} // q{} );
+            _build_and_install( $entry, $source, \%arg, $run,
+                $options->{makefile_args} );
+            PerlMsvc::Build::Database::bundle_database_dlls(
+                kind           => $kind,
+                stage          => $arg{stage},
+                prefix         => $prefix,
+                openssl_prefix => $arg{openssl_prefix},
+            );
+        }
         else {
             _build_and_install( $entry, $source, \%arg, $run );
         }
         _copy_licenses( $entry, $source, $arg{stage} );
     }
+    croak "Unknown resume distribution $arg{resume}" if $resuming;
     _remove_install_metadata( $arg{stage} );
     my $license_dir = File::Spec->catdir( $arg{stage}, 'licenses', 'cpan' );
     make_path($license_dir);
@@ -90,25 +120,48 @@ sub _read_lock {
     my %seen;
 
     for my $entry ( @{ $lock->{distributions} } ) {
-        croak 'Invalid CPAN lock entry' unless ref $entry eq 'HASH';
-        for my $key (qw(name archive url sha256)) {
-            croak "Missing $key in CPAN lock" unless defined $entry->{$key};
-        }
+        _validate_lock_entry($entry);
         croak "Duplicate CPAN distribution $entry->{name}"
             if $seen{ $entry->{name} }++;
-        croak "Unsafe CPAN distribution name $entry->{name}"
-            unless $entry->{name} =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
-        croak "Invalid CPAN URL $entry->{url}"
-            unless $entry->{url} =~ m{\Ahttps://cpan\.metacpan\.org/}x;
-        croak "Invalid SHA-256 for $entry->{name}"
-            unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
-        croak "Unsafe archive name $entry->{archive}"
-            unless $entry->{archive}
-            =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\.(?:tar\.gz|tgz)\z/x;
-        croak "Archive name differs from URL for $entry->{name}"
-            unless $entry->{url} =~ m{/\Q$entry->{archive}\E\z}x;
     }
     return $lock;
+}
+
+sub _validate_lock_entry {
+    my ($entry) = @_;
+    croak 'Invalid CPAN lock entry' unless ref $entry eq 'HASH';
+    for my $key (qw(name archive url sha256)) {
+        croak "Missing $key in CPAN lock" unless defined $entry->{$key};
+    }
+    croak "Unsafe CPAN distribution name $entry->{name}"
+        unless $entry->{name} =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\z/x;
+    croak "Invalid CPAN URL $entry->{url}"
+        unless $entry->{url} =~ m{\Ahttps://cpan\.metacpan\.org/}x;
+    croak "Invalid SHA-256 for $entry->{name}"
+        unless $entry->{sha256} =~ /\A[0-9a-f]{64}\z/x;
+    croak "Unsafe archive name $entry->{archive}"
+        unless $entry->{archive}
+        =~ /\A[A-Za-z0-9][A-Za-z0-9_.+-]*\.(?:tar\.gz|tgz)\z/x;
+    croak "Archive name differs from URL for $entry->{name}"
+        unless $entry->{url} =~ m{/\Q$entry->{archive}\E\z}x;
+    _validate_makefile_args($entry) if exists $entry->{makefile_args};
+    if ( exists $entry->{native} ) {
+        croak "Unsupported native client for $entry->{name}"
+            unless $entry->{native} eq 'postgresql'
+            || $entry->{native} eq 'mysql';
+    }
+    return;
+}
+
+sub _validate_makefile_args {
+    my ($entry) = @_;
+    croak "Invalid Makefile.PL arguments for $entry->{name}"
+        unless ref $entry->{makefile_args} eq 'ARRAY';
+    for my $argument ( @{ $entry->{makefile_args} } ) {
+        croak "Invalid Makefile.PL argument for $entry->{name}"
+            if ref $argument || $argument =~ /[\r\n\x00]/x;
+    }
+    return;
 }
 
 sub _cached_archive {
@@ -212,12 +265,16 @@ sub _remove_owned_tree {
 }
 
 sub _build_and_install {
-    my ( $entry, $source, $arg, $run ) = @_;
+    my ( $entry, $source, $arg, $run, $extra_args ) = @_;
     my $perl       = $arg->{target_perl};
     my $target_bin = dirname($perl);
     local $ENV{PATH} = $target_bin . ';' . ( $ENV{PATH} // q{} );
     if ( -f File::Spec->catfile( $source, 'Makefile.PL' ) ) {
-        $run->( $source, $perl,   'Makefile.PL', 'INSTALLDIRS=site' );
+        $run->(
+            $source, $perl, 'Makefile.PL', 'INSTALLDIRS=site',
+            @{ $entry->{makefile_args} // [] },
+            @{ $extra_args // [] }
+        );
         $run->( $source, 'nmake', '/nologo' );
         $run->( $source, 'nmake', '/nologo', 'test' )
             if $arg->{test} && $entry->{test};

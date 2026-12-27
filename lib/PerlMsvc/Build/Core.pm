@@ -200,14 +200,19 @@ sub package_metadata {
         <<'README' );
 Perl MSVC portable ZIP (Perl 5.44.0, x64)
 
-Extract this directory anywhere on Windows and run bin\perl.exe directly.
+Extract this directory anywhere on Windows 11 or Windows Server 2025 (or
+newer) and run bin\perl.exe directly.
 The Microsoft Visual C++ Redistributable compatible with the build toolset is
 required on the target computer. Building XS modules requires an x64 MSVC
 Developer Command Prompt. CPAN modules install into this extracted tree.
-This package includes LWP, HTTPS support, Perl::Tidy, Perl::Critic, their
-dependencies, and OpenSSL 3.5.10. OpenSSL DLLs are private to Net::SSLeay.
-OpenSSL development files, the command line tool, and optional providers are
-not included. Perl development files support building compatible XS modules.
+This package includes LWP and HTTPS support; Perl::Tidy and Perl::Critic;
+DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla,
+Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl,
+Term::ReadLine::Gnu, and Term::ReadKey; and their locked dependencies.
+OpenSSL 3.5.10, PostgreSQL, and MySQL client DLLs are private to the XS
+modules that use them. Database servers and native development files are not
+included. Perl development files support building compatible XS modules.
+Windows Event Log integration through Sys::Syslog is not bundled.
 
 Perl source: https://github.com/Perl/perl5 tag v5.44.0
 OpenSSL source: https://github.com/openssl/openssl tag openssl-3.5.10

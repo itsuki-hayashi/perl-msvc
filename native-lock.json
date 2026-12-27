@@ -1,0 +1,24 @@
+{
+   "clients" : [
+      {
+         "archive" : "postgresql-19.0-4-windows-x64-binaries.zip",
+         "architecture" : "x64",
+         "id" : "postgresql",
+         "provider" : "EnterpriseDB PostgreSQL 19.0 Windows binaries",
+         "root" : "pgsql",
+         "sha256" : "f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80",
+         "url" : "https://get.enterprisedb.com/postgresql/postgresql-19.0-4-windows-x64-binaries.zip",
+         "version" : "19.0-4"
+      },
+      {
+         "archive" : "mysql-8.4.13.1-winx64.zip",
+         "architecture" : "x64",
+         "id" : "mysql",
+         "provider" : "Oracle MySQL Community Server 8.4 LTS Windows ZIP",
+         "root" : "mysql-8.4.13.1-winx64",
+         "sha256" : "b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382",
+         "url" : "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.zip",
+         "version" : "8.4.13.1"
+      }
+   ]
+}

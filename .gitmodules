@@ -10,3 +10,6 @@
 [submodule "upstream/perl-dist-strawberry"]
 	path = upstream/perl-dist-strawberry
 	url = https://github.com/StrawberryPerl/Perl-Dist-Strawberry.git
+[submodule "upstream/term-readline-gnu-win"]
+	path = upstream/term-readline-gnu-win
+	url = https://github.com/itsuki-hayashi/perl-term-readline-gnu-win
