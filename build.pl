@@ -72,10 +72,13 @@ sub build_bundled_modules {
     my ($reuse_openssl) = @_;
     require PerlMsvc::Build::OpenSSL;
     require PerlMsvc::Build::Database;
+    require PerlMsvc::Build::Expat;
+    require PerlMsvc::Build::FFI;
     require PerlMsvc::Build::CPAN;
     require PerlMsvc::Build::ReadLine;
     my $openssl_prefix
         = File::Spec->catdir( $out, 'work', 'openssl-install' );
+
     if ($reuse_openssl) {
         my $crypto = File::Spec->catfile( $openssl_prefix, 'bin',
             'libcrypto-3-x64.dll' );
@@ -99,6 +102,18 @@ sub build_bundled_modules {
         stage          => $stage,
         openssl_prefix => $openssl_prefix,
         run            => \&run_in,
+    );
+    $client_prefixes->{expat} = PerlMsvc::Build::Expat::prepare_expat(
+        root  => $root,
+        out   => $out,
+        stage => $stage,
+        run   => \&run_in,
+    );
+    $client_prefixes->{libffi} = PerlMsvc::Build::FFI::prepare_libffi(
+        root  => $root,
+        out   => $out,
+        stage => $stage,
+        run   => \&run_in,
     );
     PerlMsvc::Build::CPAN::install_locked_modules(
         root            => $root,

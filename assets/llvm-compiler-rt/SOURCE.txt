@@ -1,0 +1,3 @@
+LLVM compiler-rt license for the clang_rt.builtins-x86_64.lib linked into PDL.
+Source: https://raw.githubusercontent.com/llvm/llvm-project/e9846648fd6183ee6d8cbdb4502213fcf902a211/compiler-rt/LICENSE.TXT
+SHA-256: 1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d

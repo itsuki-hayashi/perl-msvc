@@ -20,5 +20,25 @@
          "url" : "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.zip",
          "version" : "8.4.13.1"
       }
+   ],
+   "libraries" : [
+      {
+         "archive" : "libffi-3.8.3-x86-64bit-msvc-binaries.zip",
+         "architecture" : "x64",
+         "id" : "libffi",
+         "provider" : "libffi official MSVC x64 binaries",
+         "sha256" : "c9a38225b1a217dc03ff553ae89c040049828740d68428bc092683e978aaf1ec",
+         "url" : "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3-x86-64bit-msvc-binaries.zip",
+         "version" : "3.8.3"
+      },
+      {
+         "archive" : "expat-win64bin-2.11.0.zip",
+         "architecture" : "x64",
+         "id" : "expat",
+         "provider" : "libexpat official Windows x64 binaries",
+         "sha256" : "7c956286285345a740fa4d3e0bd1889d40938732617dc9f34218c13f85ccd077",
+         "url" : "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-win64bin-2.11.0.zip",
+         "version" : "2.11.0"
+      }
    ]
 }

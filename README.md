@@ -59,7 +59,7 @@ perl-msvc/
 ├── t/                   # HTTPS verification and test certificates
 ├── out/                 # Generated files and CPAN archive cache (not tracked)
 ├── cpan-lock.json       # Exact CPAN archives and SHA-256 hashes
-├── native-lock.json     # Exact database client archives and SHA-256 hashes
+├── native-lock.json     # Exact native library archives and SHA-256 hashes
 ├── build.pl             # Perl build entry point
 ├── .gitmodules
 ├── vcpkg.json
@@ -71,7 +71,7 @@ perl-msvc/
 
 Perl itself and selected native libraries are maintained as Git submodules under `upstream/`. The superproject pins each submodule to an exact commit.
 
-The core distribution builds the pinned OpenSSL 3.5.10 source as shared MSVC libraries. PostgreSQL and MySQL client development and runtime files come from exact, hash-verified x64 vendor archives recorded in `native-lock.json`. The patched Term::ReadLine::Gnu source is pinned as a submodule and builds its vendored GNU Readline with MSVC.
+The core distribution builds the pinned OpenSSL 3.5.10 source as shared MSVC libraries. PostgreSQL and MySQL client libraries, libffi 3.8.3, and Expat 2.11.0 come from exact, hash-verified x64 archives recorded in `native-lock.json`. The patched Term::ReadLine::Gnu source is pinned as a submodule and builds its vendored GNU Readline with MSVC.
 
 Downstream modifications are maintained separately in `patches/` rather than committed to upstream submodule working trees. Builds operate on prepared source copies.
 
@@ -85,6 +85,7 @@ The intended development environment consists of:
 
 - Windows 11 or Windows Server 2025 with a supported Microsoft C++ toolchain.
 - Visual Studio 2026 or Visual Studio Build Tools 2026 with the v145 x64 toolset and Desktop development with C++ workload, required by the pinned Term::ReadLine::Gnu fork.
+- The x64 `clang-cl` LLVM toolset from Visual Studio 2026, required to compile PDL 2.106's C99 complex code.
 - An appropriate Windows SDK.
 - An existing, working Perl installation with its full set of core modules, available on `PATH`.
 - Git.
@@ -158,11 +159,11 @@ Generated artifacts are staged under `out/`, keeping tracked sources and submodu
 
 The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory on Windows 11 or Windows Server 2025 and run `bin\perl.exe` directly. The bundled GNU Readline backend requires those Windows versions. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed into `bin`. The ZIP contains Perl core and the networking, database, application, and development modules listed in the package scope below, with their locked dependencies. It also contains Perl headers and its import library, so a user with a compatible x64 MSVC toolchain can build XS modules. A compatible Microsoft Visual C++ Redistributable is required on the target PC.
 
-OpenSSL's runtime DLLs are private to their XS consumers under `auto\Net\SSLeay`, `auto\DBD\Pg`, and `auto\DBD\mysql`. PostgreSQL's `libpq.dll` and its support DLLs are private to DBD::Pg; MySQL's `libmysql.dll` is private to DBD::mysql. These DLLs are not placed in `bin` or added to the system `PATH`. All three consumers receive copies of the same pinned OpenSSL build, because Windows can reuse an already loaded DLL with the same name. OpenSSL, PostgreSQL, and MySQL development files are used under `out/work/` while building this package but are not shipped: future CPAN builds do not automatically discover an arbitrary SDK prefix. The ZIP does not include database servers, `openssl.exe`, or optional OpenSSL provider modules.
+OpenSSL's runtime DLLs are private to their XS consumers under `auto\Net\SSLeay`, `auto\DBD\Pg`, and `auto\DBD\mysql`. PostgreSQL's `libpq.dll` and its support DLLs are private to DBD::Pg; MySQL's `libmysql.dll` is private to DBD::mysql. The pinned `libffi-8.dll` is placed beside `FFI::Platypus`'s XS DLL under `auto\FFI\Platypus`; `libexpat.dll` is placed beside `XML::Parser::Expat`'s XS DLL under `auto\XML\Parser\Expat`. These DLLs are not placed in `bin` or added to the system `PATH`. All three OpenSSL consumers receive copies of the same pinned build, because Windows can reuse an already loaded DLL with the same name. OpenSSL, database client, libffi, and Expat development files are used under `out/work/` while building this package but are not shipped: future CPAN builds do not automatically discover an arbitrary SDK prefix. The ZIP does not include database servers, `openssl.exe`, or optional OpenSSL provider modules.
 
-The CPAN source lock records exact archive URLs and SHA-256 hashes. The native lock does the same for vendor database client archives. The build downloads missing archives into `out/cpan-cache` and `out/native-cache`, verifies cached and downloaded bytes, and can run without network access when those caches are complete. The host Perl still needs only core modules; installed CPAN modules are built with the newly built target Perl.
+The CPAN source lock records exact archive URLs and SHA-256 hashes. The native lock does the same for database client, libffi, and Expat archives. The build downloads missing archives into `out/cpan-cache` and `out/native-cache`, verifies cached and downloaded bytes, and can run without network access when those caches are complete. The host Perl still needs only core modules; installed CPAN modules are built with the newly built target Perl.
 
-The build script checks pinned submodule revisions, copies sources into `out/work/`, invokes upstream NMAKE, builds the locked CPAN modules, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl, OpenSSL, and selected bundled module test targets as well; the package always runs relocation, SQLite, template, YAML, and local HTTPS checks. If a CPAN module build fails after Perl and OpenSSL finish, `--target modules --resume NAME` retries from that locked distribution using the existing stage and OpenSSL work install; then `--target package` recreates the ZIP from the completed stage.
+The build script checks pinned submodule revisions, copies sources into `out/work/`, invokes upstream NMAKE, builds the locked CPAN modules, and verifies the staged distribution after relocation. The PDL 2.106 build uses Visual Studio's x64 `clang-cl` with a compatibility header and the static Clang builtins library for complex operations; other module builds use `cl.exe`. Pass `--test` to run the upstream Perl, OpenSSL, and selected bundled module test targets as well; the package always runs relocation, SQLite, template, YAML, and local HTTPS checks. If a CPAN module build fails after Perl and OpenSSL finish, `--target modules --resume NAME` retries from that locked distribution using the existing stage and OpenSSL work install; then `--target package` recreates the ZIP from the completed stage.
 
 The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
@@ -170,7 +171,9 @@ The MSI product version is exactly `5.44.0` for Perl `5.44.0`, including rebuilt
 
 ### Package scope
 
-The current `core`, `portable`, and `msi` targets use one package stage. In this project, core includes LWP, LWP::Protocol::https, IO::Socket::SSL, Net::SSLeay, Mozilla::CA, Perl::Tidy, Perl::Critic, DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla, Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl, Term::ReadLine::Gnu, and Term::ReadKey, with their locked dependencies and native client DLLs. Additional profiles remain future work.
+The current `core`, `portable`, and `msi` targets use one package stage. In this project, core includes LWP, LWP::Protocol::https, IO::Socket::SSL, Net::SSLeay, Mozilla::CA, Perl::Tidy, Perl::Critic, DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla, Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl, Term::ReadLine::Gnu, and Term::ReadKey. It also includes Test::Simple, Devel::NYTProf, AnyEvent, Dancer2, Type::Tiny, Test2::Suite, Mojolicious, Plack, CHI, Redis, Email::Sender, JSON::XS, Minion, Rex, POE, PDL, Catalyst, Getopt::Long, IO::Async, Future, and FFI::Platypus, with their pinned dependencies and native client DLLs. Test::Simple, Test2::Suite, and Getopt::Long are already supplied by Perl 5.44; Type::Tiny was present in the previous pinned dependency set. Additional profiles remain future work.
+
+Starman is omitted from the Windows bundle because [upstream states that it does not support Win32](https://metacpan.org/pod/Starman).
 
 Windows Event Log integration through the optional Sys::Syslog backend is not bundled. That backend needs Win32::EventLog and registry registration, which would complicate current-user installs. Log::Log4perl's ordinary logger initialization works without it.
 
@@ -181,6 +184,8 @@ The pinned `ack` 3.10.0 release has outstanding reports for [CVE-2026-49145 and 
 The initial target is x64 Windows with dynamic MSVC runtime linkage. ARM64, x86, debug builds, and static embedding require separate validation before they can be advertised as supported.
 
 The project aims to document binary compatibility across Perl releases, architecture, MSVC toolset, CRT linkage, interpreter configuration, and debug/release variants. XS extensions must be rebuilt whenever an incompatible ABI changes.
+
+PDL 2.106 generates C99 complex types that `cl.exe` cannot compile. New PDL XS extensions that include PDL's complex headers need the x64 `clang-cl` toolset, the package's `site/lib/PDL/Core/pdl-msvc-complex.h` supplied as a forced include (`/FI`), and `clang_rt.builtins-x86_64.lib` from the installed LLVM toolset on the link line. The Clang builtins library is linked statically and does not add a Clang runtime DLL to the package. Regular XS extensions continue to use the target Perl's MSVC configuration.
 
 ## Installing Perl
 

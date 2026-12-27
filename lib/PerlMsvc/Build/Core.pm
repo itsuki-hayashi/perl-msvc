@@ -208,10 +208,19 @@ Developer Command Prompt. CPAN modules install into this extracted tree.
 This package includes LWP and HTTPS support; Perl::Tidy and Perl::Critic;
 DBIx::Class, Moose, Template::Toolkit, App::Ack, App::cpanminus, Dist::Zilla,
 Carton, DBD::SQLite, DBD::Pg, DBD::mysql, YAML, Log::Log4perl,
-Term::ReadLine::Gnu, and Term::ReadKey; and their locked dependencies.
-OpenSSL 3.5.10, PostgreSQL, and MySQL client DLLs are private to the XS
-modules that use them. Database servers and native development files are not
-included. Perl development files support building compatible XS modules.
+Term::ReadLine::Gnu, Term::ReadKey, Test::Simple, Devel::NYTProf, AnyEvent,
+Dancer2, Type::Tiny, Test2::Suite, Mojolicious, Plack, CHI, Redis,
+Email::Sender, JSON::XS, Minion, Rex, POE, PDL, Catalyst, Getopt::Long,
+IO::Async, Future, and FFI::Platypus; and their locked dependencies.
+Starman is not included because it does not support native Windows.
+OpenSSL 3.5.10, PostgreSQL and MySQL client libraries, libffi 3.8.3, and
+Expat 2.11.0 have runtime DLLs private to their XS consumers. They are not
+added to bin or the system PATH. Database servers and native development
+files are not included. Perl development files support building compatible
+XS modules.
+PDL XS extensions additionally need Visual Studio's x64 clang-cl, the
+site\lib\PDL\Core\pdl-msvc-complex.h compatibility header forced into the
+compile, and clang_rt.builtins-x86_64.lib on the link line.
 Windows Event Log integration through Sys::Syslog is not bundled.
 
 Perl source: https://github.com/Perl/perl5 tag v5.44.0

@@ -40,7 +40,7 @@ sub install_locked_modules {
         }
         my $archive = _cached_archive( $entry, \%arg );
         my $source  = _extract( $archive, $entry, $work );
-        _prepare_source( $entry, $source );
+        _prepare_source( $entry, $source, $arg{root} );
         print "CPAN: $entry->{name}\n";
         if ( $entry->{name} =~ /\ANet-SSLeay-/x ) {
             croak 'OpenSSL prefix required for Net::SSLeay'
@@ -56,27 +56,17 @@ sub install_locked_modules {
             );
         }
         elsif ( $entry->{native} ) {
-            require PerlMsvc::Build::Database;
-            my $kind   = $entry->{native};
-            my $prefix = $arg{native_prefixes}{$kind}
-                or croak "Missing $kind client for $entry->{name}";
-            my $options = PerlMsvc::Build::Database::dbd_build_options(
-                kind   => $kind,
-                prefix => $prefix,
-            );
+            _build_native_entry( $entry, $source, \%arg, $run );
+        }
+        elsif ( $entry->{name} eq 'PDL-2.106' ) {
+            require PerlMsvc::Build::PDL;
+            my $options = PerlMsvc::Build::PDL::build_options();
             local %ENV = ( %ENV, %{ $options->{env} } );
-            local $ENV{PATH}
-                = File::Spec->catdir( $prefix,              'bin' ) . ';'
-                . File::Spec->catdir( $prefix,              'lib' ) . ';'
-                . File::Spec->catdir( $arg{openssl_prefix}, 'bin' ) . ';'
-                . ( $ENV{PATH} // q{} );
             _build_and_install( $entry, $source, \%arg, $run,
                 $options->{makefile_args} );
-            PerlMsvc::Build::Database::bundle_database_dlls(
-                kind           => $kind,
-                stage          => $arg{stage},
-                prefix         => $prefix,
-                openssl_prefix => $arg{openssl_prefix},
+            PerlMsvc::Build::PDL::bundle_support(
+                root  => $arg{root},
+                stage => $arg{stage},
             );
         }
         else {
@@ -93,8 +83,64 @@ sub install_locked_modules {
     return;
 }
 
+sub _build_native_entry {
+    my ( $entry, $source, $arg, $run ) = @_;
+    my $kind   = $entry->{native};
+    my $prefix = $arg->{native_prefixes}{$kind}
+        or croak "Missing $kind native prefix for $entry->{name}";
+    my ( $options, $bundle );
+    if ( $kind eq 'expat' ) {
+        require PerlMsvc::Build::Expat;
+        $options = PerlMsvc::Build::Expat::build_options( prefix => $prefix );
+        $bundle  = sub {
+            PerlMsvc::Build::Expat::bundle_dll(
+                stage  => $arg->{stage},
+                prefix => $prefix
+            );
+        };
+    }
+    elsif ( $kind eq 'libffi' ) {
+        require PerlMsvc::Build::FFI;
+        $options = PerlMsvc::Build::FFI::build_options( prefix => $prefix );
+        $bundle  = sub {
+            PerlMsvc::Build::FFI::bundle_dll(
+                stage  => $arg->{stage},
+                prefix => $prefix
+            );
+        };
+    }
+    else {
+        require PerlMsvc::Build::Database;
+        $options = PerlMsvc::Build::Database::dbd_build_options(
+            kind   => $kind,
+            prefix => $prefix
+        );
+        $bundle = sub {
+            PerlMsvc::Build::Database::bundle_database_dlls(
+                kind           => $kind,
+                stage          => $arg->{stage},
+                prefix         => $prefix,
+                openssl_prefix => $arg->{openssl_prefix},
+            );
+        };
+    }
+    local %ENV = ( %ENV, %{ $options->{env} } );
+    for my $name ( @{ $options->{unset_env} // [] } ) {
+        delete $ENV{$name};
+    }
+    local $ENV{PATH}
+        = File::Spec->catdir( $prefix,                'bin' ) . ';'
+        . File::Spec->catdir( $prefix,                'lib' ) . ';'
+        . File::Spec->catdir( $arg->{openssl_prefix}, 'bin' ) . ';'
+        . ( $ENV{PATH} // q{} );
+    _build_and_install( $entry, $source, $arg, $run,
+        $options->{makefile_args} );
+    $bundle->();
+    return;
+}
+
 sub _prepare_source {
-    my ( $entry, $source ) = @_;
+    my ( $entry, $source, $root ) = @_;
     if ( $entry->{name} eq 'Module-Pluggable-6.4' ) {
 
         # NMAKE passes the unquoted slash path as a directory to perl.exe.
@@ -102,6 +148,13 @@ sub _prepare_source {
             File::Spec->catfile( $source, 'Makefile.PL' ),
             '$(PERL) installscripts/remove_stale_core_copies.pl',
             '$(PERL) "installscripts/remove_stale_core_copies.pl"'
+        );
+    }
+    elsif ( $entry->{name} eq 'PDL-2.106' ) {
+        require PerlMsvc::Build::PDL;
+        PerlMsvc::Build::PDL::prepare_source(
+            root   => $root,
+            source => $source,
         );
     }
     return;
@@ -148,7 +201,9 @@ sub _validate_lock_entry {
     if ( exists $entry->{native} ) {
         croak "Unsupported native client for $entry->{name}"
             unless $entry->{native} eq 'postgresql'
-            || $entry->{native} eq 'mysql';
+            || $entry->{native} eq 'mysql'
+            || $entry->{native} eq 'expat'
+            || $entry->{native} eq 'libffi';
     }
     return;
 }

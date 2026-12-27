@@ -39,6 +39,14 @@ sub verify_stage {
         my $path = File::Spec->catfile( dirname( $xs[0] ), $name );
         die "Missing private OpenSSL DLL: $path\n" unless -s $path;
     }
+    for my $name (
+        'site/lib/PDL/Core/pdl-msvc-complex.h',
+        'licenses/native/llvm-compiler-rt/LICENSE.TXT'
+        )
+    {
+        my $path = File::Spec->catfile( $prefix, split m{/}x, $name );
+        die "Missing PDL support file: $path\n" unless -s $path;
+    }
     verify_bundled_modules( $prefix, $output );
     verify_https( File::Spec->catfile( $prefix, 'bin', 'perl.exe' ),
         $output );
@@ -195,6 +203,10 @@ use RelocProbe;
 die "XS probe failed\n" unless RelocProbe::answer() == 42;
 die "OpenSSL loaded at startup\n"
     if defined RelocProbe::loaded_dll_path('libcrypto-3-x64.dll');
+die "libffi loaded at startup\n"
+    if defined RelocProbe::loaded_dll_path('libffi-8.dll');
+die "Expat loaded at startup\n"
+    if defined RelocProbe::loaded_dll_path('libexpat.dll');
 my $order = shift(@ARGV) // 'net-first';
 if ($order eq 'database-first') {
     require DBD::Pg;
@@ -206,6 +218,8 @@ else {
     require DBD::Pg;
     require DBD::mysql;
 }
+require FFI::Platypus;
+require XML::Parser::Expat;
 my $root = $^X;
 $root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
 $root =~ tr{\\}{/};
@@ -214,6 +228,8 @@ for my $entry (
     [ 'libintl-8.dll', 'auto/DBD/Pg' ],
     [ 'libiconv-2.dll', 'auto/DBD/Pg' ],
     [ 'libmysql.dll', 'auto/DBD/mysql' ],
+    [ 'libffi-8.dll', 'auto/FFI/Platypus' ],
+    [ 'libexpat.dll', 'auto/XML/Parser/Expat' ],
 ) {
     my ( $name, $folder ) = @{$entry};
     my $path = RelocProbe::loaded_dll_path($name);
@@ -236,7 +252,7 @@ PERL
     make_path($conflict);
 
     for my $name (
-        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll)
+        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll libffi-8.dll libexpat.dll)
         )
     {
         write_file( File::Spec->catfile( $conflict, $name ), q{} );
