@@ -7,6 +7,11 @@ on:
         description: 'New release tag, for example v5.44.0 or v5.44.0-r1'
         required: true
         type: string
+      run_tests:
+        description: 'Run Perl core, OpenSSL, and enabled CPAN module tests before publishing'
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -79,10 +84,14 @@ jobs:
 
       - name: Build and verify ZIP and MSI
         shell: cmd
+        env:
+          RUN_TESTS: ${{ inputs.run_tests }}
         run: |
           call "%VS_ROOT%\VC\Auxiliary\Build\vcvars64.bat"
           if errorlevel 1 exit /b 1
-          perl build.pl --target portable --arch x64
+          set "TEST_OPTION="
+          if /I "%RUN_TESTS%"=="true" set "TEST_OPTION=--test"
+          perl build.pl --target portable --arch x64 %TEST_OPTION%
           if errorlevel 1 exit /b 1
           perl build.pl --target msi --arch x64
           if errorlevel 1 exit /b 1
