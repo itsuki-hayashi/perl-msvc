@@ -78,6 +78,7 @@ sub prepare_portable_sources {
         'lib', 'ExtUtils', 'PL2Bat.pm' );
 
     # Portable::Dist chooses Perl next to the launcher, then in ../../bin.
+    # Fall back to PATH when running the generated launchers in a test tree.
     # Change the generator before NMAKE creates the core batch files; the
     # installed module will also generate portable CPAN launchers later.
     replace_once(
@@ -87,7 +88,20 @@ sub prepare_portable_sources {
             . AT_SIGN
             . q{if exist "%~dp0perl.exe" ("%~dp0perl.exe" }
             . DOLLAR_SIGN
-            . q<opts{otherargs}) else ("%~dp0..>
+            . q<opts{otherargs}) else (if exist "%~dp0..>
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{..}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{bin}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . q{perl.exe" ("%~dp0..}
             . BACKSLASH
             . BACKSLASH
             . BACKSLASH
@@ -102,7 +116,9 @@ sub prepare_portable_sources {
             . BACKSLASH
             . q{perl.exe" }
             . DOLLAR_SIGN
-            . q<opts{otherargs})>
+            . q<opts{otherargs}) else (perl >
+            . DOLLAR_SIGN
+            . q<opts{otherargs}))>
     );
     replace_once(
         $pl2bat,
@@ -111,7 +127,20 @@ sub prepare_portable_sources {
             . AT_SIGN
             . q{if exist "%~dp0perl.exe" ("%~dp0perl.exe" }
             . DOLLAR_SIGN
-            . q<opts{ntargs}) else ("%~dp0..>
+            . q<opts{ntargs}) else (if exist "%~dp0..>
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{..}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH . q{bin}
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . BACKSLASH
+            . q{perl.exe" ("%~dp0..}
             . BACKSLASH
             . BACKSLASH
             . BACKSLASH
@@ -126,7 +155,9 @@ sub prepare_portable_sources {
             . BACKSLASH
             . q{perl.exe" }
             . DOLLAR_SIGN
-            . q<opts{ntargs})>
+            . q<opts{ntargs}) else (perl >
+            . DOLLAR_SIGN
+            . q<opts{ntargs}))>
     );
     replace_once(
         $pl2bat,
@@ -217,6 +248,26 @@ sub prepare_portable_sources {
             . BACKSLASH . q{n/, }
             . DOLLAR_SIGN
             . q{perl_V;}
+    );
+
+    # perlbug wraps a long Windows PATH across multiple report lines. The
+    # upstream test recognizes PATH= but not its continuation lines.
+    my $perlbug = File::Spec->catfile( $tree, 'lib', 'perlbug.t' );
+    my $path_check
+        = q{and !/(?:}
+        . DOLLAR_SIGN . q{B|^}
+        . BACKSLASH . q{s*}
+        . BACKSLASH
+        . q{S*PATH=)/};
+    replace_once(
+        $perlbug,
+        $path_check . q{;},
+        $path_check
+            . q{ and index(}
+            . DOLLAR_SIGN
+            . q{ENV{PATH} // '', }
+            . DOLLAR_SIGN
+            . q{_) < 0;}
     );
 
     # Core utilities and podlators both generate shell fallbacks from .PL.
@@ -335,9 +386,15 @@ END_HELPER
         if ( !( $count == 1 ) ) {
             die "Cannot patch config_sh in $heavy\n";
         }
-        $heavy_body
-            =~ s/return[ ]map[ ][{][ ]chomp;[ ][$]_[ ][}][ ]grep/return map { chomp; Config::_perl_msvc_relocate([$]_) } grep/xms
-            or croak "Cannot patch config_re in $heavy\n";
+        my $old_re = q<return map { chomp; > . DOLLAR_SIGN . q<_ } grep>;
+        my $new_re
+            = q<return map { chomp; Config::_perl_msvc_relocate(>
+            . DOLLAR_SIGN
+            . q<_) } grep>;
+        my $re_count = ( $heavy_body =~ s/\Q$old_re\E/$new_re/xms );
+        if ( !( $re_count == 1 ) ) {
+            croak "Cannot patch config_re in $heavy\n";
+        }
         chmod WRITABLE_FILE_MODE, $heavy
             or croak "Cannot make $heavy writable: $OS_ERROR";
         write_file( $heavy, $heavy_body );
