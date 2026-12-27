@@ -232,7 +232,7 @@ The additional four GUI distributions are listed in gui-target.json.
 These distributions are bundled by default in this package. CPAN modules are
 installed in site and are available through Perl's default module search path.
 Prima, Tk, Tcl::Tk, and Win32::GUI need an interactive Windows desktop to
-create windows. Tcl::Tk uses the bundled Tcl/Tk 8.6.19 runtime in bin and lib.
+create windows. Tcl::Tk uses the bundled Tcl/Tk 9.1.0 runtime in bin and lib.
 Prima has GIF support, and Tk has PNG and JPEG support. The optional old
 Win32::GUI Grid extension is not built with this MSVC toolchain.
 The same staged content is used for the portable ZIP and the MSI installer.

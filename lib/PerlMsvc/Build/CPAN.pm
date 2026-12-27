@@ -68,11 +68,11 @@ my %EXTERNAL_NATIVE = (
         prepare => \&PerlMsvc::Build::PrimaNative::prepare_for_entry,
         bundle  => \&PerlMsvc::Build::PrimaNative::bundle_for_entry,
     },
-    'tcl86' => {
+    'tcl91' => {
         prepare => \&PerlMsvc::Build::TclNative::prepare_for_entry,
         bundle  => \&PerlMsvc::Build::TclNative::bundle_for_entry,
     },
-    'tk86' => {
+    'tk91' => {
         prepare => \&PerlMsvc::Build::TclNative::prepare_for_entry,
         bundle  => \&PerlMsvc::Build::TclNative::bundle_for_entry,
     },
@@ -698,6 +698,15 @@ sub _prepare_gui_source {
             File::Spec->catfile( $source, 'Makefile.PL' ),
             'my $tclcfg = `$tclsh tclcfg.tcl`;',
             'my $tclcfg = `"$tclsh" tclcfg.tcl`;'
+        );
+    }
+    if ( $entry->{name} eq 'Tcl-Tk-1.53' ) {
+        replace_once(
+            File::Spec->catfile(
+                $source, 'lib', 'Tcl', 'Fallback', 'widget.pm'
+            ),
+            "package require Tk 8.4\npackage require snit\n",
+            "package require Tk\npackage require snit\n"
         );
     }
     if ( $entry->{name} eq 'Tk-804.036' ) {

@@ -86,14 +86,68 @@ sub check_tk {
 }
 
 sub check_tcl_tk {
+    my $conflict = tempdir( CLEANUP => 1 );
+    my $fake     = File::Spec->catfile( $conflict, 'tcl9tk91.dll' );
+    open my $out, '>', $fake or die "Cannot create $fake: $!\n";
+    close $out or die "Cannot close $fake: $!\n";
+    local $ENV{PATH} = $conflict . ';' . $ENV{PATH};
     require Tcl::Tk;
     my $interpreter = Tcl::Tk->new();
     my $window      = $interpreter->mainwindow();
+    my $tcl_version = $interpreter->Eval('info patchlevel');
+    my $tk_version  = $interpreter->Eval('package provide Tk');
+    die "Tcl::Tk loaded Tcl $tcl_version and Tk $tk_version, expected 9.1.0\n"
+        unless $tcl_version eq '9.1.0' && $tk_version eq '9.1.0';
     $window->withdraw();
     my $label = $window->Label( -text => 'Perl MSVC Tcl::Tk probe' );
     $label->pack();
     $interpreter->call( 'update', 'idletasks' );
     $window->destroy();
+    check_tcl_tk_focus();
+    return;
+}
+
+sub check_tcl_tk_focus {
+    my $tclsh = File::Spec->catfile( dirname($^X), 'tclsh91.exe' );
+    die "Missing bundled Tcl shell $tclsh\n" unless -s $tclsh;
+    my $directory = tempdir( CLEANUP => 1 );
+    my $script    = File::Spec->catfile( $directory, 'tk-focus.tcl' );
+    my $source    = <<'TCL';
+package require Tk 9.1.0
+wm withdraw .
+toplevel .t
+wm withdraw .t
+update
+for {set attempt 0} {$attempt < 3 && [focus] ne ""} {incr attempt} {
+    destroy .t
+    toplevel .t
+    wm withdraw .t
+    update
+}
+if {[focus] ne ""} {
+    puts stderr "Tk focus regression precondition was unavailable"
+    exit 3
+}
+event generate .t <Enter> -focus 1 -detail NotifyAncestor -when now
+if {[focus] ne ".t"} {
+    puts stderr "Tk did not acquire implicit focus"
+    exit 4
+}
+event generate .t <Leave> -focus 1 -detail NotifyAncestor -when now
+if {[focus] ne ""} {
+    puts stderr "Tk did not release implicit focus"
+    exit 5
+}
+exit 0
+TCL
+    open my $out, '>', $script or die "Cannot write $script: $!\n";
+    print {$out} $source or die "Cannot write $script: $!\n";
+    close $out           or die "Cannot close $script: $!\n";
+    my $status = system {$tclsh} $tclsh, $script;
+    die "Cannot start Tk focus regression: $!\n" if $status == -1;
+    die "Tk focus regression failed with status $status\n"
+        if $status != 0;
+    print "Tcl::Tk focus regression passed\n";
     return;
 }
 

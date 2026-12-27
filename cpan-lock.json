@@ -6129,7 +6129,7 @@
             "perl_5"
          ],
          "name" : "Tcl-1.54",
-         "native" : "tcl86",
+         "native" : "tcl91",
          "sha256" : "7c17d53d788de30f124975ec56c9a3a4958986c191075d6ba39a27565e432661",
          "test" : false,
          "url" : "https://cpan.metacpan.org/authors/id/V/VK/VKON/Tcl-1.54.tar.gz",
@@ -6141,7 +6141,7 @@
             "perl_5"
          ],
          "name" : "Tcl-Tk-1.53",
-         "native" : "tk86",
+         "native" : "tk91",
          "sha256" : "26252998e63a7e68dc18b799dcb7fb02fc0f2a61a54f6705e0a522084855e9fb",
          "test" : false,
          "url" : "https://cpan.metacpan.org/authors/id/V/VK/VKON/Tcl-Tk-1.53.tar.gz",

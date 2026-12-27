@@ -155,22 +155,22 @@
          "version" : "6.1.3"
       },
       {
-         "archive" : "tcl-core-8.6.19-0bac793.tar.gz",
+         "archive" : "tcl-core-9.1.0-8cd2141.tar.gz",
          "architecture" : "x64",
-         "id" : "tcl86",
-         "provider" : "Tcl official core-8-6-19 source tag, commit 0bac793f7e9b27b48fe873d84693618f37228bd5",
-         "sha256" : "92084bce1edb88c83e98218c0541765ea4c24a621cbe426bd7b8f87aa5ca886f",
-         "url" : "https://codeload.github.com/tcltk/tcl/tar.gz/0bac793f7e9b27b48fe873d84693618f37228bd5",
-         "version" : "8.6.19"
+         "id" : "tcl91",
+         "provider" : "Tcl official core-9-1-0 source tag mirror, commit 8cd214142108c3620d23a5bda1d928ddb0e4e7b8",
+         "sha256" : "b7b79651d79f19daa1f54108969964a54b680a6d197a4a7b9c959cda7681524d",
+         "url" : "https://codeload.github.com/tcltk/tcl/tar.gz/8cd214142108c3620d23a5bda1d928ddb0e4e7b8",
+         "version" : "9.1.0"
       },
       {
-         "archive" : "tk-core-8.6.19-fc02448.tar.gz",
+         "archive" : "tk-core-9.1.0-3f45110.tar.gz",
          "architecture" : "x64",
-         "id" : "tk86",
-         "provider" : "Tk official core-8-6-19 source tag, commit fc0244822ecd5c60dca4418549ac61f987ad811a",
-         "sha256" : "58e9f28a8c5f3ee50f7e969beb9e4f68fbf9c14e6df382d9ad104d43efd0c9ba",
-         "url" : "https://codeload.github.com/tcltk/tk/tar.gz/fc0244822ecd5c60dca4418549ac61f987ad811a",
-         "version" : "8.6.19"
+         "id" : "tk91",
+         "provider" : "Tk official core-9-1-0 source tag mirror, commit 3f45110c0a568b70f2ebd5412f215e87d199bc7d",
+         "sha256" : "83cf78a6891484e9fadf0d5eeb5284c17d350fc0f65988dd58f1ca2c25c6b11b",
+         "url" : "https://codeload.github.com/tcltk/tk/tar.gz/3f45110c0a568b70f2ebd5412f215e87d199bc7d",
+         "version" : "9.1.0"
       }
    ]
 }

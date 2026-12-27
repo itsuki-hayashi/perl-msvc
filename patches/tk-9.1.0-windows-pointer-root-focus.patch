@@ -1,0 +1,17 @@
+diff --git a/win/tkWinPointer.c b/win/tkWinPointer.c
+--- a/win/tkWinPointer.c
++++ b/win/tkWinPointer.c
+@@ -506,8 +506,12 @@ XSetInputFocus(
+     TCL_UNUSED(Time))
+ {
+     LastKnownRequestProcessed(display)++;
+-    if (focus != None) {
++    /*
++     * PointerRoot is not a real Windows window. Ignore it like None instead
++     * of passing it to Tk_GetHWND, which would dereference address 0x9.
++     */
++    if ((focus != None) && (focus != PointerRoot)) {
+ 	SetFocus(Tk_GetHWND(focus));
+     }
+     return Success;
+ }

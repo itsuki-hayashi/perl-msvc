@@ -180,16 +180,39 @@ sub verify_gui_paths {
             && lc($actual) eq lc($expected);
     }
     for my $relative (
-        qw(bin/tcl86t.dll bin/tk86t.dll bin/zlib1.dll
-        lib/tcl8.6/init.tcl lib/tk8.6/tk.tcl
+        qw(bin/tcl91.dll bin/tcl9tk91.dll bin/zlib1.dll bin/libtommath.dll
+        bin/tclsh91.exe bin/wish91.exe
+        lib/libtcl9.1.0.zip lib/libtk9.1.0.zip lib/tk9.1/pkgIndex.tcl
         site/native/tcltk/include/tcl.h
-        site/native/tcltk/lib/tcl86t.lib
+        site/native/tcltk/lib/tcl91.lib
+        site/native/tcltk/lib/tcl9tk91.lib
         site/lib/auto/Prima/gif.lib)
         )
     {
         my $path
             = File::Spec->catfile( $package_root, split m{/}x, $relative );
         die "Missing GUI runtime or SDK file $path\n" unless -s $path;
+    }
+    {
+        local $ENV{TCL_LIBRARY} = undef;
+        local $ENV{TK_LIBRARY}  = undef;
+        local $ENV{TCLLIBPATH}  = undef;
+        require Tcl;
+        my $interpreter = Tcl->new();
+        $interpreter->Init();
+        my $version = $interpreter->Eval('info patchlevel');
+        die "Bundled Tcl version is $version, expected 9.1.0\n"
+            unless $version eq '9.1.0';
+        my $library = $interpreter->Eval('info library');
+        die "Bundled Tcl did not find its core script library\n"
+            unless defined $library
+            && $library =~ m{\A//zipfs:/lib/tcl/tcl_library\z}ix;
+        my $tk_versions
+            = $interpreter->Eval(
+            q{set unknown [package unknown]; {*}$unknown Tk 0; package versions Tk}
+            );
+        die "Bundled Tcl did not discover Tk 9.1.0 by default\n"
+            unless $tk_versions =~ m{(?:\A|\s)9\.1\.0(?:\s|\z)}x;
     }
     return;
 }

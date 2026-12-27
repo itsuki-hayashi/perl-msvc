@@ -149,8 +149,11 @@ sub verify_bundled_modules {
     my $test
         = File::Spec->catfile( dirname($output), 't', 'verify-bundle.pl' );
     die "Missing bundled module verification script: $test\n" unless -f $test;
-    local $ENV{PERL5LIB} = undef;
-    local $ENV{PERLLIB}  = undef;
+    local $ENV{PERL5LIB}    = undef;
+    local $ENV{PERLLIB}     = undef;
+    local $ENV{TCL_LIBRARY} = undef;
+    local $ENV{TK_LIBRARY}  = undef;
+    local $ENV{TCLLIBPATH}  = undef;
     local $ENV{PATH}
         = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
     run_in( $output, $perl, $test );
@@ -159,6 +162,9 @@ sub verify_bundled_modules {
 
 sub test_xs {
     my ( $perl, $output, $tag ) = @_;
+    local $ENV{TCL_LIBRARY} = undef;
+    local $ENV{TK_LIBRARY}  = undef;
+    local $ENV{TCLLIBPATH}  = undef;
     my $fixture = File::Spec->catdir( $output, 'verify', "xs-fixture-$tag" );
     make_path( File::Spec->catdir( $fixture, 'lib' ) );
     write_file(
@@ -300,7 +306,7 @@ PERL
     make_path($conflict);
 
     for my $name (
-        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll libffi-8.dll libexpat.dll libgd.dll libdb53.dll liblzma.dll libxml2.dll libxslt.dll libexslt.dll libssh2.dll libgmp-6.dll libmpfr-6.dll libmpc-3.dll tcl86t.dll tk86t.dll zlib1.dll)
+        qw(libcrypto-3-x64.dll libssl-3-x64.dll libpq.dll libintl-8.dll libiconv-2.dll libmysql.dll libffi-8.dll libexpat.dll libgd.dll libdb53.dll liblzma.dll libxml2.dll libxslt.dll libexslt.dll libssh2.dll libgmp-6.dll libmpfr-6.dll libmpc-3.dll tcl91.dll tcl9tk91.dll libtommath.dll zlib1.dll)
         )
     {
         write_file( File::Spec->catfile( $conflict, $name ), q{} );
@@ -451,7 +457,7 @@ CRYPT_PERL
 use strict;
 use warnings;
 use RelocProbe;
-for my $name (qw(tcl86t.dll tk86t.dll zlib1.dll)) {
+for my $name (qw(tcl91.dll tcl9tk91.dll zlib1.dll libtommath.dll)) {
     die "$name loaded at startup\n"
         if defined RelocProbe::loaded_dll_path($name);
 }
@@ -460,7 +466,7 @@ require Tcl::Tk;
 my $root = $^X;
 $root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
 $root =~ tr{\\}{/};
-for my $name (qw(tcl86t.dll zlib1.dll)) {
+for my $name (qw(tcl91.dll zlib1.dll libtommath.dll)) {
     my $path = RelocProbe::loaded_dll_path($name);
     die "Missing $name after loading Tcl\n" unless defined $path;
     $path =~ tr{\\}{/};
@@ -468,7 +474,7 @@ for my $name (qw(tcl86t.dll zlib1.dll)) {
         unless index(lc($path), lc($root)) == 0
         && $path =~ m{/bin/\Q$name\E$}i;
 }
-die "Missing bundled tk86t.dll\n" unless -s "$root/bin/tk86t.dll";
+die "Missing bundled tcl9tk91.dll\n" unless -s "$root/bin/tcl9tk91.dll";
 TCL_PERL
     run_in( $output, $perl, $tcl_check );
     return;

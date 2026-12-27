@@ -19,27 +19,27 @@ use PerlMsvc::Build::Util qw(copy_tree);
 our @EXPORT_OK = qw(prepare_for_entry bundle_for_entry);
 
 my %source_pin = (
-    tcl86 => {
-        archive => 'tcl-core-8.6.19-0bac793.tar.gz',
-        commit  => '0bac793f7e9b27b48fe873d84693618f37228bd5',
-        id      => 'tcl86',
-        root    => 'tcl-0bac793f7e9b27b48fe873d84693618f37228bd5',
+    tcl91 => {
+        archive => 'tcl-core-9.1.0-8cd2141.tar.gz',
+        commit  => '8cd214142108c3620d23a5bda1d928ddb0e4e7b8',
+        id      => 'tcl91',
+        root    => 'tcl-8cd214142108c3620d23a5bda1d928ddb0e4e7b8',
         sha256  =>
-            '92084bce1edb88c83e98218c0541765ea4c24a621cbe426bd7b8f87aa5ca886f',
+            'b7b79651d79f19daa1f54108969964a54b680a6d197a4a7b9c959cda7681524d',
         url =>
-            'https://codeload.github.com/tcltk/tcl/tar.gz/0bac793f7e9b27b48fe873d84693618f37228bd5',
-        version => '8.6.19',
+            'https://codeload.github.com/tcltk/tcl/tar.gz/8cd214142108c3620d23a5bda1d928ddb0e4e7b8',
+        version => '9.1.0',
     },
-    tk86 => {
-        archive => 'tk-core-8.6.19-fc02448.tar.gz',
-        commit  => 'fc0244822ecd5c60dca4418549ac61f987ad811a',
-        id      => 'tk86',
-        root    => 'tk-fc0244822ecd5c60dca4418549ac61f987ad811a',
+    tk91 => {
+        archive => 'tk-core-9.1.0-3f45110.tar.gz',
+        commit  => '3f45110c0a568b70f2ebd5412f215e87d199bc7d',
+        id      => 'tk91',
+        root    => 'tk-3f45110c0a568b70f2ebd5412f215e87d199bc7d',
         sha256  =>
-            '58e9f28a8c5f3ee50f7e969beb9e4f68fbf9c14e6df382d9ad104d43efd0c9ba',
+            '83cf78a6891484e9fadf0d5eeb5284c17d350fc0f65988dd58f1ca2c25c6b11b',
         url =>
-            'https://codeload.github.com/tcltk/tk/tar.gz/fc0244822ecd5c60dca4418549ac61f987ad811a',
-        version => '8.6.19',
+            'https://codeload.github.com/tcltk/tk/tar.gz/3f45110c0a568b70f2ebd5412f215e87d199bc7d',
+        version => '9.1.0',
     },
 );
 
@@ -56,7 +56,7 @@ sub prepare_for_entry {
         unless ref $arg{entry} eq 'HASH';
     my $kind = $arg{entry}{native} // croak 'Missing Tcl/Tk native kind';
     croak "Unsupported Tcl/Tk native kind $kind"
-        unless $kind eq 'tcl86' || $kind eq 'tk86';
+        unless $kind eq 'tcl91' || $kind eq 'tk91';
 
     my $work   = File::Spec->catdir( $arg{out}, 'work', 'native', 'tcltk' );
     my $prefix = File::Spec->catdir( $work,     'install' );
@@ -66,9 +66,9 @@ sub prepare_for_entry {
         $prepared{$key} = 1;
     }
     _check_prefix($prefix);
-    my $tclsh         = File::Spec->catfile( $prefix, 'bin', 'tclsh86t.exe' );
+    my $tclsh         = File::Spec->catfile( $prefix, 'bin', 'tclsh91.exe' );
     my @makefile_args = ( '--tclsh=' . $tclsh );
-    push @makefile_args, '--no-test-for-tk' if $kind eq 'tk86';
+    push @makefile_args, '--no-test-for-tk' if $kind eq 'tk91';
     return {
         prefix => $prefix,
         env    => {
@@ -90,24 +90,33 @@ sub bundle_for_entry {
         unless ref $arg{entry} eq 'HASH';
     my $kind = $arg{entry}{native} // croak 'Missing Tcl/Tk native kind';
     croak "Unsupported Tcl/Tk native kind $kind"
-        unless $kind eq 'tcl86' || $kind eq 'tk86';
+        unless $kind eq 'tcl91' || $kind eq 'tk91';
     my $prefix = $arg{prefix};
     _check_prefix($prefix);
+    _remove_legacy_stage( $arg{stage} );
 
     my $stage_bin = File::Spec->catdir( $arg{stage}, 'bin' );
     my $stage_lib = File::Spec->catdir( $arg{stage}, 'lib' );
     make_path( $stage_bin, $stage_lib );
-    for my $name (qw(tcl86t.dll tk86t.dll zlib1.dll tclsh86t.exe wish86t.exe))
+    for my $name (
+        qw(tcl91.dll tcl9tk91.dll libtommath.dll zlib1.dll tclsh91.exe wish91.exe)
+        )
     {
         _copy_required(
             File::Spec->catfile( $prefix,    'bin', $name ),
             File::Spec->catfile( $stage_bin, $name )
         );
     }
-    for my $name (qw(tcl8 tcl8.6 tk8.6 dde1.4 reg1.3)) {
+    for my $name (qw(tk9.1 dde1.5)) {
         my $from = File::Spec->catdir( $prefix, 'lib', $name );
         croak "Missing Tcl/Tk script library $from" unless -d $from;
         copy_tree( $from, File::Spec->catdir( $stage_lib, $name ) );
+    }
+    for my $name (qw(libtcl9.1.0.zip libtk9.1.0.zip)) {
+        _copy_required(
+            File::Spec->catfile( $prefix,    'lib', $name ),
+            File::Spec->catfile( $stage_lib, $name )
+        );
     }
 
     my $sdk = File::Spec->catdir( $arg{stage}, 'site', 'native', 'tcltk' );
@@ -117,7 +126,10 @@ sub bundle_for_entry {
     );
     my $sdk_lib = File::Spec->catdir( $sdk, 'lib' );
     make_path($sdk_lib);
-    for my $name (qw(tcl86t.lib tclstub86.lib tk86t.lib tkstub86.lib)) {
+    for my $name (
+        qw(tcl91.lib tclstub.lib tcl9tk91.lib tkstub.lib tommath.lib zdll.lib)
+        )
+    {
         _copy_required(
             File::Spec->catfile( $prefix,  'lib', $name ),
             File::Spec->catfile( $sdk_lib, $name )
@@ -143,8 +155,12 @@ sub _prepare_native {
     my ( $arg, $work, $prefix ) = @_;
     my $lock = _read_lock(
         File::Spec->catfile( $arg->{root}, 'native-lock.json' ) );
-    my $stamp  = File::Spec->catfile( $prefix, '.source-sha256' );
-    my $wanted = join q{|}, map { $lock->{$_}{sha256} } qw(tcl86 tk86);
+    my $stamp       = File::Spec->catfile( $prefix, '.source-sha256' );
+    my $focus_patch = File::Spec->catfile( $arg->{root}, 'patches',
+        'tk-9.1.0-windows-pointer-root-focus.patch' );
+    my $wanted = join q{|},
+        ( map { $lock->{$_}{sha256} } qw(tcl91 tk91) ),
+        _file_sha256($focus_patch);
     if ( -f $stamp && _read_file($stamp) eq $wanted ) {
         _check_prefix($prefix);
         return;
@@ -153,19 +169,26 @@ sub _prepare_native {
     my $cache = File::Spec->catdir( $arg->{out}, 'native-cache' );
     make_path($cache);
     my %archive;
-    for my $id (qw(tcl86 tk86)) {
+    for my $id (qw(tcl91 tk91)) {
         $archive{$id} = _cached_archive( $lock->{$id}, $cache, $arg );
     }
     _remove_owned_tree( $work, $arg->{out} );
     my $source_dir = File::Spec->catdir( $work,       'source' );
-    my $tcl_dir    = File::Spec->catdir( $source_dir, 'tcl86' );
-    my $tk_dir     = File::Spec->catdir( $source_dir, 'tk86' );
+    my $tcl_dir    = File::Spec->catdir( $source_dir, 'tcl91' );
+    my $tk_dir     = File::Spec->catdir( $source_dir, 'tk91' );
     make_path( $tcl_dir, $tk_dir, $prefix );
-    my $tcl_source = _extract_source( $archive{tcl86}, $tcl_dir,
-        $source_pin{tcl86}{root} );
+    my $tcl_source = _extract_source( $archive{tcl91}, $tcl_dir,
+        $source_pin{tcl91}{root} );
     my $tk_source
-        = _extract_source( $archive{tk86}, $tk_dir, $source_pin{tk86}{root} );
+        = _extract_source( $archive{tk91}, $tk_dir, $source_pin{tk91}{root} );
 
+    # https://core.tcl-lang.org/tk/tktview/ae18a4
+    # Tk 9.1.0 passes PointerRoot to Tk_GetHWND on Windows and can crash.
+    _patch_tk_focus( $arg, $tk_source );
+
+    # The Tcl/Tk makefiles call git while creating build metadata. Ignore
+    # incomplete Git config overrides inherited from the host environment.
+    local $ENV{GIT_CONFIG_COUNT} = 0;
     my $tcl_win = File::Spec->catdir( $tcl_source, 'win' );
     $arg->{run}->(
         $tcl_win,  'nmake', '/nologo', '-f', 'makefile.vc',
@@ -214,7 +237,7 @@ sub _read_lock {
     croak "Native lock lacks libraries: $file"
         unless ref $lock->{libraries} eq 'ARRAY';
     my %entry = map { $_->{id} => $_ } @{ $lock->{libraries} };
-    for my $id (qw(tcl86 tk86)) {
+    for my $id (qw(tcl91 tk91)) {
         my $got = $entry{$id}
             or croak "Native lock lacks $id source";
         for my $field (qw(id archive version url sha256)) {
@@ -226,6 +249,23 @@ sub _read_lock {
             unless $got->{architecture} eq 'x64';
     }
     return \%entry;
+}
+
+sub _patch_tk_focus {
+    my ( $arg, $source ) = @_;
+    my $patch = File::Spec->catfile( $arg->{root}, 'patches',
+        'tk-9.1.0-windows-pointer-root-focus.patch' );
+    croak "Missing Tk 9.1.0 Windows focus patch $patch" unless -s $patch;
+    my $relative = File::Spec->abs2rel( $source, $arg->{root} );
+    $relative =~ tr{\\}{/};
+    local $ENV{GIT_CONFIG_COUNT} = 0;
+    $arg->{run}->(
+        $arg->{root},            'git', 'apply', '--check',
+        "--directory=$relative", $patch
+    );
+    $arg->{run}
+        ->( $arg->{root}, 'git', 'apply', "--directory=$relative", $patch );
+    return;
 }
 
 sub _cached_archive {
@@ -288,14 +328,18 @@ sub _extract_source {
 
 sub _check_prefix {
     my ($prefix) = @_;
-    for my $name (qw(tcl86t.dll tk86t.dll zlib1.dll tclsh86t.exe wish86t.exe))
+    for my $name (
+        qw(tcl91.dll tcl9tk91.dll libtommath.dll zlib1.dll tclsh91.exe wish91.exe)
+        )
     {
         my $path = File::Spec->catfile( $prefix, 'bin', $name );
         croak "Missing Tcl/Tk native binary $path" unless -s $path;
     }
     for my $relative (
-        'lib/tcl8.6/init.tcl',        'lib/tk8.6/pkgIndex.tcl',
-        'lib/tcl86t.lib',             'lib/tk86t.lib',
+        'lib/libtcl9.1.0.zip',        'lib/libtk9.1.0.zip',
+        'lib/tk9.1/pkgIndex.tcl',     'lib/dde1.5/pkgIndex.tcl',
+        'lib/tcl91.lib',              'lib/tcl9tk91.lib',
+        'lib/tclstub.lib',            'lib/tkstub.lib',
         'include/tcl.h',              'include/tk.h',
         'licenses/tcl-license.terms', 'licenses/tk-license.terms',
         'licenses/zlib-LICENSE',      'licenses/libtommath-LICENSE'
@@ -303,6 +347,36 @@ sub _check_prefix {
     {
         my $path = File::Spec->catfile( $prefix, split m{/}x, $relative );
         croak "Missing Tcl/Tk native file $path" unless -s $path;
+    }
+    return;
+}
+
+sub _remove_legacy_stage {
+    my ($stage) = @_;
+    my $base = abs_path($stage)
+        or croak "Cannot resolve Tcl/Tk stage $stage";
+    $base =~ tr{\\}{/};
+    for my $relative (
+        qw(bin/tcl86t.dll bin/tk86t.dll bin/tclsh86t.exe bin/wish86t.exe
+        lib/tcl8 lib/tcl8.6 lib/tk8.6 lib/dde1.4 lib/reg1.3
+        site/native/tcltk)
+        )
+    {
+        my $path = File::Spec->catfile( $stage, split m{/}x, $relative );
+        next unless -e $path;
+        my $resolved = abs_path($path)
+            or croak "Cannot resolve legacy Tcl/Tk path $path";
+        $resolved =~ tr{\\}{/};
+        croak "Refusing to remove path outside Tcl/Tk stage: $path"
+            unless index( lc($resolved), lc( $base . '/' ) ) == 0;
+        if ( -d $path ) {
+            remove_tree($path);
+        }
+        else {
+            chmod 0644, $path or croak "Cannot make $path writable: $!";
+            unlink $path or croak "Cannot remove $path: $!";
+        }
+        croak "Cannot remove legacy Tcl/Tk path $path" if -e $path;
     }
     return;
 }
@@ -332,12 +406,18 @@ sub _ps_quote {
 
 sub _check_hash {
     my ( $path, $wanted ) = @_;
-    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
-    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
-    close $fh or croak "Cannot close $path: $!";
+    my $got = _file_sha256($path);
     croak "SHA-256 mismatch for $path: expected $wanted, got $got"
         unless $got eq $wanted;
     return;
+}
+
+sub _file_sha256 {
+    my ($path) = @_;
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
+    my $got = Digest::SHA->new(256)->addfile($fh)->hexdigest;
+    close $fh or croak "Cannot close $path: $!";
+    return $got;
 }
 
 sub _copy_required {
