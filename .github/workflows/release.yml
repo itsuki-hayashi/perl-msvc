@@ -42,7 +42,7 @@ jobs:
           submodules: recursive
 
       - name: Set up host Strawberry Perl 5.42.0
-        uses: shogo82148/actiions-setup-perl@v1
+        uses: shogo82148/actions-setup-perl@v1
         with:
           perl-version: '5.42.0'
           distribution: strawberry
@@ -70,23 +70,48 @@ jobs:
           key: native-sources-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native-lock.json') }}
 
       - name: Cache WiX 7.0.1 tool and UI extension
-        uses: actions/cache@v4
+        id: wix-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ runner.temp }}/wix
             .wix
           key: wix-${{ runner.os }}-${{ runner.arch }}-7.0.1-v1
 
+      - name: Cache NASM 3.02 executable
+        id: nasm-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/nasm
+          key: nasm-${{ runner.os }}-${{ runner.arch }}-3.02-v1
+
       - name: Install NASM
         shell: pwsh
         run: |
-          choco install nasm --yes --no-progress
-          if ($LASTEXITCODE -ne 0) { throw 'NASM installation failed.' }
-          $nasm = 'C:\Program Files\NASM'
-          if (-not (Test-Path (Join-Path $nasm 'nasm.exe'))) {
-            throw 'NASM executable is missing.'
+          $nasmDir = Join-Path $env:RUNNER_TEMP 'nasm'
+          $nasm = Join-Path $nasmDir 'nasm.exe'
+          if (-not (Test-Path -LiteralPath $nasm -PathType Leaf)) {
+            choco install nasm --version=3.2.0 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NASM installation failed.' }
+            $installed = 'C:\Program Files\NASM\nasm.exe'
+            if (-not (Test-Path -LiteralPath $installed -PathType Leaf)) {
+              throw 'NASM executable is missing.'
+            }
+            New-Item -ItemType Directory -Path $nasmDir -Force | Out-Null
+            Copy-Item -LiteralPath $installed -Destination $nasm
           }
-          $nasm >> $env:GITHUB_PATH
+          $version = & $nasm -v
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^NASM version 3[.]02(?:\s|$)') {
+            throw "Unexpected NASM version: $version"
+          }
+          $nasmDir >> $env:GITHUB_PATH
+
+      - name: Save NASM executable
+        if: steps.nasm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/nasm
+          key: ${{ steps.nasm-cache.outputs.cache-primary-key }}
 
       - name: Install WiX Toolset 7.0.1
         shell: pwsh
@@ -107,6 +132,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
           }
           "WIX_EXE=$wix" >> $env:GITHUB_ENV
+
+      - name: Save WiX tool and UI extension
+        if: steps.wix-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/wix
+            .wix
+          key: ${{ steps.wix-cache.outputs.cache-primary-key }}
 
       - name: Find Visual Studio 2026
         shell: pwsh

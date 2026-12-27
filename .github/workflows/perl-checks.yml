@@ -14,13 +14,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Identify host Perl ABI
+        id: host-perl
+        run: echo "abi=$(perl -MConfig -e 'print "$Config{version}-$Config{archname}"')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache project-pinned Perl style tools
+        id: style-tools
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/perl-checks
+          key: perl-style-${{ runner.os }}-${{ steps.host-perl.outputs.abi }}-tidy-20260826-critic-1.156-v1
+
       - name: Install project-pinned Perl::Tidy and Perl::Critic
+        if: steps.style-tools.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest --mirror https://cpan.metacpan.org \
+          cpanm --notest --local-lib "$HOME/.local/perl-checks" --mirror https://cpan.metacpan.org \
             https://cpan.metacpan.org/authors/id/S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz \
             https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Perl-Critic-1.156.tar.gz
+
+      - name: Activate cached Perl style tools
+        run: |
+          echo "$HOME/.local/perl-checks/bin" >> "$GITHUB_PATH"
+          echo "PERL5LIB=$HOME/.local/perl-checks/lib/perl5" >> "$GITHUB_ENV"
+
+      - name: Verify project-pinned Perl style tools
+        run: perl -MPerl::Tidy -MPerl::Critic -e 'die "Unexpected style tool version\n" unless $Perl::Tidy::VERSION eq "20260826" && $Perl::Critic::VERSION eq "1.156"'
+
+      - name: Save Perl style tools
+        if: steps.style-tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.local/perl-checks
+          key: ${{ steps.style-tools.outputs.cache-primary-key }}
 
       - name: Check project Perl formatting and criticism
         shell: bash

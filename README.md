@@ -185,9 +185,9 @@ The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as 
 
 ### GitHub Actions
 
-The `Perl checks` workflow runs on every pull request and push to `master`. It checks every tracked project `.pl` and `.pm` file with the Perl::Tidy and Perl::Critic versions pinned in `cpan-lock.json`, using `.perltidyrc` and `.perlcriticrc`. Git submodules and downloaded sources are not included.
+The `Perl checks` workflow runs on every pull request and push to `master`. It checks every tracked project `.pl` and `.pm` file with the Perl::Tidy and Perl::Critic versions pinned in `cpan-lock.json`, using `.perltidyrc` and `.perlcriticrc`. It caches those tools for the host Perl ABI and pinned versions. Git submodules and downloaded sources are not included.
 
-The release workflow caches the CPAN and native source archives under keys derived from their lockfiles, plus the pinned WiX tool and UI extension. The build verifies archive hashes after restore. Compiled Perl, module, ZIP, and MSI outputs are rebuilt for each release run.
+The release workflow caches the CPAN and native source archives under keys derived from their lockfiles, plus the pinned NASM executable and WiX tool and UI extension. The build verifies archive hashes after restore. Visual Studio is supplied by the selected runner image and located with `vswhere`. Compiled Perl, module, ZIP, and MSI outputs are rebuilt for each release run.
 
 To publish the Windows packages, open **Actions → Build and publish Windows release → Run workflow**, choose `master`, supply a new tag such as `v5.44.0` or `v5.44.0-r1`, and choose whether to run tests. The **Run Perl core, OpenSSL, and enabled CPAN module tests before publishing** checkbox is selected by default. Clearing it skips those upstream test targets; the build still verifies the staged distribution, relocation, portable ZIP, and MSI. The job sets up Strawberry Perl 5.42.0 as its host interpreter and checks its version and key core modules after initializing the MSVC environment. It runs on the Windows Server 2025 Visual Studio 2026 runner, writes `SHA256SUMS.txt`, and creates a GitHub Release at the selected `master` commit with those three files. It rejects an existing tag and does not publish if a selected test or build fails. This workflow currently publishes an unsigned MSI; code signing is a separate release goal.
 
