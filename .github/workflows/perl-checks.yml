@@ -23,14 +23,14 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.local/perl-checks
-          key: perl-style-${{ runner.os }}-${{ steps.host-perl.outputs.abi }}-tidy-20260826-critic-1.156-v1
+          key: perl-style-${{ runner.os }}-${{ steps.host-perl.outputs.abi }}-tidy-20260826-critic-1.156-v2
 
       - name: Install project-pinned Perl::Tidy and Perl::Critic
         if: steps.style-tools.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          cpanm --notest --local-lib "$HOME/.local/perl-checks" --mirror https://cpan.metacpan.org \
+          cpanm --notest --local-lib-contained "$HOME/.local/perl-checks" --exclude-vendor --mirror https://cpan.metacpan.org \
             https://cpan.metacpan.org/authors/id/S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz \
             https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Perl-Critic-1.156.tar.gz
 
