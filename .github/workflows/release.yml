@@ -41,6 +41,13 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Set up host Strawberry Perl 5.42.0
+        uses: shogo82148/actiions-setup-perl@v1
+        with:
+          perl-version: '5.42.0'
+          distribution: strawberry
+          enable-modules-cache: false
+
       - name: Check that the release tag is new
         shell: pwsh
         env:
@@ -49,6 +56,26 @@ jobs:
           $existing = git ls-remote --tags origin "refs/tags/$env:RELEASE_TAG"
           if ($LASTEXITCODE -ne 0) { throw 'Cannot query release tags.' }
           if ($existing) { throw "Tag $env:RELEASE_TAG already exists." }
+
+      - name: Cache CPAN source archives
+        uses: actions/cache@v4
+        with:
+          path: out/cpan-cache
+          key: cpan-sources-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('cpan-lock.json') }}
+
+      - name: Cache native source archives
+        uses: actions/cache@v4
+        with:
+          path: out/native-cache
+          key: native-sources-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native-lock.json') }}
+
+      - name: Cache WiX 7.0.1 tool and UI extension
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/wix
+            .wix
+          key: wix-${{ runner.os }}-${{ runner.arch }}-7.0.1-v1
 
       - name: Install NASM
         shell: pwsh
@@ -65,11 +92,20 @@ jobs:
         shell: pwsh
         run: |
           $toolPath = Join-Path $env:RUNNER_TEMP 'wix'
-          dotnet tool install wix --tool-path $toolPath --version 7.0.1
-          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
           $wix = Join-Path $toolPath 'wix.exe'
-          & $wix extension add WixToolset.UI.wixext/7.0.1
-          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          if (-not (Test-Path -LiteralPath $wix -PathType Leaf)) {
+            dotnet tool install wix --tool-path $toolPath --version 7.0.1
+            if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          }
+          $version = & $wix --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^7[.]0[.]1(?:\D|$)') {
+            throw "Unexpected WiX version: $version"
+          }
+          $extension = Join-Path '.wix/extensions/WixToolset.UI.wixext/7.0.1/wixext7' 'WixToolset.UI.wixext.dll'
+          if (-not (Test-Path -LiteralPath $extension -PathType Leaf)) {
+            & $wix extension add WixToolset.UI.wixext/7.0.1
+            if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          }
           "WIX_EXE=$wix" >> $env:GITHUB_ENV
 
       - name: Find Visual Studio 2026
@@ -88,6 +124,10 @@ jobs:
           RUN_TESTS: ${{ inputs.run_tests }}
         run: |
           call "%VS_ROOT%\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          where perl
+          if errorlevel 1 exit /b 1
+          perl -MArchive::Tar -MDigest::SHA -MJSON::PP -e "die qq(Unexpected host Perl\n) unless $^O eq q(MSWin32) && $^V eq v5.42.0"
           if errorlevel 1 exit /b 1
           set "TEST_OPTION="
           if /I "%RUN_TESTS%"=="true" set "TEST_OPTION=--test"
