@@ -183,6 +183,12 @@ The build script checks pinned submodule revisions, copies sources into `out/wor
 
 The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
+### GitHub Actions
+
+The `Perl checks` workflow runs on every pull request and push to `master`. It checks every tracked project `.pl` and `.pm` file with the Perl::Tidy and Perl::Critic versions pinned in `cpan-lock.json`, using `.perltidyrc` and `.perlcriticrc`. Git submodules and downloaded sources are not included.
+
+To publish the Windows packages, open **Actions → Build and publish Windows release → Run workflow**, choose `master`, and supply a new tag such as `v5.44.0` or `v5.44.0-r1`. The job builds and verifies the portable ZIP and MSI on the Windows Server 2025 Visual Studio 2026 runner, writes `SHA256SUMS.txt`, and creates a GitHub Release at the selected `master` commit with those three files. It rejects an existing tag and does not publish if either build fails. This workflow currently publishes an unsigned MSI; code signing is a separate release goal.
+
 Test real per-user and per-machine MSI installations on a disposable Windows host after building the package. The machine test requires an elevated shell:
 
 ```bat

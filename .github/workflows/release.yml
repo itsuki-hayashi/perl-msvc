@@ -1,0 +1,117 @@
+name: Build and publish Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'New release tag, for example v5.44.0 or v5.44.0-r1'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 360
+    steps:
+      - name: Check release ref and tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:GITHUB_REF -ne 'refs/heads/master') {
+            throw 'Run this workflow from master.'
+          }
+          if ($env:RELEASE_TAG -cnotmatch '^v5[.]44[.]0(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?$') {
+            throw 'The release tag must match the bundled Perl 5.44.0 version.'
+          }
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check that the release tag is new
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $existing = git ls-remote --tags origin "refs/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot query release tags.' }
+          if ($existing) { throw "Tag $env:RELEASE_TAG already exists." }
+
+      - name: Install NASM
+        shell: pwsh
+        run: |
+          choco install nasm --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'NASM installation failed.' }
+          $nasm = 'C:\Program Files\NASM'
+          if (-not (Test-Path (Join-Path $nasm 'nasm.exe'))) {
+            throw 'NASM executable is missing.'
+          }
+          $nasm >> $env:GITHUB_PATH
+
+      - name: Install WiX Toolset 7.0.1
+        shell: pwsh
+        run: |
+          $toolPath = Join-Path $env:RUNNER_TEMP 'wix'
+          dotnet tool install wix --tool-path $toolPath --version 7.0.1
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          $wix = Join-Path $toolPath 'wix.exe'
+          & $wix extension add WixToolset.UI.wixext/7.0.1
+          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          "WIX_EXE=$wix" >> $env:GITHUB_ENV
+
+      - name: Find Visual Studio 2026
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsRoot = & $vswhere -latest -products '*' -version '[18.0,19.0)' -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vsRoot) {
+            throw 'Visual Studio 2026 was not found.'
+          }
+          "VS_ROOT=$vsRoot" >> $env:GITHUB_ENV
+
+      - name: Build and verify ZIP and MSI
+        shell: cmd
+        run: |
+          call "%VS_ROOT%\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          perl build.pl --target portable --arch x64
+          if errorlevel 1 exit /b 1
+          perl build.pl --target msi --arch x64
+          if errorlevel 1 exit /b 1
+
+      - name: Check release files and write SHA-256 sums
+        shell: pwsh
+        run: |
+          $names = @('perl-msvc-5.44.0-x64.zip', 'perl-msvc-5.44.0-x64.msi')
+          $lines = foreach ($name in $names) {
+            $path = Join-Path 'out' $name
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing release package: $path"
+            }
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          $lines | Set-Content -LiteralPath 'out/SHA256SUMS.txt' -Encoding ascii
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release create $env:RELEASE_TAG `
+            'out/perl-msvc-5.44.0-x64.zip' `
+            'out/perl-msvc-5.44.0-x64.msi' `
+            'out/SHA256SUMS.txt' `
+            --target $env:GITHUB_SHA `
+            --title "Perl MSVC $env:RELEASE_TAG" `
+            --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release publishing failed.' }

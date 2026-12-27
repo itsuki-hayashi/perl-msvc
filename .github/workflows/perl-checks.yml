@@ -1,0 +1,31 @@
+name: Perl checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install project-pinned Perl::Tidy and Perl::Critic
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          sudo cpanm --notest --mirror https://cpan.metacpan.org \
+            https://cpan.metacpan.org/authors/id/S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz \
+            https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Perl-Critic-1.156.tar.gz
+
+      - name: Check project Perl formatting and criticism
+        shell: bash
+        run: |
+          mapfile -d '' files < <(git ls-files -z -- '*.pl' '*.pm')
+          test "${#files[@]}" -gt 0
+          perltidy --assert-tidy "${files[@]}"
+          perlcritic "${files[@]}"
