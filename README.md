@@ -52,45 +52,15 @@ flowchart TD
 
 ```text
 perl-msvc/
-├── .github/             # CI, release automation, and project configuration
-├── upstream/            # Pinned upstream Git submodules
-│   ├── perl/
-│   └── ...              # Native third-party libraries
-├── patches/             # Downstream patches applied to working copies
-├── build/
-│   ├── lib/             # Shared Perl build modules
-│   │   └── PerlMSVC/
-│   │       └── Build/
-│   │           ├── Toolchain.pm
-│   │           ├── Sources.pm
-│   │           ├── Dependencies.pm
-│   │           ├── Perl.pm
-│   │           ├── CPAN.pm
-│   │           └── Packaging.pm
-│   ├── recipes/         # Component-specific Perl build recipes (.pl)
-│   ├── cmake/           # CMake integration and package templates
-│   └── templates/
-├── config/
-│   ├── profiles/        # Core, standard, full, and embedding configurations
-│   └── architectures/   # Architecture and toolchain configuration
-├── cpan/
-│   ├── profiles/        # Sets of bundled CPAN distributions
-│   ├── locks/           # Pinned versions and archive checksums
-│   └── recipes/         # Module-specific Perl build recipes (.pl)
-├── distribution/        # Runtime staging and distribution layout
-├── sdk/                 # Embedding SDK and integration examples
-├── installer/
-│   └── wix/             # Windows Installer project and configuration
-├── ports/
-│   └── perl-msvc/       # vcpkg port
-├── versions/            # Git-based vcpkg registry version database
-├── triplets/            # Optional vcpkg triplets
-├── tests/               # Integration, ABI, CPAN, and installer tests
-├── tools/               # Perl-based dependency updates and release utilities
-├── docs/                # Developer and user documentation
-├── out/                 # Generated files (not tracked)
+├── .agents/skills/      # Project agent workflows
+├── upstream/            # Pinned Perl, OpenSSL, and Strawberry sources
+├── lib/PerlMsvc/Build/  # Perl build, packaging, and verification modules
+├── installer/wix/       # WiX MSI source
+├── t/                   # HTTPS verification and test certificates
+├── out/                 # Generated files and CPAN archive cache (not tracked)
+├── cpan-lock.json       # Exact CPAN archives and SHA-256 hashes
+├── build.pl             # Perl build entry point
 ├── .gitmodules
-├── build.pl             # Primary build orchestration entry point
 ├── vcpkg.json
 ├── vcpkg-configuration.json
 └── README.md
@@ -100,7 +70,7 @@ perl-msvc/
 
 Perl itself and selected native libraries are maintained as Git submodules under `upstream/`. The superproject pins each submodule to an exact commit.
 
-Candidate bundled libraries include OpenSSL, zlib, Zstandard, bzip2, XZ Utils, libffi, libxml2, libxslt, Expat, SQLite, and libcurl. The final dependency set will be determined by the requirements of the distribution's supported CPAN modules and features.
+The core distribution builds the pinned OpenSSL 3.5.10 source as shared MSVC libraries. Other native libraries remain candidates for later features and are not required by the bundled HTTP clients.
 
 Downstream modifications are maintained separately in `patches/` rather than committed to upstream submodule working trees. Builds operate on prepared source copies.
 
@@ -115,10 +85,11 @@ The intended development environment consists of:
 - Windows with a supported Microsoft C++ toolchain.
 - Visual Studio or Visual Studio Build Tools with the Desktop development with C++ workload.
 - An appropriate Windows SDK.
-- An existing, working installation of the latest stable Perl release, including its full set of core modules, available on `PATH`.
+- An existing, working Perl installation with its full set of core modules, available on `PATH`.
 - Git.
 - NMAKE and the MSVC compiler toolchain.
-- CMake and Ninja.
+- NASM for the OpenSSL x64 build.
+- Windows PowerShell for HTTPS downloads when the CPAN cache is incomplete.
 - WiX Toolset for MSI packaging.
 
 Perl itself is built using its upstream MSVC-compatible Windows build system. Third-party libraries use their respective supported build systems, with Perl coordinating the build rather than a PowerShell-based orchestration layer.
@@ -138,7 +109,7 @@ The build orchestrator should depend only on Perl core modules, such as `Getopt:
 
 All project-owned build orchestration is written in Perl. NMAKE remains a native build backend for upstream Perl and compatible XS extensions, invoked by the Perl orchestrator. The upstream build system is retained rather than rewritten.
 
-The following examples describe the planned build interface.
+The following commands describe the implemented build interface.
 
 ### Clone the repository
 
@@ -166,41 +137,36 @@ perl -v
 Invoke the Perl build entry point directly:
 
 ```bat
-rem Build the minimal Perl runtime.
+rem Build the complete staged Perl distribution.
 perl build.pl --target core --arch x64
 
-rem Build the relocatable Perl core ZIP, including XS development files.
+rem Build and verify the relocatable ZIP, including XS development files.
 perl build.pl --target portable --arch x64
 
-rem Build the comprehensive Perl distribution.
-perl build.pl --target distribution --arch x64 --profile full
+rem Resume module installation against an existing Perl and OpenSSL build.
+perl build.pl --target modules --arch x64
 
-rem Package the staged Perl core as a Windows Installer package.
+rem Package the staged Perl distribution as a Windows Installer package.
 perl build.pl --target msi --arch x64
-
-rem Build the native embedding SDK.
-perl build.pl --target sdk --arch x64
-
-rem Build and test all components.
-perl build.pl --target all --arch x64 --profile full --test
 ```
 
 Generated artifacts are staged under `out/`, keeping tracked sources and submodule working trees clean. The existing host Perl installation is not modified by the build.
 
-The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory and run `bin\perl.exe` directly. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed under `site\bin`. The ZIP contains Perl core, its utilities, headers, and import libraries, so a user with a compatible x64 MSVC toolchain can install CPAN and XS modules into the extracted tree. A compatible Microsoft Visual C++ Redistributable is required on the target PC. OpenSSL and other third-party distributions are not part of this first ZIP.
+The `portable` target produces `out/perl-msvc-5.44.0-x64.zip`. Extract it to a writable directory and run `bin\perl.exe` directly. The bundled batch utilities locate Perl relative to their own directory; the packaged `ExtUtils::PL2Bat` generates the same relative lookup for later scripts installed into `bin`. The ZIP contains Perl core, LWP, LWP::Protocol::https, IO::Socket::SSL, Net::SSLeay, Mozilla::CA, Perl::Tidy, Perl::Critic, their locked dependencies, and OpenSSL. It also contains Perl and OpenSSL headers and import libraries, so a user with a compatible x64 MSVC toolchain can build XS modules. A compatible Microsoft Visual C++ Redistributable is required on the target PC.
 
-The build script checks the pinned Perl revision, copies source into `out/work/`, invokes upstream NMAKE, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl test target as well.
+OpenSSL's runtime DLLs are private to `Net::SSLeay` under its `auto\Net\SSLeay` directory. They are not placed in `bin` or added to the system `PATH`. OpenSSL headers and import libraries are under `sdk\openssl`. The ZIP does not include `openssl.exe` or optional provider modules. A future CPAN module that links directly to OpenSSL may need its own DLL placement for runtime tests and use.
+
+The CPAN source lock records exact archive URLs and SHA-256 hashes. The build downloads missing archives into `out/cpan-cache`, verifies cached and downloaded bytes, and can run without network access when that cache is complete. The host Perl still needs only core modules; installed CPAN modules are built with the newly built target Perl.
+
+The build script checks the pinned Perl and OpenSSL revisions, copies sources into `out/work/`, invokes upstream NMAKE, builds the locked CPAN modules, and verifies the staged distribution after relocation. Pass `--test` to run the upstream Perl, OpenSSL, and bundled CPAN test targets as well; the package always runs its relocation and local HTTPS checks. If a CPAN module build fails after Perl and OpenSSL finish, `--target modules` retries that phase using the existing stage and OpenSSL work install; then `--target package` recreates the ZIP from the completed stage.
 
 The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
-### Build profiles
+The MSI product version is `5.44.1`, a packaging revision of Perl `5.44.0`. It upgrades the earlier core-only MSI whose product version was `5.44.0`.
 
-| Profile | Intended contents |
-| --- | --- |
-| Core | Perl interpreter, core modules, and essential utilities |
-| Standard | Core runtime plus common networking, database, and development modules |
-| Full | Comprehensive distribution including additional CPAN and native dependencies |
-| Embedding | Interpreter library, development headers, runtime modules, and SDK metadata |
+### Package scope
+
+The current `core`, `portable`, and `msi` targets use one package stage. In this project, core includes the requested networking and code quality modules, their dependencies, and OpenSSL. Additional profiles remain future work.
 
 ### Architecture and ABI
 
@@ -212,7 +178,7 @@ The project aims to document binary compatibility across Perl releases, architec
 
 Once release packages are available, download the appropriate MSI or portable ZIP from the repository's GitHub Releases page.
 
-The current MSI installs Perl core. Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
+The current MSI installs the same staged package as the ZIP. Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
 
 After installation, run Perl from the chosen install directory. For an all-users installation:
 
@@ -308,6 +274,8 @@ The intended release validation includes:
 - Clean builds using a full stable host Perl installation without additional CPAN modules.
 - Validation that no host Perl binaries, headers, libraries, or XS extensions leak into the target distribution.
 - Bundled CPAN module tests.
+- Loopback HTTPS checks for HTTP::Tiny and LWP using a test CA, plus rejection against Mozilla::CA.
+- Verification that Perl does not load OpenSSL at startup and that Net::SSLeay loads the DLLs beside its XS module.
 - Native C and C++ embedding tests.
 - Compilation and loading of compatible XS extensions.
 - Independent vcpkg consumer builds.

@@ -1,0 +1,331 @@
+package PerlMsvc::Build::Verify;
+use strict;
+use warnings;
+use utf8;
+use Carp           qw(croak);
+use Encode         qw(encode);
+use File::Basename qw(dirname);
+use File::Find     qw(find);
+use File::Path     qw(make_path);
+use File::Spec;
+use IO::Uncompress::Unzip qw($UnzipError);
+use MIME::Base64          qw(encode_base64);
+use Win32                 ();
+use Exporter              qw(import);
+use PerlMsvc::Build::Util qw(run_in copy_tree write_file);
+our @EXPORT_OK
+    = qw(verify_stage verify_relocation verify_zip verify_launchers);
+
+sub verify_stage {
+    my ( $prefix, $output ) = @_;
+    my $sdk = File::Spec->catdir( $prefix, 'sdk', 'openssl' );
+    for my $parts (
+        [ 'include', 'openssl', 'ssl.h' ],
+        [ 'lib',     'libssl.lib' ],
+        [ 'lib',     'libcrypto.lib' ],
+        )
+    {
+        my $path = File::Spec->catfile( $sdk, @{$parts} );
+        die "Missing bundled OpenSSL development file: $path\n"
+            unless -s $path;
+    }
+    my @xs;
+    find(
+        {   no_chdir => 1,
+            wanted   => sub {
+                my $path = $File::Find::name;
+                push @xs, $path
+                    if -f $path
+                    && $path
+                    =~ m{[\\/]auto[\\/]Net[\\/]SSLeay[\\/]SSLeay\.dll\z}ix;
+            }
+        },
+        $prefix
+    );
+    die "Expected one bundled Net::SSLeay XS DLL\n" unless @xs == 1;
+    for my $name (qw(libcrypto-3-x64.dll libssl-3-x64.dll)) {
+        my $path = File::Spec->catfile( dirname( $xs[0] ), $name );
+        die "Missing private OpenSSL DLL: $path\n" unless -s $path;
+    }
+    verify_bundled_modules( $prefix, $output );
+    verify_https( File::Spec->catfile( $prefix, 'bin', 'perl.exe' ),
+        $output );
+    return;
+}
+
+sub verify_relocation {
+    my ( $prefix, $output ) = @_;
+    my $verify = File::Spec->catdir( $output, 'verify' );
+    make_path($verify);
+    my $unicode_path = File::Spec->catdir( $verify, "Moved Perl Ω $$" );
+    Win32::CreateDirectory($unicode_path)
+        or croak "Cannot create Unicode test directory: "
+        . Win32::GetLastError() . "\n";
+    my $moved = Win32::GetANSIPathName($unicode_path);
+    die "Cannot access Unicode test directory\n" unless $moved && -d $moved;
+    copy_tree( $prefix, $moved );
+    my $perl = File::Spec->catfile( $moved, 'bin', 'perl.exe' );
+    local $ENV{PERL5LIB}             = undef;
+    local $ENV{PERLLIB}              = undef;
+    local $ENV{PERL_LOCAL_LIB_ROOT}  = undef;
+    local $ENV{PERL_MM_OPT}          = undef;
+    local $ENV{PERL_MB_OPT}          = undef;
+    local $ENV{PERL_MSVC_BUILD_ROOT} = $prefix;
+    verify_unicode_path(
+        File::Spec->catfile( $unicode_path, 'bin', 'perl.exe' ), $output );
+    my $check
+        = q{use Config; use Cwd; use List::Util; use DynaLoader; }
+        . q{die "bad version" unless $] >= 5.044; }
+        . q{die "old path in Config" if grep { defined($_) && index(lc($_), lc($ENV{PERL_MSVC_BUILD_ROOT})) >= 0 } values %Config; }
+        . q{die "old path in INC" if grep { index(lc($_), lc($ENV{PERL_MSVC_BUILD_ROOT})) >= 0 } @INC; }
+        . q{die "bad install root" unless index(lc($Config{installprefix}), lc($^X)) == 0 || -d $Config{installprefix};};
+    my $check_script = File::Spec->catfile( $verify, "runtime-check-$$.pl" );
+    write_file( $check_script, $check . "\n" );
+    run_in( $output, $perl, $check_script );
+    verify_bundled_modules( $moved, $output );
+    verify_https( $perl, $output );
+    test_xs( $perl, $output, "moved-$$" );
+
+    my $moved_again
+        = File::Spec->catdir( $output, 'verify', "Moved again $$" );
+    copy_tree( $moved, $moved_again );
+    my $perl_again = File::Spec->catfile( $moved_again, 'bin', 'perl.exe' );
+    run_in( $output, $perl_again, '-MRelocProbe', '-e',
+        'die unless RelocProbe::answer() == 42' );
+    verify_bundled_modules( $moved_again, $output );
+    verify_https( $perl_again, $output );
+    return;
+}
+
+sub verify_unicode_path {
+    my ( $perl, $output ) = @_;
+    my $test
+        = File::Spec->catfile( dirname($output), 't', 'verify-https.pl' );
+    my $quoted_perl = $perl;
+    my $quoted_test = $test;
+    $quoted_perl =~ s/'/''/gx;
+    $quoted_test =~ s/'/''/gx;
+    my $script
+        = "\$ErrorActionPreference = 'Stop'; & '$quoted_perl' '$quoted_test'; exit \$LASTEXITCODE";
+    my $encoded    = encode_base64( encode( 'UTF-16LE', $script ), q{} );
+    my $powershell = File::Spec->catfile( $ENV{SystemRoot} || 'C:\\Windows',
+        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
+    local $ENV{SSL_CERT_FILE}        = undef;
+    local $ENV{SSL_CERT_DIR}         = undef;
+    local $ENV{PERL_LWP_SSL_CA_FILE} = undef;
+    local $ENV{PATH}
+        = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
+    run_in( $output, $powershell, '-NoProfile', '-NonInteractive',
+        '-EncodedCommand', $encoded );
+    return;
+}
+
+sub verify_https {
+    my ( $perl, $output ) = @_;
+    my $test
+        = File::Spec->catfile( dirname($output), 't', 'verify-https.pl' );
+    die "Missing HTTPS verification script: $test\n" unless -f $test;
+    local $ENV{PERL5LIB}             = undef;
+    local $ENV{PERLLIB}              = undef;
+    local $ENV{SSL_CERT_FILE}        = undef;
+    local $ENV{SSL_CERT_DIR}         = undef;
+    local $ENV{PERL_LWP_SSL_CA_FILE} = undef;
+    local $ENV{PATH}
+        = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
+    run_in( $output, $perl, $test );
+    return;
+}
+
+sub verify_bundled_modules {
+    my ( $prefix, $output ) = @_;
+    my $perl = File::Spec->catfile( $prefix, 'bin', 'perl.exe' );
+    local $ENV{PERL5LIB} = undef;
+    local $ENV{PERLLIB}  = undef;
+    local $ENV{PATH}
+        = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
+    for my $module (
+        qw(
+        HTTP::Tiny
+        LWP::UserAgent
+        LWP::Protocol::https
+        IO::Socket::SSL
+        Net::SSLeay
+        Mozilla::CA
+        Perl::Tidy
+        Perl::Critic
+        )
+        )
+    {
+        run_in( $output, $perl, "-M$module", '-e', 'print qq(ok\n)' );
+    }
+    return;
+}
+
+sub test_xs {
+    my ( $perl, $output, $tag ) = @_;
+    my $fixture = File::Spec->catdir( $output, 'verify', "xs-fixture-$tag" );
+    make_path( File::Spec->catdir( $fixture, 'lib' ) );
+    write_file(
+        File::Spec->catfile( $fixture, 'Makefile.PL' ),
+        "use ExtUtils::MakeMaker; WriteMakefile(NAME => 'RelocProbe', VERSION => '0.01');\n"
+    );
+    write_file(
+        File::Spec->catfile( $fixture, 'lib', 'RelocProbe.pm' ),
+        "package RelocProbe; our \$VERSION = '0.01'; require XSLoader; XSLoader::load('RelocProbe', \$VERSION); 1;\n"
+    );
+    write_file(
+        File::Spec->catfile( $fixture, 'RelocProbe.xs' ),
+        <<'XS'
+#include "EXTERN.h"
+#include "perl.h"
+#include "XSUB.h"
+#include <windows.h>
+MODULE = RelocProbe PACKAGE = RelocProbe
+int
+answer()
+CODE:
+  RETVAL = 42;
+OUTPUT:
+  RETVAL
+
+SV *
+loaded_dll_path(name)
+    const char *name
+PREINIT:
+  HMODULE module;
+  char path[MAX_PATH + 1];
+  DWORD length;
+CODE:
+  module = GetModuleHandleA(name);
+  length = module ? GetModuleFileNameA(module, path, sizeof(path)) : 0;
+  RETVAL = length ? newSVpvn(path, length) : newSV(0);
+OUTPUT:
+  RETVAL
+XS
+    );
+    run_in( $fixture, $perl,   'Makefile.PL', 'INSTALLDIRS=site' );
+    run_in( $fixture, 'nmake', '/nologo' );
+    run_in( $fixture, 'nmake', '/nologo', 'install' );
+    my $check = File::Spec->catfile( $fixture, 'check-dlls.pl' );
+    write_file( $check, <<'PERL' );
+use strict;
+use warnings;
+use RelocProbe;
+die "XS probe failed\n" unless RelocProbe::answer() == 42;
+die "OpenSSL loaded at startup\n"
+    if defined RelocProbe::loaded_dll_path('libcrypto-3-x64.dll');
+require Net::SSLeay;
+my $root = $^X;
+$root =~ s{[\\/]bin[\\/][^\\/]+$}{}i;
+$root =~ tr{\\}{/};
+for my $name (qw(libcrypto-3-x64.dll libssl-3-x64.dll)) {
+    my $path = RelocProbe::loaded_dll_path($name);
+    die "Missing $name\n" unless defined $path;
+    $path =~ tr{\\}{/};
+    die "Wrong DLL: $path\n"
+        unless index(lc($path), lc($root)) == 0
+        && $path =~ m{/auto/Net/SSLeay/\Q$name\E$}i;
+}
+PERL
+    run_in( $output, $perl, $check );
+    return;
+}
+
+sub verify_zip {
+    my ( $archive, $output ) = @_;
+    my $dest = File::Spec->catdir( $output, 'verify', "Extracted ZIP $$" );
+    make_path($dest);
+    my $reader = IO::Uncompress::Unzip->new($archive)
+        or croak "Cannot open ZIP: $UnzipError\n";
+    for ( ;; ) {
+        my $name = $reader->getHeaderInfo->{Name};
+        die "Unsafe ZIP entry $name\n"
+            if $name =~ m{(?:^/|^\\|^[A-Za-z]:|(?:^|/)\.\.(?:/|$))}x;
+        my @parts = split m{/}x, $name;
+        my $path  = File::Spec->catfile( $dest, @parts );
+        make_path( dirname($path) );
+        open my $fh, '>:raw', $path or croak "Cannot extract $path: $!";
+        my $data;
+        while (1) {
+            my $size = $reader->read($data);
+            die "ZIP read error: $UnzipError\n" if $size < 0;
+            last                                if $size == 0;
+            print {$fh} $data;
+        }
+        close $fh;
+        last unless $reader->nextStream();
+    }
+    my $perl = File::Spec->catfile( $dest, 'perl-msvc-5.44.0-x64', 'bin',
+        'perl.exe' );
+    my $check = File::Spec->catfile( $output, 'verify', "zip-runtime-$$.pl" );
+    write_file( $check,
+        "use strict; use warnings; use Config; die qq(Bad ZIP install prefix\\n) unless -d \$Config{installprefix};\n"
+    );
+    run_in( $output, $perl, $check );
+    verify_bundled_modules(
+        File::Spec->catdir( $dest, 'perl-msvc-5.44.0-x64' ), $output );
+    verify_https( $perl, $output );
+    verify_launchers( File::Spec->catdir( $dest, 'perl-msvc-5.44.0-x64' ),
+        $output );
+    test_xs( $perl, $output, "zip-$$" );
+    return;
+}
+
+sub verify_launchers {
+    my ( $prefix, $output ) = @_;
+    my $bin     = File::Spec->catdir( $prefix, 'bin' );
+    my $sitebin = File::Spec->catdir( $prefix, 'site', 'bin' );
+    my $perl    = File::Spec->catfile( $bin, 'perl.exe' );
+    my $built
+        = File::Spec->catdir( $output, 'stage', 'perl-msvc-5.44.0-x64' );
+    make_path($sitebin);
+    my $script = File::Spec->catfile( $sitebin, 'portable-probe.pl' );
+    my $batch  = File::Spec->catfile( $sitebin, 'portable-probe.bat' );
+    write_file( $script,
+        "#!$built\\bin\\perl.exe\nprint qq(portable launcher ok\\n);\n" );
+    my $make_launcher
+        = File::Spec->catfile( $output, 'verify', "make-launcher-$$.pl" );
+    write_file( $make_launcher,
+        "use strict; use warnings; use ExtUtils::PL2Bat; ExtUtils::PL2Bat::pl2bat(in => \$ARGV[0], out => \$ARGV[1]);\n"
+    );
+    run_in( $output, $perl, $make_launcher, $script, $batch );
+
+    for my $directory ( $bin, $sitebin ) {
+        next unless -d $directory;
+        find(
+            {   no_chdir => 1,
+                wanted   => sub {
+                    my $file = $File::Find::name;
+                    return unless -f $file && $file =~ /\.bat\z/ix;
+                    open my $in, '<:raw', $file
+                        or croak "Cannot read $file: $!";
+                    local $/ = undef;
+                    my $body = <$in>;
+                    close $in;
+                    die "Absolute Perl shebang remains in $file\n"
+                        if $body =~ m{^\#![A-Za-z]:[^\r\n]*perl(?:\.exe)?}imx;
+                    die "Launcher depends on Perl in PATH: $file\n"
+                        if $body =~ /^\@perl[ \t]/imx;
+                    $body =~ tr{\\}{/};
+                    my $build_path = $built;
+                    $build_path =~ tr{\\}{/};
+                    die "Build path remains in $file\n"
+                        if index( lc($body), lc($build_path) ) >= 0;
+                }
+            },
+            $directory
+        );
+    }
+    local $ENV{PATH}
+        = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
+    run_in( $output, File::Spec->catfile( $bin, 'prove.bat' ), '--version' );
+    run_in( $output, File::Spec->catfile( $bin, 'perlivp.bat' ), '-p' );
+    for my $tool (qw(perltidy perlcritic)) {
+        my $launcher = File::Spec->catfile( $bin, "$tool.bat" );
+        die "Missing bundled launcher: $launcher\n" unless -f $launcher;
+        run_in( $output, $launcher, '--version' );
+    }
+    run_in( $output, $batch );
+    return;
+}
+1;
