@@ -4,7 +4,7 @@
            Manufacturer="Perl MSVC Project"
            Version="5.44.0"
            UpgradeCode="5F7DD31B-E838-4DD8-A577-E353E827513E"
-           Scope="perMachineOrUser">
+           Scope="perUserOrMachine">
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer Perl MSVC version is already installed." />
     <MediaTemplate EmbedCab="yes" />
@@ -23,8 +23,9 @@
       <Directory Id="APPLICATIONFOLDER" Name="Perl" />
     </StandardDirectory>
 
-    <Property Id="INSTALLSCOPE" Value="machine" />
-    <Property Id="ASSOCIATE_PL" Value="0" />
+    <Property Id="INSTALLSCOPE" Value="user" />
+    <Property Id="ASSOCIATE_PL" Value="0" Secure="yes" />
+    <Property Id="ADD_TO_PATH" Value="0" Secure="yes" />
     <Property Id="INSTALLLEVEL" Value="1" />
     <Property Id="APPLICATIONFOLDER" Secure="yes" />
 
@@ -57,6 +58,25 @@
                 Argument="&quot;%1&quot; %*" />
         </Extension>
       </ProgId>
+      <RemoveRegistryKey Id="RemovePerlScriptProgId" Root="HKCR"
+                         Key="PerlMSVC.Script" Action="removeOnUninstall" />
+    </Component>
+
+    <!-- Separate components make the selected PATH hive part of the installed
+         feature state. Uninstall removes only the component that was installed. -->
+    <Component Id="UserPath" Directory="APPLICATIONFOLDER"
+               Guid="978D93BA-AB2B-44F2-B3FB-2E2AC4F32DFC" Bitness="always64">
+      <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
+                     Name="UserPath" Type="integer" Value="1" KeyPath="yes" />
+      <Environment Id="UserPerlPath" Name="PATH" Action="set"
+                   Part="last" System="no" Value="[APPLICATIONFOLDER]bin" />
+    </Component>
+    <Component Id="MachinePath" Directory="APPLICATIONFOLDER"
+               Guid="33988BA1-63AE-4637-ABF4-D072613672E0" Bitness="always64">
+      <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
+                     Name="MachinePath" Type="integer" Value="1" KeyPath="yes" />
+      <Environment Id="MachinePerlPath" Name="PATH" Action="set"
+                   Part="last" System="yes" Value="[APPLICATIONFOLDER]bin" />
     </Component>
 
     <Feature Id="Core" Title="Perl core" Level="1" AllowAbsent="no">
@@ -67,7 +87,18 @@
       <Feature Id="PlAssociationFeature" Title="Associate .pl files with Perl"
                Description="Register Perl MSVC to open .pl files."
                Level="2" AllowAbsent="yes">
+        <Level Condition="ASSOCIATE_PL = &quot;1&quot;" Value="1" />
         <ComponentRef Id="PlAssociation" />
+      </Feature>
+      <Feature Id="UserPathFeature" Title="Add Perl to the current user's PATH"
+               Level="2" AllowAbsent="yes">
+        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND ALLUSERS &lt;&gt; 1 AND MSIINSTALLPERUSER = &quot;1&quot;" Value="1" />
+        <ComponentRef Id="UserPath" />
+      </Feature>
+      <Feature Id="MachinePathFeature" Title="Add Perl to the system PATH"
+               Level="2" AllowAbsent="yes">
+        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND (ALLUSERS = 1 OR NOT MSIINSTALLPERUSER)" Value="1" />
+        <ComponentRef Id="MachinePath" />
       </Feature>
     </Feature>
 
@@ -96,19 +127,22 @@
         <Control Id="Title" Type="Text" X="20" Y="15" Width="330" Height="20"
                  Transparent="yes" Text="Installation options" />
         <Control Id="Description" Type="Text" X="20" Y="40" Width="330" Height="28"
-                 Text="Choose who can use this Perl installation and whether to associate .pl files." />
+                 Text="Choose the install scope, PATH setting, and .pl file association." />
         <Control Id="Scope" Type="RadioButtonGroup" X="24" Y="78"
                  Width="320" Height="60" Property="INSTALLSCOPE">
           <RadioButtonGroup Property="INSTALLSCOPE">
-            <RadioButton Value="machine" X="0" Y="0" Width="300" Height="20"
+            <RadioButton Value="user" X="0" Y="0" Width="300" Height="20"
+                         Text="Only me - %LOCALAPPDATA%\Programs\Perl" />
+            <RadioButton Value="machine" X="0" Y="30" Width="300" Height="20"
                          Text="All users - C:\Program Files\Perl (administrator approval)" />
-            <RadioButton Value="user" X="0" Y="30" Width="300" Height="20"
-                         Text="Only me - C:\Users\%USERNAME%\AppData\Local\Programs\Perl" />
           </RadioButtonGroup>
         </Control>
         <Control Id="AssociatePl" Type="CheckBox" X="24" Y="152"
                  Width="320" Height="18" Property="ASSOCIATE_PL"
                  CheckBoxValue="1" Text="Associate .pl files with Perl MSVC" />
+        <Control Id="AddToPath" Type="CheckBox" X="24" Y="178"
+                 Width="320" Height="18" Property="ADD_TO_PATH"
+                 CheckBoxValue="1" Text="Add Perl\bin to PATH" />
         <Control Id="Back" Type="PushButton" X="180" Y="243"
                  Width="56" Height="17" Text="&amp;Back" />
         <Control Id="Next" Type="PushButton" X="236" Y="243"
@@ -145,8 +179,16 @@
                Value="PlAssociationFeature" Order="7" Condition="ASSOCIATE_PL = &quot;1&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
                Value="PlAssociationFeature" Order="8" Condition="ASSOCIATE_PL &lt;&gt; &quot;1&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="UserPathFeature" Order="9" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;user&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="UserPathFeature" Order="10" Condition="ADD_TO_PATH &lt;&gt; &quot;1&quot; OR INSTALLSCOPE &lt;&gt; &quot;user&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="MachinePathFeature" Order="11" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;machine&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="MachinePathFeature" Order="12" Condition="ADD_TO_PATH &lt;&gt; &quot;1&quot; OR INSTALLSCOPE &lt;&gt; &quot;machine&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Event="NewDialog"
-               Value="VerifyReadyDlg" Order="9" />
+               Value="VerifyReadyDlg" Order="13" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"
                Value="PerlOptionsDlg" Condition="NOT Installed" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"

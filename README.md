@@ -183,13 +183,14 @@ The build script checks pinned submodule revisions, copies sources into `out/wor
 
 The `msi` target packages the existing `out/stage/perl-msvc-5.44.0-x64` tree as `out/perl-msvc-5.44.0-x64.msi` and runs WiX MSI validation. Build the `portable` target first to create that tree. MSI packaging requires WiX Toolset v7 with `WixToolset.UI.wixext` version 7.0.1 installed (`wix extension add WixToolset.UI.wixext/7.0.1`). Set `WIX_EXE` to the full path of `wix.exe` if it is not installed at `C:\Program Files\WiX Toolset v7.0\bin\wix.exe`.
 
-Test a real per-user MSI installation on a disposable Windows host after building the package:
+Test real per-user and per-machine MSI installations on a disposable Windows host after building the package. The machine test requires an elevated shell:
 
 ```bat
-perl t\verify-msi-install.pl --msi out\perl-msvc-5.44.0-x64.msi --disposable-host
+perl t\verify-msi-install.pl --msi out\perl-msvc-5.44.0-x64.msi --scope user --disposable-host
+perl t\verify-msi-install.pl --msi out\perl-msvc-5.44.0-x64.msi --scope machine --disposable-host
 ```
 
-The test installs into a unique path under `out\msi-test`, runs the 441-distribution inventory with the installed Perl, uninstalls the MSI, and leaves install and removal logs for review. It must run on a disposable host because installing the MSI can replace another Perl MSVC installation with the same product version.
+Each test installs into a unique path under `out\msi-test`, selects the optional PATH and `.pl` association features, runs the 441-distribution and four-GUI inventories with the installed Perl, and uninstalls without repeating the scope options. It checks that the selected registry scope gains the PATH entry and association, the other scope stays unchanged, and uninstall removes the installed entries. Install and removal logs remain for review. Run on a disposable host because installing the MSI can replace another Perl MSVC installation with the same product version.
 
 The MSI product version is exactly `5.44.0` for Perl `5.44.0`, including rebuilt packages of that Perl release. WiX gives each MSI build a new product code and replaces an installed package with the same product version. Windows Installer cannot tell which same-version build is newer, so installing an older build can replace a newer one. An installed MSI from the earlier `5.44.1` or `5.44.2` numbering scheme must be uninstalled before installing this corrected version. The MSI product version changes when the bundled Perl version changes.
 
@@ -227,7 +228,7 @@ PDL 2.106 generates C99 complex types that `cl.exe` cannot compile. New PDL XS e
 
 Once release packages are available, download the appropriate MSI or portable ZIP from the repository's GitHub Releases page.
 
-The current MSI installs the same staged package as the ZIP and requires Windows 11 or Windows Server 2025 (or newer). Its setup screen offers an all-users install under `C:\Program Files\Perl` or a current-user install under `%LOCALAPPDATA%\Programs\Perl`. The `.pl` association checkbox is optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Installing for all users requires administrator approval. The target PC needs a compatible Microsoft Visual C++ Redistributable.
+The current MSI installs the same staged package as the ZIP and requires Windows 11 or Windows Server 2025 (or newer). It installs for the current user under `%LOCALAPPDATA%\Programs\Perl` by default; setup also offers an all-users install under `C:\Program Files\Perl`, which requires administrator approval. The **Add Perl\bin to PATH** checkbox is optional and off by default. It updates the current user's PATH for a per-user install or the system PATH for an all-users install. The `.pl` association checkbox is also optional and off by default. It registers Perl MSVC as a handler for `.pl` files; Windows may retain a user's existing default-app choice. Windows Installer records which optional components and install scope were used, then removes their PATH and association entries from the corresponding scope on uninstall. The target PC needs a compatible Microsoft Visual C++ Redistributable.
 
 After installation, run Perl from the chosen install directory. For an all-users installation:
 
