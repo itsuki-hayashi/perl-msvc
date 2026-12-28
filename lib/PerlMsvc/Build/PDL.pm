@@ -26,6 +26,35 @@ sub prepare_source {
     my $ops      = File::Spec->catfile( $source, qw(lib PDL Ops.pd) );
     my $eigens
         = File::Spec->catfile( $source, qw(lib PDL MatrixOps eigens.c) );
+    my $perldl = File::Spec->catfile( $source, qw(script perldl) );
+    my $startup
+        = File::Spec->catfile( $source, qw(lib PDL default.perldlrc) );
+
+    # The Windows launcher names a startup file that PDL does not install.
+    replace_once(
+        $perldl,
+        q{  return "PDL/default.pdl" if } . DOLLAR_SIGN . q{^O =~ /win32/i;},
+        q{  return "PDL/default.perldlrc" if }
+            . DOLLAR_SIGN
+            . q{^O =~ /win32/i;}
+    );
+
+    # A piped perldl session has no ReadLine object during startup.
+    replace_once(
+        $startup,
+        q#if ( #
+            . DOLLAR_SIGN
+            . q#PERLDL::TERM->ReadLine() =~ /::Perl#
+            . DOLLAR_SIGN
+            . q#/ ) {#,
+        q#if ( #
+            . DOLLAR_SIGN
+            . q#PERLDL::TERM && #
+            . DOLLAR_SIGN
+            . q#PERLDL::TERM->ReadLine() =~ /::Perl#
+            . DOLLAR_SIGN
+            . q#/ ) {#
+    );
 
     # NMAKE must pass both generated script paths as single Perl arguments.
     replace_once(

@@ -28,6 +28,7 @@ use Cwd            qw(abs_path getcwd);
 use File::Basename qw(dirname);
 use File::Spec     ();
 use File::Temp     qw(tempdir);
+use IPC::Open2     qw(open2);
 
 require HTTP::Tiny;
 require LWP::UserAgent;
@@ -92,6 +93,7 @@ require Math::BigInt::GMP;
 
 verify_b_c();
 verify_pdl();
+verify_perldl();
 verify_nytprof_zlib();
 
 my $term = Term::ReadLine->new('Perl MSVC bundle test');
@@ -335,6 +337,32 @@ sub verify_pdl {
         'complex arc cosine real' );
     assert_close( $arc_cosine->im->sclr, COMPLEX_ARCCOS_IMAGINARY,
         'complex arc cosine imaginary' );
+    return;
+}
+
+sub verify_perldl {
+    my $bin    = File::Spec->catdir( dirname($EXECUTABLE_NAME) );
+    my $script = File::Spec->catfile( $bin, 'perldl.bat' );
+    if ( !( -s $script ) ) {
+        die "Missing bundled PDL shell $script\n";
+    }
+    my $pid
+        = open2( my $read, my $write, $EXECUTABLE_NAME, '-x', '-S', $script );
+    print {$write} "exit\n"
+        or die "Cannot send exit to PDL shell: $OS_ERROR\n";
+    close $write or die "Cannot close PDL shell input: $OS_ERROR\n";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $output = <$read>;
+    close $read or die "Cannot close PDL shell output: $OS_ERROR\n";
+    waitpid $pid, 0;
+
+    if (   $CHILD_ERROR != 0
+        || $output !~ m{Reading[ ]PDL/default[.]perldlrc[.][.][.]}xms
+        || $output !~ m{Loaded[ ]PDL[ ]v2[.]106}xms )
+    {
+        die
+            "Bundled PDL shell did not load its default startup file (status $CHILD_ERROR): $output\n";
+    }
     return;
 }
 
