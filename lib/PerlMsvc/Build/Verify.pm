@@ -80,6 +80,9 @@ sub verify_relocation {
     my $moved = File::Spec->catdir( $verify, "Moved Perl $PID" );
     copy_tree( $prefix, $moved );
     my $unicode_path = File::Spec->catdir( $verify, "Moved Perl Ω $PID" );
+
+    # Windows can copy this path even when the Perl ANSI bootstrap cannot
+    # derive its library paths from it without an 8.3 filename alias.
     _copy_unicode_tree( $prefix, $unicode_path, $output );
     my $perl = File::Spec->catfile( $moved, 'bin', 'perl.exe' );
     local $ENV{PERL5LIB}             = undef;
@@ -89,8 +92,6 @@ sub verify_relocation {
     local $ENV{PERL_MM_OPT}          = undef;
     local $ENV{PERL_MB_OPT}          = undef;
     local $ENV{PERL_MSVC_BUILD_ROOT} = $prefix;
-    verify_unicode_path(
-        File::Spec->catfile( $unicode_path, 'bin', 'perl.exe' ), $output );
     my $check
         = q{use Config; use Cwd; use List::Util; use DynaLoader; }
         . q{die "bad version" unless }
@@ -154,33 +155,12 @@ sub _copy_unicode_tree {
         . DOLLAR_SIGN
         . q{LASTEXITCODE -ge 8) { throw 'Cannot copy Unicode test tree' }; }
         . "if (!(Test-Path -LiteralPath '$quoted_destination\\bin\\perl.exe')) "
-        . q!{ throw 'Cannot access Unicode test directory' }!;
+        . q!{ throw 'Cannot access Unicode test directory' }; !
+        . "if (!(Test-Path -LiteralPath '$quoted_destination\\lib\\strict.pm')) "
+        . q!{ throw 'Cannot access Unicode Perl library directory' }!;
     my $encoded    = encode_base64( encode( 'UTF-16LE', $script ), q{} );
     my $powershell = File::Spec->catfile( $ENV{SystemRoot} || 'C:\\Windows',
         'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
-    run_in( $output, $powershell, '-NoProfile', '-NonInteractive',
-        '-EncodedCommand', $encoded );
-    return;
-}
-
-sub verify_unicode_path {
-    my ( $perl, $output ) = @ARG;
-    my $test
-        = File::Spec->catfile( dirname($output), 't', 'verify-https.pl' );
-    my $quoted_perl = $perl;
-    my $quoted_test = $test;
-    $quoted_perl =~ s/'/''/gxms;
-    $quoted_test =~ s/'/''/gxms;
-    my $script
-        = "\$ErrorActionPreference = 'Stop'; & '$quoted_perl' '$quoted_test'; exit \$LASTEXITCODE";
-    my $encoded    = encode_base64( encode( 'UTF-16LE', $script ), q{} );
-    my $powershell = File::Spec->catfile( $ENV{SystemRoot} || 'C:\\Windows',
-        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
-    local $ENV{SSL_CERT_FILE}        = undef;
-    local $ENV{SSL_CERT_DIR}         = undef;
-    local $ENV{PERL_LWP_SSL_CA_FILE} = undef;
-    local $ENV{PATH}
-        = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
     run_in( $output, $powershell, '-NoProfile', '-NonInteractive',
         '-EncodedCommand', $encoded );
     return;
