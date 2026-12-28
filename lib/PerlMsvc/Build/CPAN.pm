@@ -625,6 +625,20 @@ ORIGINAL
 PATCHED
         );
     }
+    if ( $entry->{name} eq 'Locale-Maketext-Lexicon-1.00' ) {
+
+        # Newer PPI parses the underscore function as a Word token.
+        replace_once(
+            File::Spec->catfile(
+                $source, qw(lib Locale Maketext Extract Plugin PPI.pm)
+            ),
+            <<'ORIGINAL', <<'PATCHED'
+my %subnames = map { $_ => 1 } qw (translate maketext gettext l loc x __);
+ORIGINAL
+my %subnames = map { $_ => 1 } qw (translate maketext gettext l loc x _ __);
+PATCHED
+        );
+    }
     return;
 }
 

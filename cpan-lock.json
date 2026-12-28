@@ -6285,6 +6285,336 @@
          "test" : true,
          "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Catalyst-Devel-1.42.tar.gz",
          "version" : "1.42"
+      },
+      {
+         "archive" : "Locale-Maketext-Lexicon-1.00.tar.gz",
+         "license" : [
+            "mit"
+         ],
+         "name" : "Locale-Maketext-Lexicon-1.00",
+         "sha256" : "b73f6b04a58d3f0e38ebf2115a4c1532f1a4eef6fac5c6a2a449e4e14c1ddc7c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DRTECH/Locale-Maketext-Lexicon-1.00.tar.gz",
+         "version" : "1.00"
+      },
+      {
+         "archive" : "MooseX-Traits-Pluggable-0.12.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "MooseX-Traits-Pluggable-0.12",
+         "sha256" : "ab96b7950ecbf29b836fdfeebbe0aac22ca573e7183be7cb7d6d12df22ab58ca",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RK/RKITOVER/MooseX-Traits-Pluggable-0.12.tar.gz",
+         "version" : "0.12"
+      },
+      {
+         "archive" : "Template-Timer-1.00.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Template-Timer-1.00",
+         "sha256" : "b7314cb365209d93557b8054e0311ae8c3cb5d1c9d228d1eb3e3fc193a5b77b4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/Template-Timer-1.00.tar.gz",
+         "version" : "1.00"
+      },
+      {
+         "archive" : "URI-Find-20160806.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "URI-Find-20160806",
+         "sha256" : "e213a425a51b5f55324211f37909d78749d0bacdea259ba51a9855d0d19663d6",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/M/MS/MSCHWERN/URI-Find-20160806.tar.gz",
+         "version" : "20160806"
+      },
+      {
+         "archive" : "Catalyst-Plugin-Authentication-0.10029.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Plugin-Authentication-0.10029",
+         "sha256" : "1c8c715e62f34a781ac82060be4766bfc31c95bb2709e7a0efe46980f2f997b2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Catalyst-Plugin-Authentication-0.10029.tar.gz",
+         "version" : "0.10029"
+      },
+      {
+         "archive" : "Catalyst-Component-InstancePerContext-0.001001.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Component-InstancePerContext-0.001001",
+         "sha256" : "7f63f930e1e613f15955c9e6d73873675c50c0a3bc2a61a034733361ed26d271",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/G/GR/GRODITI/Catalyst-Component-InstancePerContext-0.001001.tar.gz",
+         "version" : "0.001001"
+      },
+      {
+         "archive" : "Catalyst-Controller-ActionRole-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Controller-ActionRole-0.17",
+         "sha256" : "21f100392d5ff80d477a391786be28e26ab4ffa0ab3a2f6b74eee3e9803182b0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Catalyst-Controller-ActionRole-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "Catalyst-Model-Adaptor-0.10.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Model-Adaptor-0.10",
+         "sha256" : "9312eb4c022ae2990d394c4f4902683b853d5456a40004dbd1829640f913cbba",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BO/BOBTFISH/Catalyst-Model-Adaptor-0.10.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "Catalyst-View-TT-0.46.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-View-TT-0.46",
+         "sha256" : "eda4457dbbf81a4241b735a5d469d9727d8a3091d24af1ae3c9a20f024de51cc",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JJ/JJNAPIORK/Catalyst-View-TT-0.46.tar.gz",
+         "version" : "0.46"
+      },
+      {
+         "archive" : "Catalyst-View-Email-0.36.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-View-Email-0.36",
+         "sha256" : "837211a96098cec16698ff09b135b8e30d2664db2e1b1dd205f5a07d13a8bd3c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DH/DHOSS/Catalyst-View-Email-0.36.tar.gz",
+         "version" : "0.36"
+      },
+      {
+         "archive" : "Catalyst-Action-REST-1.22.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Action-REST-1.22",
+         "sha256" : "f45b2cd80a1d596165951cb8644175e96870799439427f18d62b9df34b0f7433",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Catalyst-Action-REST-1.22.tar.gz",
+         "version" : "1.22"
+      },
+      {
+         "archive" : "Catalyst-ActionRole-ACL-0.07.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-ActionRole-ACL-0.07",
+         "sha256" : "1af0fa5d6d38e8edf6b6c5349b69f03cc541b68d700aaf782196f4e3f2bbf816",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BO/BOBTFISH/Catalyst-ActionRole-ACL-0.07.tar.gz",
+         "version" : "0.07"
+      },
+      {
+         "archive" : "Catalyst-Authentication-Credential-HTTP-1.019.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Authentication-Credential-HTTP-1.019",
+         "sha256" : "ec81e96c2a3f6586ea41d088ea8e801b1f34001ab19cc9a65def8a38c39a5bda",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/A/AB/ABRAXXA/Catalyst-Authentication-Credential-HTTP-1.019.tar.gz",
+         "version" : "1.019"
+      },
+      {
+         "archive" : "Catalyst-Plugin-I18N-0.10.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Plugin-I18N-0.10",
+         "sha256" : "f6039bdb2894b200ee379e4a69ea9bd9ce37611c64738d2e7b94bb05ad75399c",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BO/BOBTFISH/Catalyst-Plugin-I18N-0.10.tar.gz",
+         "version" : "0.10"
+      },
+      {
+         "archive" : "Catalyst-Plugin-StackTrace-0.12.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Plugin-StackTrace-0.12",
+         "sha256" : "329dacd0ba09d10a76087ab176f95db6ba3db26a2d0fe33eee2f5e46ced753ac",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/B/BO/BOBTFISH/Catalyst-Plugin-StackTrace-0.12.tar.gz",
+         "version" : "0.12"
+      },
+      {
+         "archive" : "CatalystX-Component-Traits-0.19.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CatalystX-Component-Traits-0.19",
+         "sha256" : "084944e9c9d0dfb10d4ab3453e1c125fdee39129b46d17c0234c3c5351640447",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RK/RKITOVER/CatalystX-Component-Traits-0.19.tar.gz",
+         "version" : "0.19"
+      },
+      {
+         "archive" : "CatalystX-LeakChecker-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "CatalystX-LeakChecker-0.06",
+         "sha256" : "0e3aa438025adf775a631edaf7e2beb0a617f3894b40afbd875c2a57ed5bdbc0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/F/FL/FLORA/CatalystX-LeakChecker-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "Rose-Object-0.860.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Rose-Object-0.860",
+         "sha256" : "f3ff294097b1a4b02a4bae6dc3544ded744a08972e831c1d2741083403197f47",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSIRACUSA/Rose-Object-0.860.tar.gz",
+         "version" : "0.860"
+      },
+      {
+         "archive" : "Rose-DateTime-0.540.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Rose-DateTime-0.540",
+         "sha256" : "1e42802d0944e9669599b7d0dea1e77a0d17a42123f8ca555180db4e7218e34a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSIRACUSA/Rose-DateTime-0.540.tar.gz",
+         "version" : "0.540"
+      },
+      {
+         "archive" : "Time-Clock-1.03.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Time-Clock-1.03",
+         "sha256" : "35e8a8bbfcdb35d86dd4852a9cd32cfb455a9b42e22669186e920c8aca017aef",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSIRACUSA/Time-Clock-1.03.tar.gz",
+         "version" : "1.03"
+      },
+      {
+         "archive" : "Bit-Vector-7.5.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Bit-Vector-7.5",
+         "sha256" : "23979226b47db204b80eb3358fa49bd27322a239dc109b51bcdebb91548e818e",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/Bit-Vector-7.5.tar.gz",
+         "version" : "7.5"
+      },
+      {
+         "archive" : "DateTime-Format-Strptime-1.80.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "DateTime-Format-Strptime-1.80",
+         "sha256" : "efe5e2be70425efc123a4e57f4b96b2d23beb03200c8326495b5b433b6b77158",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/DateTime-Format-Strptime-1.80.tar.gz",
+         "version" : "1.80"
+      },
+      {
+         "archive" : "DateTime-Format-Builder-0.83.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "DateTime-Format-Builder-0.83",
+         "sha256" : "61ffb23d85b3ca1786b2da3289e99b57e0625fe0e49db02a6dc0cb62c689e2f2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/DateTime-Format-Builder-0.83.tar.gz",
+         "version" : "0.83"
+      },
+      {
+         "archive" : "DateTime-Format-MySQL-0.08.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DateTime-Format-MySQL-0.08",
+         "sha256" : "19cb70e98584655e354d2d6a8e71cc5ca902dddc3ac44416712f9163d122b9e8",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/X/XM/XMIKEW/DateTime-Format-MySQL-0.08.tar.gz",
+         "version" : "0.08"
+      },
+      {
+         "archive" : "DateTime-Format-Pg-0.16014.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DateTime-Format-Pg-0.16014",
+         "sha256" : "38bb9666524dc384c3366f6342cb9656c50bac0f9716a3d44f1cf552ccbe0eb9",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DM/DMAKI/DateTime-Format-Pg-0.16014.tar.gz",
+         "version" : "0.16014"
+      },
+      {
+         "archive" : "Convert-NLS_DATE_FORMAT-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Convert-NLS_DATE_FORMAT-0.06",
+         "sha256" : "20ab8070c56377bd302c9ec5a16873714026d03e56a31cf70ab65632c1ed5bc7",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KO/KOLIBRIE/Convert-NLS_DATE_FORMAT-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "DateTime-Format-Oracle-0.06.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "DateTime-Format-Oracle-0.06",
+         "sha256" : "9f18d1eb3dff38e046ba063d6b54cc7d68464640ce69d7d1578a2ccd285ca8d4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/K/KO/KOLIBRIE/DateTime-Format-Oracle-0.06.tar.gz",
+         "version" : "0.06"
+      },
+      {
+         "archive" : "SQL-ReservedWords-0.8.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "SQL-ReservedWords-0.8",
+         "sha256" : "09f4aecf1bd8efdd3f9b39f16a240c4e9ceb61eb295b88145c96eb9d58504a2a",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/C/CH/CHANSEN/SQL-ReservedWords-0.8.tar.gz",
+         "version" : "0.8"
+      },
+      {
+         "archive" : "Rose-DB-0.788.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Rose-DB-0.788",
+         "sha256" : "d380136016ebe5e349b80a06dbc20da2ca19c2eaeaa0ef2faea2820e955e762d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSIRACUSA/Rose-DB-0.788.tar.gz",
+         "version" : "0.788"
+      },
+      {
+         "archive" : "Rose-DB-Object-0.823.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Rose-DB-Object-0.823",
+         "sha256" : "b5f881e05ae77d5f9a0602a304f3239b945dc64b3686faf98d733e837a4d4978",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/J/JS/JSIRACUSA/Rose-DB-Object-0.823.tar.gz",
+         "version" : "0.823"
       }
    ],
    "schema" : 1

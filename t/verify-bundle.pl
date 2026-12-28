@@ -83,6 +83,21 @@ require PDL;
 require Catalyst;
 require Catalyst::Devel;
 require Catalyst::Helper;
+require Catalyst::Model::Adaptor;
+require Catalyst::View::TT;
+require Catalyst::View::Email;
+require Catalyst::Controller::ActionRole;
+require CatalystX::Component::Traits;
+require Catalyst::Action::REST;
+require Catalyst::Component::InstancePerContext;
+require Catalyst::Plugin::Authentication;
+require Catalyst::Authentication::Credential::HTTP;
+require Catalyst::ActionRole::ACL;
+require Catalyst::Plugin::I18N;
+require Catalyst::Plugin::StackTrace;
+require CatalystX::LeakChecker;
+require Rose::DB;
+require Rose::DB::Object;
 require IO::Async;
 require Future;
 require FFI::Platypus;
@@ -97,6 +112,7 @@ verify_b_c();
 verify_pdl();
 verify_perldl();
 verify_catalyst_devel();
+verify_rose_db_object();
 verify_nytprof_zlib();
 
 my $term = Term::ReadLine->new('Perl MSVC bundle test');
@@ -169,6 +185,49 @@ verify_gui_paths();
 
 print "Bundled modules and local smoke checks passed\n"
     or croak 'Cannot print: ' . $OS_ERROR;
+
+sub verify_rose_db_object {
+    my $directory = tempdir( CLEANUP => 1 );
+    my $database_file
+        = File::Spec->catfile( $directory, 'rose-probe.sqlite' );
+    Rose::DB->register_db(
+        domain   => 'perl_msvc_probe',
+        type     => 'main',
+        driver   => 'sqlite',
+        database => $database_file,
+    );
+    Rose::DB->default_domain('perl_msvc_probe');
+    Rose::DB->default_type('main');
+    my $rose_db = Rose::DB->new(
+        domain => 'perl_msvc_probe',
+        type   => 'main',
+    );
+    $rose_db->dbh->do(
+        'CREATE TABLE bundle_probe (id INTEGER PRIMARY KEY, value INTEGER NOT NULL)'
+    );
+
+    @PerlMsvc::RoseProbe::ISA = ('Rose::DB::Object');
+    PerlMsvc::RoseProbe->meta->setup(
+        table   => 'bundle_probe',
+        columns =>
+            [ id => { type => 'integer' }, value => { type => 'integer' } ],
+        pk_columns => 'id',
+    );
+    my $rose_object = PerlMsvc::RoseProbe->new(
+        db    => $rose_db,
+        id    => 1,
+        value => BUNDLE_PROBE_VALUE,
+    );
+    $rose_object->save;
+    my $loaded = PerlMsvc::RoseProbe->new( db => $rose_db, id => 1 );
+    $loaded->load;
+
+    if ( !( $loaded->value == BUNDLE_PROBE_VALUE ) ) {
+        die "Bundled Rose::DB::Object SQLite query failed\n";
+    }
+    $rose_db->disconnect;
+    return;
+}
 
 sub verify_b_c {
     require B::C;

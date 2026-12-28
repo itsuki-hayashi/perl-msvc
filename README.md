@@ -222,6 +222,10 @@ A package is complete only when the target-Perl verifier resolves every inventor
 
 Catalyst::Devel 1.42 and its Windows-usable dependencies are bundled so `bin\catalyst.bat` can generate an application with `script\myapp_create.pl`. Building a generated application requires `nmake` from a Visual Studio developer shell. The older Task::Catalyst meta-package is omitted because it requires Starman, which [upstream states does not support Win32](https://metacpan.org/pod/Starman).
 
+The bundle also includes Catalyst::Model::Adaptor, Catalyst::View::TT, Catalyst::View::Email, Catalyst::Controller::ActionRole, CatalystX::Component::Traits, Catalyst::Action::REST, Catalyst::Component::InstancePerContext, Catalyst::Plugin::Authentication, Catalyst::Authentication::Credential::HTTP, Catalyst::ActionRole::ACL, Catalyst::Plugin::I18N, Catalyst::Plugin::StackTrace, and CatalystX::LeakChecker. Catalyst::Plugin::Static::Simple, Catalyst::Plugin::ConfigLoader, and Catalyst::Plugin::Unicode::Encoding were already included. The larger dependency sets for Catalyst::Model::DBIC::Schema, CatalystX::SimpleLogin, Catalyst::Authentication::Store::DBIx::Class, Test::WWW::Mechanize::Catalyst, CatalystX::REPL, and CatalystX::Profile are deferred.
+
+Rose::DB::Object is bundled as another object-relational mapper, with Rose::DB and its required date, SQL, and bit-vector modules. Package verification uses it with the bundled SQLite driver.
+
 The target inventory includes `Win32::EventLog`. Optional Windows Event Log integration through the Sys::Syslog backend also needs registry registration; installing the module does not enable that system integration. Log::Log4perl's ordinary logger initialization works without it.
 
 The pinned `ack` 3.10.0 release has outstanding reports for [CVE-2026-49145 and CVE-2026-49147](https://github.com/beyondgrep/ack3/issues/408). Use care when running it in an untrusted project tree or displaying untrusted filenames until a corrected release is available and pinned here.
