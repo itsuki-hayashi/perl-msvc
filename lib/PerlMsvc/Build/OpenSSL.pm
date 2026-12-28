@@ -12,6 +12,7 @@ use File::Copy     qw(copy);
 use File::Find     qw(find);
 use File::Path     qw(make_path remove_tree);
 use File::Spec;
+use PerlMsvc::Build::Util qw(replace_once);
 
 use Exporter qw(import);
 
@@ -43,6 +44,7 @@ sub build_and_stage {
     _remove_owned_tree( $work,   $out );
     _remove_owned_tree( $prefix, $out );
     _copy_tree( $source, $work );
+    _patch_build_helpers($work);
     make_path($prefix);
 
     _run( $run, $work, 'nasm', '-v' );
@@ -63,6 +65,37 @@ sub build_and_stage {
     _check_products($prefix);
     _stage_license( $stage, $source );
     return $prefix;
+}
+
+sub _patch_build_helpers {
+    my ($work) = @ARG;
+    replace_once(
+        File::Spec->catfile(
+            $work, 'providers', 'common', 'der', 'oids_to_c.pm'
+        ),
+        "        use re 'debugcolor';\n",
+        "        # Release builds do not need regex tracing.\n"
+    );
+    replace_once(
+        File::Spec->catfile( $work, 'util', 'mkinstallvars.pl' ),
+        <<'OLD',
+    push @{$values{$k}}, $v;
+}
+
+# special case for LIBDIR vs libdir.
+OLD
+        <<'NEW'
+    push @{$values{$k}}, $v;
+}
+foreach my $k (qw(LIBDIR libdir COMMENT)) {
+    $values{$k} ||= [''];
+    $values{$k}->[0] //= '';
+}
+
+# special case for LIBDIR vs libdir.
+NEW
+    );
+    return;
 }
 
 sub bundle_net_ssleay_dlls {
