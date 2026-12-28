@@ -113,7 +113,7 @@ sub main {
         croak $failure;
     }
     print
-        "Installed $scope MSI passed module, PATH, association, and removal checks\n"
+        "Installed $scope MSI passed module, PATH, PATHEXT, association, and removal checks\n"
         or croak 'Cannot print: ' . $OS_ERROR;
     return;
 }
@@ -141,8 +141,10 @@ sub validate_test_inputs {
 sub assert_clean_registry {
     my ($state) = @ARG;
     for my $context (qw(user machine)) {
-        if ( $state->{$context}{handler}
-            || defined $state->{$context}{path_marker} )
+        if (   $state->{$context}{handler}
+            || defined $state->{$context}{path_marker}
+            || defined $state->{$context}{pathext_marker}
+            || defined $state->{$context}{pathext_base_marker} )
         {
             croak
                 "Remove an existing Perl MSVC association or PATH entry before MSI testing\n";
@@ -183,6 +185,25 @@ sub verify_installed {
     if ( !defined $installed->{ $arg{scope} }{path_marker} ) {
         croak "MSI did not record its $arg{scope} PATH component\n";
     }
+    if (   !pathext_contains( $installed->{ $arg{scope} }{pathext}, '.PL' )
+        || !defined $installed->{ $arg{scope} }{pathext_marker} )
+    {
+        croak "MSI did not add .PL to the $arg{scope} PATHEXT\n";
+    }
+    if ( $arg{scope} eq 'user'
+        && !defined $arg{before}{user}{pathext} )
+    {
+        for my $extension (qw(.COM .EXE .BAT .CMD)) {
+            if (
+                !pathext_contains( $installed->{user}{pathext}, $extension ) )
+            {
+                croak "User PATHEXT lost $extension\n";
+            }
+        }
+        if ( !defined $installed->{user}{pathext_base_marker} ) {
+            croak "MSI did not preserve the original user PATHEXT\n";
+        }
+    }
     if (  !( $installed->{ $arg{scope} }{handler} )
         || ( $installed->{ $arg{scope} }{association} // q{} ) ne
         'PerlMSVC.Script' )
@@ -193,6 +214,7 @@ sub verify_installed {
     if ( index( $command, lc $arg{perl} ) < 0 ) {
         croak "MSI .pl command does not point to $arg{perl}\n";
     }
+    verify_powershell_script( $installed->{ $arg{scope} }{pathext} );
     return;
 }
 
@@ -209,6 +231,13 @@ sub verify_removed {
         || defined $removed->{ $arg{scope} }{path_marker} )
     {
         croak "MSI removal left a $arg{scope} PATH entry behind\n";
+    }
+    if ( ( $removed->{ $arg{scope} }{pathext} // q{} ) ne
+           ( $arg{before}{ $arg{scope} }{pathext} // q{} )
+        || defined $removed->{ $arg{scope} }{pathext_marker}
+        || defined $removed->{ $arg{scope} }{pathext_base_marker} )
+    {
+        croak "MSI removal did not restore $arg{scope} PATHEXT\n";
     }
     if ( $removed->{ $arg{scope} }{handler}
         || ( $removed->{ $arg{scope} }{association} // q{} ) eq
@@ -244,14 +273,19 @@ foreach ($scope in @('user', 'machine')) {
         $root = [Microsoft.Win32.Registry]::CurrentUser
         $environment = 'Environment'
         $marker = 'UserPath'
+        $path_ext_marker = 'UserPathExt'
     } else {
         $root = [Microsoft.Win32.Registry]::LocalMachine
         $environment = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
         $marker = 'MachinePath'
+        $path_ext_marker = 'MachinePathExt'
     }
     $state[$scope] = @{
         path = Read-Value $root $environment 'Path'
         path_marker = Read-Value $root 'Software\PerlMSVC' $marker
+        pathext = Read-Value $root $environment 'PATHEXT'
+        pathext_marker = Read-Value $root 'Software\PerlMSVC' $path_ext_marker
+        pathext_base_marker = Read-Value $root 'Software\PerlMSVC' 'UserPathExtBase'
         association = Read-Value $root 'Software\Classes\.pl' ''
         handler = Test-Key $root 'Software\Classes\PerlMSVC.Script'
         command = Read-Value $root 'Software\Classes\PerlMSVC.Script\shell\open\command' ''
@@ -282,6 +316,57 @@ sub path_contains {
         }
     }
     return 0;
+}
+
+sub pathext_contains {
+    my ( $value, $extension ) = @ARG;
+    for my $entry ( split /;/xms, ( $value // q{} ) ) {
+        $entry =~ s/\A\s+|\s+\z//gxms;
+        my $candidate = uc $entry;
+        if ( $candidate eq uc $extension ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+sub verify_powershell_script {
+    my ($path_ext) = @ARG;
+    my $probe_dir  = tempdir( CLEANUP => 1 );
+    my $script     = File::Spec->catfile( $probe_dir, 'direct.pl' );
+    open my $output, '>', $script
+        or croak "Cannot create $script: $OS_ERROR";
+    print {$output} 'print "PERL_MSVC_DIRECT_PROBE\\n";', "\n"
+        or croak "Cannot write $script: $OS_ERROR";
+    close $output or croak "Cannot close $script: $OS_ERROR";
+
+    my $quoted_script = $script;
+    $quoted_script =~ s/'/''/gxms;
+    my $quoted_path_ext = $path_ext;
+    $quoted_path_ext =~ s/'/''/gxms;
+    my $command = "\$env:PATHEXT = '$quoted_path_ext'; & '$quoted_script'";
+    my $encoded = encode_base64( encode( 'UTF-16LE', $command ), q{} );
+    my $windows_powershell
+        = File::Spec->catfile( $ENV{SystemRoot} // 'C:\\Windows',
+        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
+    my $power_shell_7
+        = File::Spec->catfile( $ENV{ProgramFiles} // 'C:\\Program Files',
+        'PowerShell', '7', 'pwsh.exe' );
+
+    for my $powershell ( $windows_powershell, $power_shell_7 ) {
+        next if !( -f $powershell );
+        open my $capture, q{-|}, $powershell, '-NoProfile',
+            '-NonInteractive', '-EncodedCommand', $encoded
+            or croak "Cannot start $powershell: $OS_ERROR";
+        local $INPUT_RECORD_SEPARATOR = undef;
+        my $result = <$capture> // q{};
+        close $capture
+            or croak "Direct .pl invocation failed in $powershell";
+        if ( $result !~ /PERL_MSVC_DIRECT_PROBE/xms ) {
+            croak "Direct .pl invocation opened outside $powershell\n";
+        }
+    }
+    return;
 }
 
 sub assert_scope_unchanged {

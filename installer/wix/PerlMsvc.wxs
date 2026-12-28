@@ -27,6 +27,10 @@
     <Property Id="ASSOCIATE_PL" Value="0" Secure="yes" />
     <Property Id="ADD_TO_PATH" Value="0" Secure="yes" />
     <Property Id="APPLICATIONFOLDER" Secure="yes" />
+    <Property Id="USER_PATHEXT" Secure="yes">
+      <RegistrySearch Id="ExistingUserPathExt" Root="HKCU"
+                      Key="Environment" Name="PATHEXT" Type="raw" />
+    </Property>
 
     <CustomAction Id="SetApplicationFolder" Property="APPLICATIONFOLDER"
                   Value="[ProgramFiles64Folder]Perl" />
@@ -74,6 +78,34 @@
                    Part="last" System="yes" Value="[APPLICATIONFOLDER]bin" />
     </Component>
 
+    <!-- PowerShell executes associated console scripts in the current terminal
+         only when their extension is present in PATHEXT. A new per-user value
+         must start with the effective PATHEXT, or it would hide .EXE/.BAT. -->
+    <Component Id="UserPathExtBase" Directory="APPLICATIONFOLDER"
+               Guid="036108F6-5418-4207-A7EC-0418C7692578" Bitness="always64"
+               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND NOT USER_PATHEXT">
+      <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
+                     Name="UserPathExtBase" Type="integer" Value="1" KeyPath="yes" />
+      <Environment Id="AUserPathExtBase" Name="PATHEXT" Action="set"
+                   System="no" Value="[%PATHEXT]" />
+    </Component>
+    <Component Id="UserPathExt" Directory="APPLICATIONFOLDER"
+               Guid="CE76DEC0-4598-4E59-934D-8E7835AD0303" Bitness="always64"
+               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS)">
+      <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
+                     Name="UserPathExt" Type="integer" Value="1" KeyPath="yes" />
+      <Environment Id="BUserPathExtPl" Name="PATHEXT" Action="set"
+                   Part="last" System="no" Value=".PL" />
+    </Component>
+    <Component Id="MachinePathExt" Directory="APPLICATIONFOLDER"
+               Guid="5C53CEFE-4EAC-4439-ABC8-F281BC7ACC92" Bitness="always64"
+               Condition="ASSOCIATE_PL = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))">
+      <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
+                     Name="MachinePathExt" Type="integer" Value="1" KeyPath="yes" />
+      <Environment Id="MachinePathExtPl" Name="PATHEXT" Action="set"
+                   Part="last" System="yes" Value=".PL" />
+    </Component>
+
     <Feature Id="Core" Title="Perl core" Level="1" AllowAbsent="no">
       <ComponentRef Id="PerlExecutable" />
       <Files Include="$(var.Stage)\**" Directory="APPLICATIONFOLDER">
@@ -82,6 +114,9 @@
       <ComponentRef Id="PlAssociation" />
       <ComponentRef Id="UserPath" />
       <ComponentRef Id="MachinePath" />
+      <ComponentRef Id="UserPathExtBase" />
+      <ComponentRef Id="UserPathExt" />
+      <ComponentRef Id="MachinePathExt" />
     </Feature>
 
     <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
