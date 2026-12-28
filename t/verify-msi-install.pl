@@ -47,10 +47,10 @@ sub main {
     my $run_dir = tempdir( 'run-XXXXXX', DIR => $work, CLEANUP => 0 );
     my $prefix
         = $scope eq 'machine'
-        ? File::Spec->catdir( $ENV{ProgramW6432} // 'C:\\Program Files',
+        ? File::Spec->catdir( ( $ENV{ProgramW6432} // 'C:\\Program Files' ),
         'Perl' )
-        : File::Spec->catdir( $ENV{LOCALAPPDATA}
-            // croak 'LOCALAPPDATA is not set',
+        : File::Spec->catdir(
+        ( $ENV{LOCALAPPDATA} // croak 'LOCALAPPDATA is not set' ),
         'Programs', 'Perl' );
     my $install_log = File::Spec->catfile( $run_dir, 'install.log' );
     my $remove_log  = File::Spec->catfile( $run_dir, 'remove.log' );
