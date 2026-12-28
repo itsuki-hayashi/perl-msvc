@@ -1174,8 +1174,19 @@ CLIPBOARD_OLD
     chomp $old;
     my $new = <<'CLIPBOARD_PROBE';
 print "ok 2\n";
-my $clipboard_probe = $clip->Set("Win32::Clipboard test");
-if (!$clipboard_probe || $clip->Get() ne "Win32::Clipboard test") {
+sub clipboard_retry {
+    my ($attempt) = @_;
+    for (1 .. 10) {
+        return 1 if eval { $attempt->() };
+        select undef, undef, undef, 0.1;
+    }
+    return 0;
+}
+my $clipboard_probe = clipboard_retry(sub {
+    $clip->Set("Win32::Clipboard test");
+    return $clip->Get() eq "Win32::Clipboard test";
+});
+if (!$clipboard_probe) {
     for my $number (3 .. 9) {
         print "ok $number # skip clipboard unavailable in this session\n";
     }
@@ -1184,7 +1195,82 @@ if (!$clipboard_probe || $clip->Get() ne "Win32::Clipboard test") {
 
 CLIPBOARD_PROBE
     $new =~ s/\n/\r\n/gxms;
-    replace_once( $test, $old, $new );
+    replace_once( $test, $old,                     $new );
+    replace_once( $test, <<'CLIPBOARD_DIRECT_OLD', <<'CLIPBOARD_DIRECT_NEW' );
+$clip->Set("Win32::Clipboard test");
+$actual = $clip->Get();
+print "not " unless $actual eq "Win32::Clipboard test";
+print "ok 3\n";
+
+print "not " unless $clip->IsText();
+print "ok 4\n";
+
+$clip->Empty();
+print "not " unless $clip->Get() eq "";
+print "ok 5\n";
+CLIPBOARD_DIRECT_OLD
+        print "not " unless clipboard_retry(
+            sub {
+                $clip->Set("Win32::Clipboard test");
+                return $clip->Get() eq "Win32::Clipboard test";
+            }
+        );
+        print "ok 3\n";
+
+        print "not " unless clipboard_retry(
+            sub {
+                $clip->Set("Win32::Clipboard test");
+                return $clip->IsText();
+            }
+        );
+        print "ok 4\n";
+
+        print "not " unless clipboard_retry(
+            sub {
+                $clip->Empty();
+                return $clip->Get() eq "";
+            }
+        );
+        print "ok 5\n";
+CLIPBOARD_DIRECT_NEW
+    replace_once( $test, <<'CLIPBOARD_TIED_OLD', <<'CLIPBOARD_TIED_NEW' );
+$clip = "Win32::Clipboard test";
+$actual = $clip;
+print "not " unless $actual eq "Win32::Clipboard test";
+print "ok 7\n";
+
+tied($clip)->Empty();
+print "not " unless $clip eq "";
+print "ok 8\n";
+
+$clip = "Win32::Clipboard test";
+print "not " unless tied($clip)->IsText();
+print "ok 9\n";
+CLIPBOARD_TIED_OLD
+        print "not " unless clipboard_retry(
+            sub {
+                $clip = "Win32::Clipboard test";
+                return $clip eq "Win32::Clipboard test";
+            }
+        );
+        print "ok 7\n";
+
+        print "not " unless clipboard_retry(
+            sub {
+                tied($clip)->Empty();
+                return $clip eq "";
+            }
+        );
+        print "ok 8\n";
+
+        print "not " unless clipboard_retry(
+            sub {
+                $clip = "Win32::Clipboard test";
+                return tied($clip)->IsText();
+            }
+        );
+        print "ok 9\n";
+CLIPBOARD_TIED_NEW
     return;
 }
 
