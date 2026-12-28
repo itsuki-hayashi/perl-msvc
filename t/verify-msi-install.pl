@@ -44,8 +44,14 @@ sub main {
         'System32', 'msiexec.exe' );
     validate_test_inputs( $disposable_host, $scope, $msi, $check, $msiexec );
     make_path($work);
-    my $run_dir     = tempdir( 'run-XXXXXX', DIR => $work, CLEANUP => 0 );
-    my $prefix      = File::Spec->catdir( $run_dir, 'Installed Perl MSVC' );
+    my $run_dir = tempdir( 'run-XXXXXX', DIR => $work, CLEANUP => 0 );
+    my $prefix
+        = $scope eq 'machine'
+        ? File::Spec->catdir( $ENV{ProgramW6432} // 'C:\\Program Files',
+        'Perl' )
+        : File::Spec->catdir( $ENV{LOCALAPPDATA}
+            // croak 'LOCALAPPDATA is not set',
+        'Programs', 'Perl' );
     my $install_log = File::Spec->catfile( $run_dir, 'install.log' );
     my $remove_log  = File::Spec->catfile( $run_dir, 'remove.log' );
     my $perl        = File::Spec->catfile( $prefix,  'bin', 'perl.exe' );
@@ -57,7 +63,7 @@ sub main {
     assert_clean_registry($before);
     my @scope_options
         = $scope eq 'machine'
-        ? ( 'ALLUSERS=2', 'MSIINSTALLPERUSER=' )
+        ? ( 'ALLUSERS=2', 'MSIINSTALLPERUSER=', 'INSTALLSCOPE=machine' )
         : ();
 
     my $install_attempted = 0;
@@ -65,12 +71,12 @@ sub main {
     eval {
         $install_attempted = 1;
         run_checked(
-            'MSI install',   $msiexec,
-            '/i',            $msi,
-            '/qn',           '/norestart',
-            '/l*v',          $install_log,
-            @scope_options,  "APPLICATIONFOLDER=$prefix",
-            'ADD_TO_PATH=1', 'ASSOCIATE_PL=1'
+            'MSI install',  $msiexec,
+            '/i',           $msi,
+            '/qn',          '/norestart',
+            '/l*v',         $install_log,
+            @scope_options, 'ADD_TO_PATH=1',
+            'ASSOCIATE_PL=1'
         );
         verify_installed(
             perl         => $perl,

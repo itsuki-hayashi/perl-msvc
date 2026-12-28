@@ -23,23 +23,15 @@
       <Directory Id="APPLICATIONFOLDER" Name="Perl" />
     </StandardDirectory>
 
-    <Property Id="INSTALLSCOPE" Value="user" />
+    <Property Id="INSTALLSCOPE" Value="user" Secure="yes" />
     <Property Id="ASSOCIATE_PL" Value="0" Secure="yes" />
     <Property Id="ADD_TO_PATH" Value="0" Secure="yes" />
-    <Property Id="INSTALLLEVEL" Value="1" />
     <Property Id="APPLICATIONFOLDER" Secure="yes" />
 
-    <CustomAction Id="SetMachineDirectory" Property="PERL_MACHINE_DIR"
+    <CustomAction Id="SetApplicationFolder" Property="APPLICATIONFOLDER"
                   Value="[ProgramFiles64Folder]Perl" />
-    <CustomAction Id="SetUserDirectory" Property="PERL_USER_DIR"
-                  Value="[LocalAppDataFolder]Programs\Perl" />
-    <InstallUISequence>
-      <Custom Action="SetMachineDirectory" Before="CostFinalize" />
-      <Custom Action="SetUserDirectory" After="SetMachineDirectory" />
-    </InstallUISequence>
     <InstallExecuteSequence>
-      <Custom Action="SetMachineDirectory" Before="CostFinalize" />
-      <Custom Action="SetUserDirectory" After="SetMachineDirectory" />
+      <Custom Action="SetApplicationFolder" Before="CostFinalize" />
     </InstallExecuteSequence>
 
     <Component Id="PerlExecutable" Directory="APPLICATIONFOLDER"
@@ -49,7 +41,8 @@
     </Component>
 
     <Component Id="PlAssociation" Directory="APPLICATIONFOLDER"
-               Guid="673C0503-820F-479D-888F-76A9265F9722" Bitness="always64">
+               Guid="673C0503-820F-479D-888F-76A9265F9722" Bitness="always64"
+               Condition="ASSOCIATE_PL = &quot;1&quot;">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="PlAssociation" Type="integer" Value="1" KeyPath="yes" />
       <ProgId Id="PerlMSVC.Script" Description="Perl script">
@@ -65,14 +58,16 @@
     <!-- Separate components make the selected PATH hive part of the installed
          feature state. Uninstall removes only the component that was installed. -->
     <Component Id="UserPath" Directory="APPLICATIONFOLDER"
-               Guid="978D93BA-AB2B-44F2-B3FB-2E2AC4F32DFC" Bitness="always64">
+               Guid="978D93BA-AB2B-44F2-B3FB-2E2AC4F32DFC" Bitness="always64"
+               Condition="ADD_TO_PATH = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS)">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="UserPath" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="UserPerlPath" Name="PATH" Action="set"
                    Part="last" System="no" Value="[APPLICATIONFOLDER]bin" />
     </Component>
     <Component Id="MachinePath" Directory="APPLICATIONFOLDER"
-               Guid="33988BA1-63AE-4637-ABF4-D072613672E0" Bitness="always64">
+               Guid="33988BA1-63AE-4637-ABF4-D072613672E0" Bitness="always64"
+               Condition="ADD_TO_PATH = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="MachinePath" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="MachinePerlPath" Name="PATH" Action="set"
@@ -84,22 +79,9 @@
       <Files Include="$(var.Stage)\**" Directory="APPLICATIONFOLDER">
         <Exclude Files="$(var.Stage)\bin\perl.exe" />
       </Files>
-      <Feature Id="PlAssociationFeature" Title="Associate .pl files with Perl"
-               Description="Register Perl MSVC to open .pl files."
-               Level="2" AllowAbsent="yes">
-        <Level Condition="ASSOCIATE_PL = &quot;1&quot;" Value="1" />
-        <ComponentRef Id="PlAssociation" />
-      </Feature>
-      <Feature Id="UserPathFeature" Title="Add Perl to the current user's PATH"
-               Level="2" AllowAbsent="yes">
-        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND ALLUSERS &lt;&gt; 1 AND MSIINSTALLPERUSER = &quot;1&quot;" Value="1" />
-        <ComponentRef Id="UserPath" />
-      </Feature>
-      <Feature Id="MachinePathFeature" Title="Add Perl to the system PATH"
-               Level="2" AllowAbsent="yes">
-        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND (ALLUSERS = 1 OR NOT MSIINSTALLPERUSER)" Value="1" />
-        <ComponentRef Id="MachinePath" />
-      </Feature>
+      <ComponentRef Id="PlAssociation" />
+      <ComponentRef Id="UserPath" />
+      <ComponentRef Id="MachinePath" />
     </Feature>
 
     <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
@@ -169,26 +151,8 @@
                Value="1" Order="2" Condition="INSTALLSCOPE = &quot;user&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Property="MSIINSTALLPERUSER"
                Order="3" Condition="INSTALLSCOPE = &quot;machine&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Property="APPLICATIONFOLDER"
-               Value="[PERL_USER_DIR]" Order="4" Condition="INSTALLSCOPE = &quot;user&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Property="APPLICATIONFOLDER"
-               Value="[PERL_MACHINE_DIR]" Order="5" Condition="INSTALLSCOPE = &quot;machine&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Property="PERL_EXE_PATH"
-               Value="[APPLICATIONFOLDER]bin\perl.exe" Order="6" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
-               Value="PlAssociationFeature" Order="7" Condition="ASSOCIATE_PL = &quot;1&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
-               Value="PlAssociationFeature" Order="8" Condition="ASSOCIATE_PL &lt;&gt; &quot;1&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
-               Value="UserPathFeature" Order="9" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;user&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
-               Value="UserPathFeature" Order="10" Condition="ADD_TO_PATH &lt;&gt; &quot;1&quot; OR INSTALLSCOPE &lt;&gt; &quot;user&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
-               Value="MachinePathFeature" Order="11" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;machine&quot;" />
-      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
-               Value="MachinePathFeature" Order="12" Condition="ADD_TO_PATH &lt;&gt; &quot;1&quot; OR INSTALLSCOPE &lt;&gt; &quot;machine&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Event="NewDialog"
-               Value="VerifyReadyDlg" Order="13" />
+               Value="VerifyReadyDlg" Order="4" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"
                Value="PerlOptionsDlg" Condition="NOT Installed" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"

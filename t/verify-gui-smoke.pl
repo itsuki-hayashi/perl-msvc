@@ -142,8 +142,8 @@ sub check_tcl_tk {
 }
 
 sub check_tcl_tk_focus {
-    my $tclsh
-        = File::Spec->catfile( dirname($EXECUTABLE_NAME), 'tclsh91.exe' );
+    my $tclsh = File::Spec->catfile( dirname($EXECUTABLE_NAME),
+        q{..}, 'site', 'native', 'tcltk', 'bin', 'tclsh91.exe' );
     if ( !( -s $tclsh ) ) {
         die "Missing bundled Tcl shell $tclsh\n";
     }

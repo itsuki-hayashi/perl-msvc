@@ -5,6 +5,7 @@ use warnings;
 use English qw(-no_match_vars);
 sub SHA256_BITS ()        { return 256; }
 sub WRITABLE_FILE_MODE () { return oct '644'; }
+sub DOLLAR_SIGN ()        { return q{$}; }
 our $VERSION = '0.1.0';
 
 use Archive::Tar          ();
@@ -16,9 +17,10 @@ use Exporter              qw(import);
 use File::Copy            qw(copy);
 use File::Path            qw(make_path remove_tree);
 use File::Spec            ();
+use IO::Uncompress::Unzip qw($UnzipError);
 use JSON::PP              qw(decode_json);
 use MIME::Base64          qw(encode_base64);
-use PerlMsvc::Build::Util qw(copy_tree);
+use PerlMsvc::Build::Util qw(copy_tree replace_once);
 
 our @EXPORT_OK = qw(prepare_for_entry bundle_for_entry);
 
@@ -109,16 +111,18 @@ sub bundle_for_entry {
     _check_prefix($prefix);
     _remove_legacy_stage( $arg{stage} );
 
-    my $stage_bin = File::Spec->catdir( $arg{stage}, 'bin' );
     my $stage_lib = File::Spec->catdir( $arg{stage}, 'lib' );
-    make_path( $stage_bin, $stage_lib );
+    my $sdk = File::Spec->catdir( $arg{stage}, 'site', 'native', 'tcltk' );
+    my $sdk_bin = File::Spec->catdir( $sdk, 'bin' );
+    my $sdk_lib = File::Spec->catdir( $sdk, 'lib' );
+    make_path( $stage_lib, $sdk_bin, $sdk_lib );
     for my $name (
         qw(tcl91.dll tcl9tk91.dll libtommath.dll zlib1.dll tclsh91.exe wish91.exe)
         )
     {
         _copy_required(
-            File::Spec->catfile( $prefix,    'bin', $name ),
-            File::Spec->catfile( $stage_bin, $name )
+            File::Spec->catfile( $prefix,  'bin', $name ),
+            File::Spec->catfile( $sdk_bin, $name )
         );
     }
     for my $name (qw(tk9.1 dde1.5)) {
@@ -127,21 +131,34 @@ sub bundle_for_entry {
             croak "Missing Tcl/Tk script library $from";
         }
         copy_tree( $from, File::Spec->catdir( $stage_lib, $name ) );
+        copy_tree( $from, File::Spec->catdir( $sdk_lib,   $name ) );
     }
     for my $name (qw(libtcl9.1.0.zip libtk9.1.0.zip)) {
         _copy_required(
             File::Spec->catfile( $prefix,    'lib', $name ),
             File::Spec->catfile( $stage_lib, $name )
         );
+        _copy_required(
+            File::Spec->catfile( $prefix,  'lib', $name ),
+            File::Spec->catfile( $sdk_lib, $name )
+        );
     }
+    replace_once(
+        File::Spec->catfile( $stage_lib, 'tk9.1', 'pkgIndex.tcl' ),
+        '[file join ' . DOLLAR_SIGN . 'dir .. .. bin tcl9tk91.dll]',
+        '[file join '
+            . DOLLAR_SIGN
+            . 'dir .. .. site native tcltk bin tcl9tk91.dll]'
+    );
+    _expand_tk_scripts(
+        File::Spec->catfile( $stage_lib, 'libtk9.1.0.zip' ),
+        File::Spec->catdir( $stage_lib, 'tk9.1' )
+    );
 
-    my $sdk = File::Spec->catdir( $arg{stage}, 'site', 'native', 'tcltk' );
     copy_tree(
         File::Spec->catdir( $prefix, 'include' ),
         File::Spec->catdir( $sdk,    'include' )
     );
-    my $sdk_lib = File::Spec->catdir( $sdk, 'lib' );
-    make_path($sdk_lib);
     for my $name (
         qw(tcl91.lib tclstub.lib tcl9tk91.lib tkstub.lib tommath.lib zdll.lib)
         )
@@ -163,6 +180,51 @@ sub bundle_for_entry {
             File::Spec->catfile( $prefix,   'licenses', $name ),
             File::Spec->catfile( $licenses, $name )
         );
+    }
+    return;
+}
+
+sub _expand_tk_scripts {
+    my ( $archive, $target ) = @ARG;
+    my $zip = IO::Uncompress::Unzip->new($archive)
+        or croak "Cannot read Tk script archive $archive: $UnzipError";
+    my $status = 1;
+    while ( $status > 0 ) {
+        my $name = $zip->getHeaderInfo->{Name};
+        if (   $name !~ m{\Atk_library/(?!/)}xms
+            || $name =~ m{(?:\A|/)[.][.](?:/|\z)}xms
+            || $name =~ m{[\\]}xms )
+        {
+            croak "Unsafe Tk script archive entry $name";
+        }
+        my $relative = substr $name, length 'tk_library/';
+        if ( $relative eq q{} || $relative =~ m{/\z}xms ) {
+            $status = $zip->nextStream;
+            next;
+        }
+        my @parts = split m{/}xms, $relative;
+        my $file  = File::Spec->catfile( $target, @parts );
+        my $parent
+            = File::Spec->catdir( $target, @parts[ 0 .. $#parts - 1 ] );
+        make_path($parent);
+        my $body = q{};
+        while (1) {
+            my $count = $zip->read( my $buffer );
+            if ( !defined $count ) {
+                croak "Cannot read Tk script $name: $UnzipError";
+            }
+            if ( $count == 0 ) { last; }
+            $body .= $buffer;
+        }
+        open my $fh, '>:raw', $file
+            or croak "Cannot write Tk script $file: $OS_ERROR";
+        print {$fh} $body
+            or croak "Cannot write Tk script $file: $OS_ERROR";
+        close $fh or croak "Cannot close Tk script $file: $OS_ERROR";
+        $status = $zip->nextStream;
+    }
+    if ( $status < 0 ) {
+        croak "Cannot read Tk script archive $archive: $UnzipError";
     }
     return;
 }
@@ -401,6 +463,8 @@ sub _remove_legacy_stage {
     $base =~ tr{\\}{/};
     for my $relative (
         qw(bin/tcl86t.dll bin/tk86t.dll bin/tclsh86t.exe bin/wish86t.exe
+        bin/tcl91.dll bin/tcl9tk91.dll bin/libtommath.dll bin/zlib1.dll
+        bin/tclsh91.exe bin/wish91.exe
         lib/tcl8 lib/tcl8.6 lib/tk8.6 lib/dde1.4 lib/reg1.3
         site/native/tcltk)
         )
@@ -410,6 +474,7 @@ sub _remove_legacy_stage {
         my $resolved = abs_path($path)
             or croak "Cannot resolve legacy Tcl/Tk path $path";
         $resolved =~ tr{\\}{/};
+
         if ( !( index( lc($resolved), lc( $base . q{/} ) ) == 0 ) ) {
             croak "Refusing to remove path outside Tcl/Tk stage: $path";
         }

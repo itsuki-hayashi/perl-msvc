@@ -108,7 +108,7 @@ sub bundle_for_entry {
     _check_math_prefix( $arg{prefix}, $kind );
     my $name = $arg{entry}{name} // croak 'Missing CPAN distribution name';
     my @libraries = _libraries_for($kind);
-    _stage_runtime_dlls( \%arg, \@libraries );
+    _remove_public_runtime_dlls( $arg{stage} );
     _stage_sdk( \%arg, $kind, \@libraries );
     _bundle_xs( \%arg, $name, \@libraries );
     return;
@@ -128,24 +128,18 @@ sub _libraries_for {
     croak "Unsupported native math kind $kind";
 }
 
-sub _stage_runtime_dlls {
-    my ( $arg, $libraries ) = @ARG;
-    for my $library ( @{$libraries} ) {
-        my $file = $runtime_dll{$library};
-        _copy_required(
-            File::Spec->catfile( $arg->{prefix}, 'bin', $file ),
-            File::Spec->catfile( $arg->{stage},  'bin', $file )
-        );
-    }
-    for my $library ( @{$libraries} ) {
-        my $legacy
-            = File::Spec->catfile( $arg->{stage}, 'bin', "$library.dll" );
-        if ( !( -f $legacy ) ) { next; }
-        chmod WRITABLE_FILE_MODE, $legacy
-            or croak
-            "Cannot make obsolete math DLL writable: $legacy: $OS_ERROR";
-        unlink $legacy
-            or croak "Cannot remove obsolete math DLL $legacy: $OS_ERROR";
+sub _remove_public_runtime_dlls {
+    my ($stage) = @ARG;
+    for my $library ( sort keys %runtime_dll ) {
+        for my $name ( $runtime_dll{$library}, "$library.dll" ) {
+            my $legacy = File::Spec->catfile( $stage, 'bin', $name );
+            if ( !( -f $legacy ) ) { next; }
+            chmod WRITABLE_FILE_MODE, $legacy
+                or croak
+                "Cannot make obsolete math DLL writable: $legacy: $OS_ERROR";
+            unlink $legacy
+                or croak "Cannot remove obsolete math DLL $legacy: $OS_ERROR";
+        }
     }
     return;
 }

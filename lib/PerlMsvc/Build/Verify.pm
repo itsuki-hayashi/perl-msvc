@@ -515,9 +515,10 @@ for my $name (qw(tcl91.dll zlib1.dll libtommath.dll)) {
     $path =~ tr{\\}{/};
     die "Wrong $name: $path\n"
         unless index(lc($path), lc($root)) == 0
-        && $path =~ m{/bin/\Q$name\E$}i;
+        && $path =~ m{/site/native/tcltk/bin/\Q$name\E$}i;
 }
-die "Missing bundled tcl9tk91.dll\n" unless -s "$root/bin/tcl9tk91.dll";
+die "Missing bundled tcl9tk91.dll\n"
+    unless -s "$root/site/native/tcltk/bin/tcl9tk91.dll";
 TCL_PERL
     run_in( $output, $perl, $tcl_check );
     return;

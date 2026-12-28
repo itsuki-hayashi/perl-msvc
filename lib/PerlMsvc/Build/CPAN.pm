@@ -1358,6 +1358,29 @@ sub _prepare_gui_source {
                 . DOLLAR_SIGN
                 . q{tclsh" tclcfg.tcl`;}
         );
+        replace_once(
+            File::Spec->catfile( $source, 'Tcl.xs' ),
+            "#define dlopen(libname, flags)\tLoadLibrary(libname)",
+            '#define dlopen(libname, flags) LoadLibraryExA(libname, NULL, LOAD_WITH_ALTERED_SEARCH_PATH)'
+        );
+        replace_once(
+            File::Spec->catfile( $source, 'Tcl.pm' ),
+            DOLLAR_SIGN
+                . q{DL_PATH = }
+                . DOLLAR_SIGN
+                . q{ENV{PERL_TCL_DL_PATH} || }
+                . DOLLAR_SIGN
+                . q{ENV{PERL_TCL_DLL} || "";},
+            <<'PERL'
+$DL_PATH = $ENV{PERL_TCL_DL_PATH} || $ENV{PERL_TCL_DLL} || do {
+        my $module = __FILE__;
+        $module =~ s{[\\/]lib[\\/]Tcl[.]pm\z}{/native/tcltk/bin/tcl91.dll}i
+            or die "Cannot locate bundled Tcl library\n";
+        $module =~ tr{/}{\\};
+        $module;
+    };
+PERL
+        );
     }
     if ( $entry->{name} eq 'Tcl-Tk-1.53' ) {
         replace_once(

@@ -12,6 +12,11 @@ on:
         required: true
         default: true
         type: boolean
+      validation_only:
+        description: 'Build and test without publishing a release'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -176,6 +181,14 @@ jobs:
           perl build.pl --target msi --arch x64
           if errorlevel 1 exit /b 1
 
+      - name: Test MSI user and machine installs
+        shell: pwsh
+        run: |
+          perl t/verify-msi-install.pl --scope user --disposable-host
+          if ($LASTEXITCODE -ne 0) { throw 'Per-user MSI install test failed.' }
+          perl t/verify-msi-install.pl --scope machine --disposable-host
+          if ($LASTEXITCODE -ne 0) { throw 'Per-machine MSI install test failed.' }
+
       - name: Check release files and write SHA-256 sums
         shell: pwsh
         run: |
@@ -191,6 +204,7 @@ jobs:
           $lines | Set-Content -LiteralPath 'out/SHA256SUMS.txt' -Encoding ascii
 
       - name: Publish GitHub release
+        if: ${{ !inputs.validation_only }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

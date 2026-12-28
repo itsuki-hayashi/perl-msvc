@@ -233,8 +233,9 @@ sub verify_gui_paths {
         }
     }
     for my $relative (
-        qw(bin/tcl91.dll bin/tcl9tk91.dll bin/zlib1.dll bin/libtommath.dll
-        bin/tclsh91.exe bin/wish91.exe
+        qw(site/native/tcltk/bin/tcl91.dll site/native/tcltk/bin/tcl9tk91.dll
+        site/native/tcltk/bin/zlib1.dll site/native/tcltk/bin/libtommath.dll
+        site/native/tcltk/bin/tclsh91.exe site/native/tcltk/bin/wish91.exe
         lib/libtcl9.1.0.zip lib/libtk9.1.0.zip lib/tk9.1/pkgIndex.tcl
         site/native/tcltk/include/tcl.h
         site/native/tcltk/lib/tcl91.lib
@@ -244,8 +245,20 @@ sub verify_gui_paths {
     {
         my $path
             = File::Spec->catfile( $package_root, split m{/}xms, $relative );
+
         if ( !( -s $path ) ) {
             die "Missing GUI runtime or SDK file $path\n";
+        }
+    }
+    my $public_bin = File::Spec->catdir( $package_root, 'bin' );
+    opendir my $bin_handle, $public_bin
+        or die "Cannot read public bin directory $public_bin: $OS_ERROR\n";
+    my @public_names = readdir $bin_handle;
+    closedir $bin_handle
+        or die "Cannot close public bin directory $public_bin: $OS_ERROR\n";
+    for my $name (@public_names) {
+        if ( $name =~ m{[.]dll\z}ixms && $name !~ m{\Aperl544[.]dll\z}ixms ) {
+            die "Unexpected DLL on public PATH: $public_bin/$name\n";
         }
     }
     {
