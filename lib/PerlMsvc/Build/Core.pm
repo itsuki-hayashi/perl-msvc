@@ -537,6 +537,14 @@ sub _normalize_batch_shebangs {
                         = ( $body
                             =~ s{^([#]!)[[:alpha:]]:[^\r\n]*?perl(?:[.]exe)?(?=\s)}{$1perl}gixms
                         );
+                    my $eval_line = qr{^([ \t]*eval[ \t]+'exec[ \t]+)}imxs;
+                    my $perl_path
+                        = qr{[[:alpha:]]:[^\r\n]*?[\\/]perl(?:[.]exe)?}ixms;
+                    $count
+                        += ( $body
+                            =~ s{$eval_line$perl_path(?=[ \t]+-S[ \t])}{$1perl}gmxs
+                        );
+
                     if ( !($count) ) {
                         return;
                     }
