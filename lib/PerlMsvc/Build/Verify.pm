@@ -14,7 +14,6 @@ use File::Path     qw(make_path);
 use File::Spec;
 use IO::Uncompress::Unzip qw($UnzipError);
 use MIME::Base64          qw(encode_base64);
-use Win32                 ();
 use Exporter              qw(import);
 use PerlMsvc::Build::Util qw(run_in copy_tree copy_unzip_entry write_file);
 our @EXPORT_OK
@@ -78,15 +77,10 @@ sub verify_relocation {
     my ( $prefix, $output ) = @ARG;
     my $verify = File::Spec->catdir( $output, 'verify' );
     make_path($verify);
-    my $unicode_path = File::Spec->catdir( $verify, "Moved Perl Ω $PID" );
-    Win32::CreateDirectory($unicode_path)
-        or croak 'Cannot create Unicode test directory: '
-        . Win32::GetLastError() . "\n";
-    my $moved = Win32::GetANSIPathName($unicode_path);
-    if ( !( $moved && -d $moved ) ) {
-        die "Cannot access Unicode test directory\n";
-    }
+    my $moved = File::Spec->catdir( $verify, "Moved Perl $PID" );
     copy_tree( $prefix, $moved );
+    my $unicode_path = File::Spec->catdir( $verify, "Moved Perl Ω $PID" );
+    _copy_unicode_tree( $prefix, $unicode_path, $output );
     my $perl = File::Spec->catfile( $moved, 'bin', 'perl.exe' );
     local $ENV{PERL5LIB}             = undef;
     local $ENV{PERLLIB}              = undef;
@@ -139,6 +133,33 @@ sub verify_relocation {
         'die unless RelocProbe::answer() == 42' );
     verify_bundled_modules( $moved_again, $output );
     verify_https( $perl_again, $output );
+    return;
+}
+
+sub _copy_unicode_tree {
+    my ( $source, $destination, $output ) = @ARG;
+    my $quoted_source      = $source;
+    my $quoted_destination = $destination;
+    $quoted_source      =~ s/'/''/gxms;
+    $quoted_destination =~ s/'/''/gxms;
+    my $robocopy = File::Spec->catfile( $ENV{SystemRoot} || 'C:\\Windows',
+        'System32', 'robocopy.exe' );
+    $robocopy =~ s/'/''/gxms;
+    my $script
+        = DOLLAR_SIGN
+        . q{ErrorActionPreference = 'Stop'; }
+        . "& '$robocopy' '$quoted_source' '$quoted_destination' "
+        . q{/E /XJ /COPY:DAT /DCOPY:DAT /R:2 /W:1 /NFL /NDL /NJH /NJS /NP; }
+        . q{if (}
+        . DOLLAR_SIGN
+        . q{LASTEXITCODE -ge 8) { throw 'Cannot copy Unicode test tree' }; }
+        . "if (!(Test-Path -LiteralPath '$quoted_destination\\bin\\perl.exe')) "
+        . q!{ throw 'Cannot access Unicode test directory' }!;
+    my $encoded    = encode_base64( encode( 'UTF-16LE', $script ), q{} );
+    my $powershell = File::Spec->catfile( $ENV{SystemRoot} || 'C:\\Windows',
+        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
+    run_in( $output, $powershell, '-NoProfile', '-NonInteractive',
+        '-EncodedCommand', $encoded );
     return;
 }
 
