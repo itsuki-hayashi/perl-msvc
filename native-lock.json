@@ -43,10 +43,11 @@
       {
          "archive" : "zlib-1.4.zip",
          "architecture" : "x64",
+         "fallback_url" : "https://zlib.net/zlib14.zip",
          "id" : "zlib",
          "provider" : "zlib official source release",
          "sha256" : "38bc7ed1c8ac3c870a159623deacf74a46c393ae1ad23f1dca1ed8e272deb058",
-         "url" : "https://www.zlib.net/zlib14.zip",
+         "url" : "https://github.com/madler/zlib/releases/download/v1.4/zlib14.zip",
          "version" : "1.4"
       },
       {

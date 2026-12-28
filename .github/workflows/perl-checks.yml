@@ -12,7 +12,7 @@ jobs:
   style:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Identify host Perl ABI
         id: host-perl
@@ -20,7 +20,7 @@ jobs:
 
       - name: Cache project-pinned Perl style tools
         id: style-tools
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ~/.local/perl-checks
           key: perl-style-${{ runner.os }}-${{ steps.host-perl.outputs.abi }}-tidy-20260826-critic-1.156-v2
@@ -44,7 +44,7 @@ jobs:
 
       - name: Save Perl style tools
         if: steps.style-tools.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/.local/perl-checks
           key: ${{ steps.style-tools.outputs.cache-primary-key }}

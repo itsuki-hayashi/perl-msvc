@@ -41,7 +41,7 @@ jobs:
         shell: pwsh
         run: git config --global core.autocrlf input
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -62,20 +62,20 @@ jobs:
           if ($existing) { throw "Tag $env:RELEASE_TAG already exists." }
 
       - name: Cache CPAN source archives
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: out/cpan-cache
           key: cpan-sources-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('cpan-lock.json') }}
 
       - name: Cache native source archives
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: out/native-cache
           key: native-sources-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native-lock.json') }}
 
       - name: Cache WiX 7.0.1 tool and UI extension
         id: wix-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             ${{ runner.temp }}/wix
@@ -84,7 +84,7 @@ jobs:
 
       - name: Cache NASM 3.02 executable
         id: nasm-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ${{ runner.temp }}/nasm
           key: nasm-${{ runner.os }}-${{ runner.arch }}-3.02-v1
@@ -112,7 +112,7 @@ jobs:
 
       - name: Save NASM executable
         if: steps.nasm-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ${{ runner.temp }}/nasm
           key: ${{ steps.nasm-cache.outputs.cache-primary-key }}
@@ -141,7 +141,7 @@ jobs:
 
       - name: Save WiX tool and UI extension
         if: steps.wix-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             ${{ runner.temp }}/wix

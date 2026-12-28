@@ -264,7 +264,9 @@ sub _read_entry {
     }
     my $entry = $entries[0];
 
-    for my $key (qw(id version archive architecture provider sha256 url)) {
+    for my $key (
+        qw(id version archive architecture provider sha256 url fallback_url))
+    {
         if ( !( defined $entry->{$key} ) ) {
             croak "Missing $key in zlib lock";
         }
@@ -283,8 +285,15 @@ sub _read_entry {
     }
     my $number = $entry->{version};
     $number =~ s/[.]//gxms;
-    if ( !( $entry->{url} eq "https://www.zlib.net/zlib$number.zip" ) ) {
+    if (!(  $entry->{url} eq
+            "https://github.com/madler/zlib/releases/download/v$entry->{version}/zlib$number.zip"
+        )
+        )
+    {
         croak 'Invalid zlib release URL';
+    }
+    if ( !( $entry->{fallback_url} eq "https://zlib.net/zlib$number.zip" ) ) {
+        croak 'Invalid zlib fallback URL';
     }
     return $entry;
 }
@@ -293,37 +302,46 @@ sub _cached_archive {
     my ( $entry, $cache, $arg ) = @ARG;
     my $archive = File::Spec->catfile( $cache, $entry->{archive} );
     if ( -f $archive ) {
-        _check_hash( $archive, $entry->{sha256} );
-        return $archive;
+        my $valid = eval { _check_hash( $archive, $entry->{sha256} ); 1 };
+        if ($valid) {
+            return $archive;
+        }
+        unlink $archive or croak "Cannot remove invalid $archive: $OS_ERROR";
     }
     my $temp = "$archive.$PID";
-    if ( -e $temp ) {
-        unlink $temp;
-    }
-    my $script
-        = q{$}
-        . q{ErrorActionPreference = 'Stop'; } . q{$}
-        . q{ProgressPreference = 'SilentlyContinue'; }
-        . 'Invoke-WebRequest -UseBasicParsing -Uri '
-        . _ps_quote( $entry->{url} )
-        . ' -OutFile '
-        . _ps_quote($temp);
-    my $encoded = encode_base64( encode( 'UTF-16LE', $script ), q{} );
-    eval {
-        $arg->{run}->(
-            $arg->{root}, 'powershell.exe', '-NoProfile', '-NonInteractive',
-            '-EncodedCommand', $encoded
-        );
-        _check_hash( $temp, $entry->{sha256} );
-        rename $temp, $archive or croak "Cannot cache $archive: $OS_ERROR";
-    } or do {
-        my $error = $EVAL_ERROR;
+    my @errors;
+    for my $url ( $entry->{url}, $entry->{fallback_url} ) {
         if ( -f $temp ) {
-            unlink $temp;
+            unlink $temp or croak "Cannot remove $temp: $OS_ERROR";
         }
-        croak $error;
-    };
-    return $archive;
+        my $script
+            = q{$}
+            . q{ErrorActionPreference = 'Stop'; } . q{$}
+            . q{ProgressPreference = 'SilentlyContinue'; }
+            . 'Invoke-WebRequest -UseBasicParsing -Uri '
+            . _ps_quote($url)
+            . ' -OutFile '
+            . _ps_quote($temp);
+        my $encoded = encode_base64( encode( 'UTF-16LE', $script ), q{} );
+        my $valid   = eval {
+            $arg->{run}->(
+                $arg->{root},      'powershell.exe',  '-NoProfile',
+                '-NonInteractive', '-EncodedCommand', $encoded
+            );
+            _check_hash( $temp, $entry->{sha256} );
+            rename $temp, $archive
+                or croak "Cannot cache $archive: $OS_ERROR";
+            1;
+        };
+        if ($valid) {
+            return $archive;
+        }
+        push @errors, "$url: $EVAL_ERROR";
+    }
+    if ( -f $temp ) {
+        unlink $temp or croak "Cannot remove $temp: $OS_ERROR";
+    }
+    croak "Cannot download verified zlib source:\n" . join "\n", @errors;
 }
 
 sub _check_hash {
