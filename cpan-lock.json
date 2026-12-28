@@ -6146,6 +6146,46 @@
          "test" : false,
          "url" : "https://cpan.metacpan.org/authors/id/V/VK/VKON/Tcl-Tk-1.53.tar.gz",
          "version" : "1.53"
+      },
+      {
+         "archive" : "B-Flags-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "B-Flags-0.17",
+         "sha256" : "c1db97d01315bed109b4c48958cd32195cfc9ef5d3b7707eb47840c1d57c10b2",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/B-Flags-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "Opcodes-0.18.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Opcodes-0.18",
+         "sha256" : "d1e83dc67c587a2324b64c068aa928552ae7897a2f3d5bade5b89cdddb40c13b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/Opcodes-0.18.tar.gz",
+         "version" : "0.18"
+      },
+      {
+         "archive" : "B-C-1.58.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "B-C-1.58",
+         "scripts" : [
+            "perlcc",
+            "buildcc",
+            "cc_harness",
+            "assemble",
+            "disassemble"
+         ],
+         "sha256" : "0486e6642ea7e1cfc42e19981ed06a3865873617674ad0b250afd936c5cdf0d5",
+         "test" : false,
+         "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/B-C-1.58.tar.gz",
+         "version" : "1.58"
       }
    ],
    "schema" : 1

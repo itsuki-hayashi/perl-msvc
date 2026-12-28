@@ -15,7 +15,8 @@ use File::Spec;
 use IO::Uncompress::Unzip qw($UnzipError);
 use MIME::Base64          qw(encode_base64);
 use Exporter              qw(import);
-use PerlMsvc::Build::Util qw(run_in copy_tree copy_unzip_entry write_file);
+use PerlMsvc::Build::Util
+    qw(capture run_in copy_tree copy_unzip_entry write_file);
 our @EXPORT_OK
     = qw(verify_stage verify_relocation verify_zip verify_launchers);
 
@@ -68,6 +69,8 @@ sub verify_stage {
         }
     }
     verify_bundled_modules( $prefix, $output );
+    test_b_c( File::Spec->catfile( $prefix, 'bin', 'perl.exe' ),
+        $output, "stage-$PID" );
     verify_https( File::Spec->catfile( $prefix, 'bin', 'perl.exe' ),
         $output );
     return;
@@ -123,6 +126,7 @@ sub verify_relocation {
     write_file( $check_script, $check . "\n" );
     run_in( $output, $perl, $check_script );
     verify_bundled_modules( $moved, $output );
+    test_b_c( $perl, $output, "moved-$PID" );
     verify_https( $perl, $output );
     test_xs( $perl, $output, "moved-$PID" );
 
@@ -200,6 +204,28 @@ sub verify_bundled_modules {
     local $ENV{PATH}
         = File::Spec->catdir( $ENV{SystemRoot} || 'C:\\Windows', 'System32' );
     run_in( $output, $perl, $test );
+    return;
+}
+
+sub test_b_c {
+    my ( $perl, $output, $tag ) = @ARG;
+    my $bin     = dirname($perl);
+    my $fixture = File::Spec->catdir( $output, 'verify', "bc fixture $tag" );
+    make_path($fixture);
+    my $script = File::Spec->catfile( $fixture, 'hello.pl' );
+    my $exe    = File::Spec->catfile( $fixture, 'hello.exe' );
+    write_file( $script, "print qq(B C compiler probe\\n);\n" );
+    local $ENV{PATH} = $bin . q{;} . ( $ENV{PATH} // q{} );
+    run_in( $fixture, File::Spec->catfile( $bin, 'perlcc.bat' ),
+        '-o', $exe, $script );
+
+    if ( !( -s $exe ) ) {
+        die "B::C did not produce $exe\n";
+    }
+    my $result = capture($exe);
+    if ( !( $result eq "B C compiler probe\n" ) ) {
+        die "B::C compiled program returned unexpected output: $result\n";
+    }
     return;
 }
 
@@ -561,6 +587,7 @@ sub verify_zip {
     run_in( $output, $perl, $check );
     verify_bundled_modules(
         File::Spec->catdir( $dest, 'perl-msvc-5.44.0-x64' ), $output );
+    test_b_c( $perl, $output, "zip-$PID" );
     verify_https( $perl, $output );
     verify_launchers( File::Spec->catdir( $dest, 'perl-msvc-5.44.0-x64' ),
         $output );

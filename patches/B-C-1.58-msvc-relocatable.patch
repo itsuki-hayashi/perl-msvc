@@ -1,0 +1,169 @@
+diff --git a/Makefile.PL b/Makefile.PL
+index 4acc06f..32c77bf 100644
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -128,6 +128,8 @@ sub write_b_c_config {
+ 	          usemymalloc useshrplib uvuformat version))
+       # maybe: use64bitall use64bitint
+     {
++        # Resolve installation paths through the running Perl after relocation.
++        next if $s =~ /^(archlib|ldflags|perlpath|privlib|sitearch|sitelib)$/;
+         if ($CORE) {
+             my $v = $Config::Config{$s};
+             if (!defined $v) {
+@@ -151,6 +153,8 @@ sub write_b_c_config {
+         $conf =~ s/}\s*$/);/;
+     }
+     print PH "our \%Config = $conf\n";
++    print PH "require Config;\n";
++    print PH '$Config{$_} = $Config::Config{$_} for qw(archlib ldflags perlpath privlib sitearch sitelib);', "\n";
+     print PH "\n";
+     print PH "1;\n";
+     close PH;
+diff --git a/script/buildcc.PL b/script/buildcc.PL
+index bff7ec3..33518eb 100644
+--- a/script/buildcc.PL
++++ b/script/buildcc.PL
+@@ -27,9 +27,10 @@ print "Extracting $file (with variable substitutions)\n";
+ # In this section, perl variables will be expanded during extraction.
+ # You can use $Config{...} to use Configure variables.
+ 
++my $shell_perl = $^O eq 'MSWin32' ? 'perl' : $Config{perlpath};
+ print OUT <<"!GROK!THIS!";
+ $Config{startperl}
+-    eval 'exec $Config{perlpath} -S \$0 \${1+"\$@"}'
++    eval 'exec $shell_perl -S \$0 \${1+"\$@"}'
+     if \$running_under_some_shell;
+ --\$running_under_some_shell;
+ !GROK!THIS!
+diff --git a/script/perlcc.PL b/script/perlcc.PL
+index 5f09615..cbfe054 100644
+--- a/script/perlcc.PL
++++ b/script/perlcc.PL
+@@ -31,9 +31,10 @@ print "Extracting $file (with variable substitutions)\n";
+ # In this section, perl variables will be expanded during extraction.
+ # You can use $Config{...} to use Configure variables.
+ 
++my $shell_perl = $^O eq 'MSWin32' ? 'perl' : $Config{perlpath};
+ print OUT <<"!GROK!THIS!";
+ $Config{startperl}
+-    eval 'exec $Config{perlpath} -S \$0 \${1+"\$@"}'
++    eval 'exec $shell_perl -S \$0 \${1+"\$@"}'
+     if \$running_under_some_shell;
+ --\$running_under_some_shell;
+ !GROK!THIS!
+@@ -571,11 +572,12 @@ sub compile_cstyle {
+     }
+ 
+     my $options = "$addoptions$testsuite$max_line_len$staticxs$stash";
+-    $options .= "-o$cfile" unless opt('check');
++    $options .= is_win32() ? qq{-o"$cfile"} : "-o$cfile" unless opt('check');
+     $options = substr($options,0,-1) if substr($options,-1,1) eq ",";
+     # This has to do the write itself, so we can't keep a lock. Life sucks.
+ 
+-    my $command = "$BinPerl$taint -MO=$Backend,$options $Input";
++    my $input = opt('e') ? $Input : qq{"$Input"};
++    my $command = "$BinPerl$taint -MO=$Backend,$options $input";
+     vprint 5, "Compiling...";
+     vprint 0, "Calling $command";
+ 
+@@ -585,8 +587,8 @@ sub compile_cstyle {
+     my @output = @$output_r;
+     my @error = @$error_r;
+ 
+-    if (@error && $errcode != 0) {
+-        _die("$Input did not compile, which can't happen $errcode:\n@error\n");
++    if ($errcode) {
++        die "$Input did not compile (exit $errcode):\n@error\n";
+     } else {
+         my $i = substr($Input,0,2) eq '-e' ? '-e' : $Input;
+         @error = grep { !/^$i syntax OK$/o } @error;
+@@ -672,10 +674,10 @@ sub cc_harness_msvc {
+     my $optWc = opt('Wc');
+     # suppress cl : Command line warning D4025 : overriding '/O1' with '/Od'
+     $ccopts =~ s/\b[-\/]O.\b/-Od/ if $optWc && ($optWc =~ /\b[-\/]Od\b/);
+-    $compile .= "$ccopts -c -Fo$obj $cfile ";
++    $compile .= "$ccopts -c -Fo\"$obj\" \"$cfile\" ";
+     $compile .= " -DHAVE_INDEPENDENT_COMALLOC" if $B::C::Config::have_independent_comalloc;
+     $compile .= $B::C::Config::extra_cflags;
+-    my $link = "-out:$Output $obj";
++    my $link = "-out:\"$Output\" \"$obj\"";
+     my $incdir = opt('I'); # use mult. I opts for paths with spaces, and \ deps.
+     if ($incdir) {
+         if (ref $incdir eq 'ARRAY') { # -I uses now mult.
+@@ -691,13 +693,13 @@ sub cc_harness_msvc {
+     my $libdir = opt('L');
+     if ($libdir) {
+         if (ref $libdir eq 'ARRAY') {
+-            $link .= ' -L"'.$_.'"' for @$libdir;
++            $link .= ' -libpath:"'.$_.'"' for @$libdir;
+         } else {
+-            $link .= ' -L"'.$libdir.'"';
++            $link .= ' -libpath:"'.$libdir.'"';
+         }
+     }
+     if (exists $Options->{m} or $Options->{shared}) {
+-      $link .= " -shared";
++      $link .= " -dll";
+     }
+     # TODO: -shared,-static,-sharedxs
+     if ($stash) {
+@@ -711,7 +713,6 @@ sub cc_harness_msvc {
+     if ($Config{ccversion} eq '12.0.8804') {
+         $link =~ s/ -opt:ref,icf//;
+     }
+-    $link .= " ".$Config{optimize};
+     $link .= " ".opt('Wl') if opt('Wl');
+     if (opt('staticxs')) { # TODO: can msvc link to dll's directly? otherwise use dlltool
+         $extra_libs =~ s/^\s+|\s+$//g; # code by stengcode@gmail.com
+@@ -728,33 +729,25 @@ sub cc_harness_msvc {
+         $link .= $extra_libs;
+     }
+ 
+-    # another ldopts bug: ensure Win32CORE gets added.
+-    if (index($link, "Win32CORE") < 0) {
+-        my $archdir = $ENV{PERL_CORE} ? "../.." : $Config{archlib};
+-        my $win32core = "-L$archdir/lib/auto/Win32CORE -lWin32CORE";
+-        if (-e "$archdir/lib/auto/Win32CORE/Win32CORE.a") {
+-            $win32core = "$archdir/lib/auto/Win32CORE/Win32CORE.a";
+-        }
+-        $link .= " $win32core";
+-    }
+-    if ($Config{usecperl}) {
+-        $link .= " cperl5$Config{PERL_VERSION}.lib";
+-    } else {
+-        $link .= " perl5$Config{PERL_VERSION}.lib";
+-    }
+-    $link .= " kernel32.lib msvcrt.lib";
++    # ldopts supplies the matching target Perl import library. MSVC's
++    # -nodefaultlib link also needs the target Perl's CRT and system libraries.
++    $link .= " $Config{perllibs}";
+     $link .= $B::C::Config::extra_libs;
+     vprint 3, "Calling $Config{cc} $compile";
+     if (!opt('dryrun')) {
+-        my @output = split /\n/, `$Config{cc} $compile`;
++        my @output = split /\n/, `$Config{cc} $compile 2>&1`;
++        my $status = $?;
+         @output = grep {$_ ne $cfile} @output;
+         print STDERR join("\n", @output);
++        die "C compilation failed: $status\n" if $status;
+     }
+     vprint 3, "Calling $Config{ld} $link";
+     if (!opt('dryrun')) {
+-        my @output = split /\n/, `$Config{ld} $link`;
++        my @output = split /\n/, `$Config{ld} $link 2>&1`;
++        my $status = $?;
+         @output = grep {!/(Creating library|Generating code|Finished generating code)/} @output;
+         print STDERR join("\n", @output);
++        die "C link failed: $status\n" if $status;
+     }
+ }
+ 
+@@ -1099,6 +1092,7 @@ sub spawnit {
+         unlink $errname or _die("Can't unlink error file $errname\n");
+     } else {
+         @output = split /\n/, `$command`;
++        $errcode = $?;
+     }
+     return (\@output, \@error, $errcode);
+ }

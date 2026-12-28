@@ -30,7 +30,7 @@ use PerlMsvc::Build::Native      ();
 use PerlMsvc::Build::OpenSSL     qw(bundle_net_ssleay_dlls);
 use PerlMsvc::Build::PrimaNative ();
 use PerlMsvc::Build::TclNative   ();
-use PerlMsvc::Build::Util        qw(replace_once write_file);
+use PerlMsvc::Build::Util        qw(replace_once run_in write_file);
 
 our @EXPORT_OK = qw(install_locked_modules);
 my @HOST_PERL_ENV
@@ -109,12 +109,15 @@ sub install_locked_modules {
         }
         my $archive = _cached_archive( $entry, \%arg );
         my $source  = _extract( $archive, $entry, $work );
+        _prepare_b_c_source( $entry, $source, $arg{root} );
+        _prepare_opcodes_source( $entry, $source );
         _prepare_source( $entry, $source, $arg{root} );
         print "CPAN: $entry->{name}\n" or croak 'Cannot print: ' . $OS_ERROR;
         local $ENV{SKIP_WIN32_GUI_GRID}
             = $entry->{name} eq 'Win32-GUI-1.14'
             ? 1
             : $ENV{SKIP_WIN32_GUI_GRID};
+
         if ( $entry->{name}
             =~ /\A(?:Net-SSLeay|Crypt-OpenSSL-[[:alnum:]_-]+|Crypt-SSLeay)-/xms
             )
@@ -862,6 +865,34 @@ if ($^O eq 'MSWin32' && $Config{ccname} eq 'cl') {
 
 my $xs = do { local $/; <DATA> };
 ALIEN_XML_TEST_NEW
+    return;
+}
+
+sub _prepare_b_c_source {
+    my ( $entry, $source, $root ) = @ARG;
+    return if $entry->{name} ne 'B-C-1.58';
+    my $patch = File::Spec->catfile( $root, 'patches',
+        'B-C-1.58-msvc-relocatable.patch' );
+    if ( !( -s $patch ) ) {
+        croak "Missing B::C MSVC patch $patch";
+    }
+    my $relative = File::Spec->abs2rel( $source, $root );
+    $relative =~ tr{\\}{/};
+    local $ENV{GIT_CONFIG_COUNT} = 0;
+    run_in( $root, 'git', 'apply', '--check', "--directory=$relative",
+        $patch );
+    run_in( $root, 'git', 'apply', "--directory=$relative", $patch );
+    return;
+}
+
+sub _prepare_opcodes_source {
+    my ( $entry, $source ) = @ARG;
+    return if $entry->{name} ne 'Opcodes-0.18';
+    replace_once(
+        File::Spec->catfile( $source, 'Makefile.PL' ),
+        "sub depend { '\n",
+        "sub depend { return q{} if \$^O eq 'MSWin32'; '\n"
+    );
     return;
 }
 

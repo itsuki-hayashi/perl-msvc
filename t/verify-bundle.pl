@@ -90,6 +90,7 @@ require Imager::Font::W32;
 require Math::Prime::Util::GMP;
 require Math::BigInt::GMP;
 
+verify_b_c();
 verify_pdl();
 verify_nytprof_zlib();
 
@@ -163,6 +164,16 @@ verify_gui_paths();
 
 print "Bundled modules and local smoke checks passed\n"
     or croak 'Cannot print: ' . $OS_ERROR;
+
+sub verify_b_c {
+    require B::C;
+    require B::Flags;
+    require Opcodes;
+    if ( !( B::C->VERSION() eq '1.58' ) ) {
+        die "Wrong bundled B::C version\n";
+    }
+    return;
+}
 
 sub verify_graphics_and_math {
     my $image = GD::Image->new( GUI_IMAGE_DIMENSION, GUI_IMAGE_DIMENSION );
