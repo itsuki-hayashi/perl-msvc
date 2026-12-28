@@ -6186,6 +6186,105 @@
          "test" : false,
          "url" : "https://cpan.metacpan.org/authors/id/R/RU/RURBAN/B-C-1.58.tar.gz",
          "version" : "1.58"
+      },
+      {
+         "archive" : "Module-Install-1.21.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Module-Install-1.21",
+         "sha256" : "fbf91007f30565f3920e106055fd0d4287981d5e7dad8b35323ce4b733f15a7b",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Module-Install-1.21.tar.gz",
+         "version" : "1.21"
+      },
+      {
+         "archive" : "Tie-ToObject-0.03.tar.gz",
+         "license" : [
+            "unknown"
+         ],
+         "name" : "Tie-ToObject-0.03",
+         "sha256" : "a31a0d4430fe14f59622f31db7f25b2275dad2ec52f1040beb030d3e83ad3af4",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/N/NU/NUFFIN/Tie-ToObject-0.03.tar.gz",
+         "version" : "0.03"
+      },
+      {
+         "archive" : "Data-Visitor-0.32.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Data-Visitor-0.32",
+         "sha256" : "b194290f257cc6275a039374111554c666a1650e4c01ad799c1e0a277f47917d",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Data-Visitor-0.32.tar.gz",
+         "version" : "0.32"
+      },
+      {
+         "archive" : "Config-General-2.69.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "Config-General-2.69",
+         "sha256" : "6538a47e6950bca0b0b6ac4c69a7a5e915fc52cf060346d935f16570fec86d43",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/T/TL/TLINDEN/Config-General-2.69.tar.gz",
+         "version" : "2.69"
+      },
+      {
+         "archive" : "File-ChangeNotify-0.31.tar.gz",
+         "license" : [
+            "artistic_2"
+         ],
+         "name" : "File-ChangeNotify-0.31",
+         "sha256" : "192bdb1ce76266c6a694a8e962d039e3adeeb829b6ac1e23f5057f2b506392bd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/File-ChangeNotify-0.31.tar.gz",
+         "version" : "0.31"
+      },
+      {
+         "archive" : "Catalyst-Plugin-Static-Simple-0.38.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Plugin-Static-Simple-0.38",
+         "sha256" : "04eb67ebdc787327f77ef2c73976abecf93f9aefca0a718522fe98b8ca5238b0",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Catalyst-Plugin-Static-Simple-0.38.tar.gz",
+         "version" : "0.38"
+      },
+      {
+         "archive" : "Catalyst-Plugin-ConfigLoader-0.35.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Plugin-ConfigLoader-0.35",
+         "sha256" : "9e2a698a6f2d046e0dc5e57512929cd423c807d4a36ba3f29e9e5adcd71a1971",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Catalyst-Plugin-ConfigLoader-0.35.tar.gz",
+         "version" : "0.35"
+      },
+      {
+         "archive" : "Catalyst-Action-RenderView-0.17.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Action-RenderView-0.17",
+         "sha256" : "71f6d5fd9f358611d1457c0c6b3fbe18224a4133e395e58d2a5ae4232f2761a5",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Catalyst-Action-RenderView-0.17.tar.gz",
+         "version" : "0.17"
+      },
+      {
+         "archive" : "Catalyst-Devel-1.42.tar.gz",
+         "license" : [
+            "perl_5"
+         ],
+         "name" : "Catalyst-Devel-1.42",
+         "sha256" : "7ec6f0b6cab5b8c097e47769fc73a4d4c015a58c41fdb40fc24df3ee77c48abd",
+         "test" : true,
+         "url" : "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Catalyst-Devel-1.42.tar.gz",
+         "version" : "1.42"
       }
    ],
    "schema" : 1

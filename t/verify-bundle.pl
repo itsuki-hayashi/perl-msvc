@@ -81,6 +81,8 @@ require Rex;
 require POE;
 require PDL;
 require Catalyst;
+require Catalyst::Devel;
+require Catalyst::Helper;
 require IO::Async;
 require Future;
 require FFI::Platypus;
@@ -94,6 +96,7 @@ require Math::BigInt::GMP;
 verify_b_c();
 verify_pdl();
 verify_perldl();
+verify_catalyst_devel();
 verify_nytprof_zlib();
 
 my $term = Term::ReadLine->new('Perl MSVC bundle test');
@@ -362,6 +365,27 @@ sub verify_perldl {
     {
         die
             "Bundled PDL shell did not load its default startup file (status $CHILD_ERROR): $output\n";
+    }
+    return;
+}
+
+sub verify_catalyst_devel {
+    my $launcher
+        = File::Spec->catfile( dirname($EXECUTABLE_NAME), 'catalyst.bat' );
+    if ( !( -s $launcher ) ) {
+        die "Missing Catalyst development launcher $launcher\n";
+    }
+    my $before = getcwd();
+    my $temp   = tempdir( CLEANUP => 1 );
+    chdir $temp
+        or die "Cannot enter Catalyst test directory $temp: $OS_ERROR\n";
+    my $status = system {$launcher} $launcher, 'ProbeApp';
+    chdir $before
+        or die "Cannot return from Catalyst test directory: $OS_ERROR\n";
+    my $helper = File::Spec->catfile( $temp, 'ProbeApp',
+        'script', 'probeapp_create.pl' );
+    if ( $status != 0 || !( -s $helper ) ) {
+        die "Bundled Catalyst tools could not generate an application\n";
     }
     return;
 }

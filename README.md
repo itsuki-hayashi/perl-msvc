@@ -200,7 +200,7 @@ perl t\verify-msi-install.pl --msi out\perl-msvc-5.44.0-x64.msi --scope user --d
 perl t\verify-msi-install.pl --msi out\perl-msvc-5.44.0-x64.msi --scope machine --disposable-host
 ```
 
-Each test installs into a unique path under `out\msi-test`, selects the optional PATH and `.pl` association features, runs the 441-distribution and four-GUI inventories with the installed Perl, and uninstalls without repeating the scope options. It checks that the selected registry scope gains the PATH entry and association, the other scope stays unchanged, and uninstall removes the installed entries. Install and removal logs remain for review. Run on a disposable host because installing the MSI can replace another Perl MSVC installation with the same product version.
+The user test installs to `%LOCALAPPDATA%\Programs\Perl`, and the machine test installs to `C:\Program Files\Perl`. Both select the optional PATH and `.pl` association components, run the 441-distribution and four-GUI inventories with the installed Perl, and uninstall without repeating the scope options. They check that the selected registry scope gains the PATH entry and association, the other scope stays unchanged, and uninstall removes the installed entries. Install and removal logs remain under `out\msi-test`. Run on a disposable host because installing the MSI can replace another Perl MSVC installation with the same product version.
 
 The MSI product version is exactly `5.44.0` for Perl `5.44.0`, including rebuilt packages of that Perl release. WiX gives each MSI build a new product code and replaces an installed package with the same product version. Windows Installer cannot tell which same-version build is newer, so installing an older build can replace a newer one. An installed MSI from the earlier `5.44.1` or `5.44.2` numbering scheme must be uninstalled before installing this corrected version. The MSI product version changes when the bundled Perl version changes.
 
@@ -210,7 +210,7 @@ The `core`, `portable`, and `msi` targets use one package stage. The required di
 
 The default GUI bundle is listed separately in `gui-target.json`: Prima, Tk, Tcl::Tk, and Win32::GUI. Tcl is bundled as a prerequisite for Tcl::Tk. Package verification checks all four GUI modules in the stage, after relocation, and from the extracted ZIP; the disposable-host MSI test checks them after installation. Creating GUI windows requires an interactive Windows desktop.
 
-The Tcl::Tk binding uses bundled [Tcl/Tk 9.1.0](https://www.tcl-lang.org/software/tcltk/download.html). The native build places Tcl/Tk script ZIPs and Tk's package index under `lib`, and their DLLs under `bin`, so Perl-loaded Tcl can discover Tk without Tcl environment settings. Source preparation removes Tcl::Tk 1.53's fallback requirement for Tk 8.4. Before building Tk, the native recipe applies the [upstream Windows PointerRoot focus fix](https://core.tcl-lang.org/tk/tktview/ae18a4) to the pinned source copy.
+The Tcl::Tk binding uses bundled [Tcl/Tk 9.1.0](https://www.tcl-lang.org/software/tcltk/download.html). The native build places Tcl/Tk scripts under `lib` and its native DLLs and shell executables under `site\native\tcltk\bin`, so Perl-loaded Tcl can discover Tk without Tcl environment settings or exposing those binaries on PATH. Source preparation removes Tcl::Tk 1.53's fallback requirement for Tk 8.4. Before building Tk, the native recipe applies the [upstream Windows PointerRoot focus fix](https://core.tcl-lang.org/tk/tktview/ae18a4) to the pinned source copy.
 
 Prima includes GIF support through a static MSVC giflib build; its optional Fribidi, libthai, and OpenMP integrations are disabled. Tk includes its bundled PNG and JPEG support. The optional Win32::GUI Grid extension is skipped because its old MFC code does not build with this MSVC toolchain; the main Win32::GUI extension remains included.
 
@@ -220,7 +220,7 @@ Existing working CPAN pins stay fixed. New entries in `cpan-lock.json` use the l
 
 A package is complete only when the target-Perl verifier resolves every inventory entry to a staged module or script and checks the same stage after relocation, in the extracted ZIP, and in an installed MSI. A source-tree core listing alone is insufficient: `DB_File` is present in Perl's sources but is omitted by the current Windows build and needs a Berkeley DB-backed target build.
 
-Starman is omitted from the Windows bundle because [upstream states that it does not support Win32](https://metacpan.org/pod/Starman).
+Catalyst::Devel 1.42 and its Windows-usable dependencies are bundled so `bin\catalyst.bat` can generate an application with `script\myapp_create.pl`. Building a generated application requires `nmake` from a Visual Studio developer shell. The older Task::Catalyst meta-package is omitted because it requires Starman, which [upstream states does not support Win32](https://metacpan.org/pod/Starman).
 
 The target inventory includes `Win32::EventLog`. Optional Windows Event Log integration through the Sys::Syslog backend also needs registry registration; installing the module does not enable that system integration. Log::Log4perl's ordinary logger initialization works without it.
 

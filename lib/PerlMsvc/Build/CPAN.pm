@@ -586,9 +586,52 @@ sub _run_native_build {
     return;
 }
 
+sub _prepare_catalyst_support_source {
+    my ( $entry, $source ) = @ARG;
+    if ( $entry->{name} eq 'Module-Install-1.21' ) {
+
+        # File::Remove can leave nested directories pending deletion on Win32.
+        replace_once(
+            File::Spec->catfile( $source, qw(t lib MyTest.pm) ),
+            <<'ORIGINAL', <<'PATCHED'
+	File::Remove::remove( \1, $dir );
+	windows_delay();
+ORIGINAL
+	for (1 .. 5) {
+		File::Remove::remove( \1, $dir );
+		windows_delay();
+		last unless -d $dir;
+	}
+PATCHED
+        );
+    }
+    if ( $entry->{name} eq 'File-ChangeNotify-0.31' ) {
+
+        # The upstream probe returns true even when symlink creation fails.
+        replace_once(
+            File::Spec->catfile(
+                $source, qw(t lib File ChangeNotify TestHelper.pm)
+            ),
+            <<'ORIGINAL', <<'PATCHED'
+    skip_all 'This platform does not support symlinks.'
+        unless eval {
+        ## no critic (InputOutput::RequireCheckedSyscalls)
+        symlink $dir2 => $symlink;
+        1;
+        };
+ORIGINAL
+    skip_all 'This platform does not support symlinks.'
+        unless symlink $dir2 => $symlink;
+PATCHED
+        );
+    }
+    return;
+}
+
 sub _prepare_source {
     my ( $entry, $source, $root ) = @ARG;
     _prepare_gui_source( $entry, $source );
+    _prepare_catalyst_support_source( $entry, $source );
     _prepare_alien_libxml2_source( $entry, $source );
     _prepare_b_lint_source( $entry, $source );
     _prepare_berkeley_db_source( $entry, $source );
@@ -1816,10 +1859,7 @@ sub _build_and_install {
             make_path( File::Spec->catdir( $sombok_lib, 'lib' ) );
         }
         $run->( $source, 'nmake', '/nologo' );
-        if ( $arg->{test} && $entry->{test} ) {
-            $run->( $source, 'nmake', '/nologo', 'test' );
-        }
-        $run->( $source, 'nmake', '/nologo', 'install' );
+        _make_test_and_install( $entry, $source, $arg, $run );
     }
     elsif ( -f File::Spec->catfile( $source, 'Build.PL' ) ) {
         $run->( $source, $perl, 'Build.PL', '--installdirs', 'site' );
@@ -1831,6 +1871,23 @@ sub _build_and_install {
     }
     else {
         croak "No supported build file in $source";
+    }
+    return;
+}
+
+sub _make_test_and_install {
+    my ( $entry, $source, $arg, $run ) = @ARG;
+    my $devel = $entry->{name} eq 'Catalyst-Devel-1.42';
+    if ($devel) {
+
+        # Generated app tests load Module::Install::Catalyst from site/lib.
+        $run->( $source, 'nmake', '/nologo', 'install' );
+    }
+    if ( $arg->{test} && $entry->{test} ) {
+        $run->( $source, 'nmake', '/nologo', 'test' );
+    }
+    if ( !($devel) ) {
+        $run->( $source, 'nmake', '/nologo', 'install' );
     }
     return;
 }
