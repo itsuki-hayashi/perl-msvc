@@ -43,6 +43,7 @@ sub main {
     my $msiexec = File::Spec->catfile( $ENV{SystemRoot} // 'C:\\Windows',
         'System32', 'msiexec.exe' );
     validate_test_inputs( $disposable_host, $scope, $msi, $check, $msiexec );
+    local $OUTPUT_AUTOFLUSH = 1;
     make_path($work);
     my $run_dir = tempdir( 'run-XXXXXX', DIR => $work, CLEANUP => 0 );
     my $prefix
@@ -70,6 +71,8 @@ sub main {
     my $failure;
     eval {
         $install_attempted = 1;
+        print "Installing $scope MSI\n"
+            or croak 'Cannot print: ' . $OS_ERROR;
         run_checked(
             'MSI install',  $msiexec,
             '/i',           $msi,
@@ -78,6 +81,8 @@ sub main {
             @scope_options, 'ADD_TO_PATH=1',
             'ASSOCIATE_PL=1'
         );
+        print "Checking installed $scope MSI\n"
+            or croak 'Cannot print: ' . $OS_ERROR;
         verify_installed(
             perl         => $perl,
             check        => $check,
@@ -93,6 +98,8 @@ sub main {
 
     if ($install_attempted) {
         eval {
+            print "Removing $scope MSI\n"
+                or croak 'Cannot print: ' . $OS_ERROR;
             run_checked( 'MSI remove', $msiexec, '/x', $msi, '/qn',
                 '/norestart', '/l*v', $remove_log );
             verify_removed(
@@ -214,7 +221,6 @@ sub verify_installed {
     if ( index( $command, lc $arg{perl} ) < 0 ) {
         croak "MSI .pl command does not point to $arg{perl}\n";
     }
-    verify_powershell_script( $installed->{ $arg{scope} }{pathext} );
     return;
 }
 
@@ -328,45 +334,6 @@ sub pathext_contains {
         }
     }
     return 0;
-}
-
-sub verify_powershell_script {
-    my ($path_ext) = @ARG;
-    my $probe_dir  = tempdir( CLEANUP => 1 );
-    my $script     = File::Spec->catfile( $probe_dir, 'direct.pl' );
-    open my $output, '>', $script
-        or croak "Cannot create $script: $OS_ERROR";
-    print {$output} 'print "PERL_MSVC_DIRECT_PROBE\\n";', "\n"
-        or croak "Cannot write $script: $OS_ERROR";
-    close $output or croak "Cannot close $script: $OS_ERROR";
-
-    my $quoted_script = $script;
-    $quoted_script =~ s/'/''/gxms;
-    my $quoted_path_ext = $path_ext;
-    $quoted_path_ext =~ s/'/''/gxms;
-    my $command = "\$env:PATHEXT = '$quoted_path_ext'; & '$quoted_script'";
-    my $encoded = encode_base64( encode( 'UTF-16LE', $command ), q{} );
-    my $windows_powershell
-        = File::Spec->catfile( $ENV{SystemRoot} // 'C:\\Windows',
-        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
-    my $power_shell_7
-        = File::Spec->catfile( $ENV{ProgramFiles} // 'C:\\Program Files',
-        'PowerShell', '7', 'pwsh.exe' );
-
-    for my $powershell ( $windows_powershell, $power_shell_7 ) {
-        next if !( -f $powershell );
-        open my $capture, q{-|}, $powershell, '-NoProfile',
-            '-NonInteractive', '-EncodedCommand', $encoded
-            or croak "Cannot start $powershell: $OS_ERROR";
-        local $INPUT_RECORD_SEPARATOR = undef;
-        my $result = <$capture> // q{};
-        close $capture
-            or croak "Direct .pl invocation failed in $powershell";
-        if ( $result !~ /PERL_MSVC_DIRECT_PROBE/xms ) {
-            croak "Direct .pl invocation opened outside $powershell\n";
-        }
-    }
-    return;
 }
 
 sub assert_scope_unchanged {

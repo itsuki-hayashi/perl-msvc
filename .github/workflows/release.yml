@@ -181,11 +181,17 @@ jobs:
           perl build.pl --target msi --arch x64
           if errorlevel 1 exit /b 1
 
-      - name: Test MSI user and machine installs
+      - name: Test MSI per-user install
+        timeout-minutes: 15
         shell: pwsh
         run: |
           perl t/verify-msi-install.pl --scope user --disposable-host
           if ($LASTEXITCODE -ne 0) { throw 'Per-user MSI install test failed.' }
+
+      - name: Test MSI per-machine install
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
           perl t/verify-msi-install.pl --scope machine --disposable-host
           if ($LASTEXITCODE -ne 0) { throw 'Per-machine MSI install test failed.' }
 
