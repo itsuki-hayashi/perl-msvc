@@ -192,14 +192,17 @@ sub verify_installed {
     if ( !defined $installed->{ $arg{scope} }{path_marker} ) {
         croak "MSI did not record its $arg{scope} PATH component\n";
     }
-    if (   !pathext_contains( $installed->{ $arg{scope} }{pathext}, '.PL' )
-        || !defined $installed->{ $arg{scope} }{pathext_marker} )
-    {
+    if ( !pathext_contains( $installed->{ $arg{scope} }{pathext}, '.PL' ) ) {
         croak "MSI did not add .PL to the $arg{scope} PATHEXT\n";
     }
     if ( $arg{scope} eq 'user'
-        && !defined $arg{before}{user}{pathext} )
+        && !( $arg{before}{user}{pathext} // q{} ) )
     {
+        if (  !defined $installed->{user}{pathext_base_marker}
+            || defined $installed->{user}{pathext_marker} )
+        {
+            croak "MSI did not create the user PATHEXT component\n";
+        }
         for my $extension (qw(.COM .EXE .BAT .CMD)) {
             if (
                 !pathext_contains( $installed->{user}{pathext}, $extension ) )
@@ -207,9 +210,11 @@ sub verify_installed {
                 croak "User PATHEXT lost $extension\n";
             }
         }
-        if ( !defined $installed->{user}{pathext_base_marker} ) {
-            croak "MSI did not preserve the original user PATHEXT\n";
-        }
+    }
+    elsif ( !defined $installed->{ $arg{scope} }{pathext_marker}
+        || defined $installed->{ $arg{scope} }{pathext_base_marker} )
+    {
+        croak "MSI did not append to the $arg{scope} PATHEXT\n";
     }
     if (  !( $installed->{ $arg{scope} }{handler} )
         || ( $installed->{ $arg{scope} }{association} // q{} ) ne
@@ -238,12 +243,19 @@ sub verify_removed {
     {
         croak "MSI removal left a $arg{scope} PATH entry behind\n";
     }
-    if ( ( $removed->{ $arg{scope} }{pathext} // q{} ) ne
-           ( $arg{before}{ $arg{scope} }{pathext} // q{} )
+    my $original_path_ext = $arg{before}{ $arg{scope} }{pathext} // q{};
+    my $removed_path_ext  = $removed->{ $arg{scope} }{pathext}   // q{};
+    if (   $removed_path_ext ne $original_path_ext
         || defined $removed->{ $arg{scope} }{pathext_marker}
         || defined $removed->{ $arg{scope} }{pathext_base_marker} )
     {
-        croak "MSI removal did not restore $arg{scope} PATHEXT\n";
+        croak "MSI removal did not restore $arg{scope} PATHEXT: "
+            . "before='$original_path_ext', after='$removed_path_ext', "
+            . 'append marker='
+            . ( $removed->{ $arg{scope} }{pathext_marker} // q{none} )
+            . ', base marker='
+            . ( $removed->{ $arg{scope} }{pathext_base_marker} // q{none} )
+            . "\n";
     }
     if ( $removed->{ $arg{scope} }{handler}
         || ( $removed->{ $arg{scope} }{association} // q{} ) eq

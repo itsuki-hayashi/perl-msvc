@@ -79,19 +79,20 @@
     </Component>
 
     <!-- PowerShell executes associated console scripts in the current terminal
-         only when their extension is present in PATHEXT. A new per-user value
-         must start with the effective PATHEXT, or it would hide .EXE/.BAT. -->
+         only when their extension is present in PATHEXT. If no user value
+         exists, create the complete value in one row so uninstall can remove
+         it without an appended row changing the value to be matched. -->
     <Component Id="UserPathExtBase" Directory="APPLICATIONFOLDER"
                Guid="036108F6-5418-4207-A7EC-0418C7692578" Bitness="always64"
                Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND NOT USER_PATHEXT">
       <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
                      Name="UserPathExtBase" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="AUserPathExtBase" Name="PATHEXT" Action="set"
-                   System="no" Value="[%PATHEXT]" />
+                   System="no" Value="[%PATHEXT];.PL" />
     </Component>
     <Component Id="UserPathExt" Directory="APPLICATIONFOLDER"
                Guid="CE76DEC0-4598-4E59-934D-8E7835AD0303" Bitness="always64"
-               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS)">
+               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND USER_PATHEXT">
       <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
                      Name="UserPathExt" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="BUserPathExtPl" Name="PATHEXT" Action="set"
