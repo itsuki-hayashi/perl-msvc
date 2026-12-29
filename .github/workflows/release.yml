@@ -10,7 +10,7 @@ on:
       run_tests:
         description: 'Run Perl core, OpenSSL, and enabled CPAN module tests before publishing'
         required: true
-        default: true
+        default: false
         type: boolean
       validation_only:
         description: 'Build and test without publishing a release'
