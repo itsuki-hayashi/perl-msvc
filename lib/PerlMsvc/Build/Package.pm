@@ -58,6 +58,12 @@ sub build_msi {
         $candidate,             $source_file
     );
     run_in( $root, $wix, 'msi', 'validate', $candidate );
+    my $option_check
+        = File::Spec->catfile( $root, 't', 'verify-msi-options.ps1' );
+    my $powershell = File::Spec->catfile( $ENV{SystemRoot} // 'C:\\Windows',
+        'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe' );
+    run_in( $root, $powershell, '-NoProfile', '-NonInteractive', '-File',
+        $option_check, $candidate );
     my $previous = "$msi.previous";
 
     if ( -f $previous ) {
