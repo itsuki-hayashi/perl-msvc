@@ -259,6 +259,7 @@ sub verify_graphics_and_math {
 
 sub verify_target_distributions {
     my $package_root = dirname( dirname($EXECUTABLE_NAME) );
+    my $source_root  = dirname( dirname(__FILE__) );
     my $test         = File::Spec->catfile( dirname(__FILE__),
         'verify-target-modules.pl' );
     if ( !( -f $test ) ) {
@@ -269,7 +270,7 @@ sub verify_target_distributions {
         [ 'gui-target.json',             GUI_DISTRIBUTION_COUNT ] )
     {
         my ( $name, $count ) = @{$inventory};
-        my $manifest = File::Spec->catfile( $package_root, $name );
+        my $manifest = File::Spec->catfile( $source_root, $name );
         my $status   = system $EXECUTABLE_NAME, $test, '--prefix',
             $package_root,
             '--manifest', $manifest, '--count', $count;

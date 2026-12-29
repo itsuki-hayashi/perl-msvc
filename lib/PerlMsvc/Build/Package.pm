@@ -102,10 +102,22 @@ sub write_license_rtf {
 sub create_zip {
     my ( $from, $file ) = @ARG;
     my @files;
+    my %excluded = map { $_ => 1 } qw(
+        README.win32 README-perl-msvc.txt
+        strawberry-5.42-target.json gui-target.json
+    );
     find(
         {   no_chdir => 1,
             wanted   => sub {
                 if ( -f $File::Find::name ) {
+                    my $relative
+                        = File::Spec->abs2rel( $File::Find::name, $from );
+                    $relative =~ tr|\\|/|;
+                    if (   $relative =~ m{\Alicenses/}xms
+                        || $excluded{$relative} )
+                    {
+                        return;
+                    }
                     push @files, $File::Find::name;
                 }
             }

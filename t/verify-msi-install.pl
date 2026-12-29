@@ -57,8 +57,8 @@ sub main {
     my $remove_log  = File::Spec->catfile( $run_dir, 'remove.log' );
     my $perl        = File::Spec->catfile( $prefix,  'bin', 'perl.exe' );
     my $manifest
-        = File::Spec->catfile( $prefix, 'strawberry-5.42-target.json' );
-    my $gui_manifest = File::Spec->catfile( $prefix, 'gui-target.json' );
+        = File::Spec->catfile( $root, 'strawberry-5.42-target.json' );
+    my $gui_manifest = File::Spec->catfile( $root, 'gui-target.json' );
     my $bin          = File::Spec->catdir( $prefix, 'bin' );
     my $before       = inspect_registry();
     assert_clean_registry($before);
@@ -162,6 +162,15 @@ sub assert_clean_registry {
 
 sub verify_installed {
     my %arg = @ARG;
+    for my $name (
+        qw(README.win32 README-perl-msvc.txt strawberry-5.42-target.json gui-target.json licenses)
+        )
+    {
+        my $path = File::Spec->catfile( $arg{prefix}, $name );
+        if ( -e $path ) {
+            croak "MSI included excluded package content: $path\n";
+        }
+    }
     for my $file ( @arg{qw(perl manifest gui_manifest)} ) {
         if ( !( -f $file ) ) {
             croak "MSI did not install $file\n";

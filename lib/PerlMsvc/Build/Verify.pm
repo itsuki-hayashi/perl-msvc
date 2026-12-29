@@ -579,6 +579,16 @@ sub verify_zip {
     }
     my $perl = File::Spec->catfile( $dest, 'perl-msvc-5.44.0-x64', 'bin',
         'perl.exe' );
+    my $package_root = File::Spec->catdir( $dest, 'perl-msvc-5.44.0-x64' );
+    for my $name (
+        qw(README.win32 README-perl-msvc.txt strawberry-5.42-target.json gui-target.json licenses)
+        )
+    {
+        my $path = File::Spec->catfile( $package_root, $name );
+        if ( -e $path ) {
+            croak "ZIP included excluded package content: $path\n";
+        }
+    }
     my $check
         = File::Spec->catfile( $output, 'verify', "zip-runtime-$PID.pl" );
     write_file( $check,

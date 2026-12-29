@@ -45,8 +45,7 @@
     </Component>
 
     <Component Id="PlAssociation" Directory="APPLICATIONFOLDER"
-               Guid="673C0503-820F-479D-888F-76A9265F9722" Bitness="always64"
-               Condition="ASSOCIATE_PL = &quot;1&quot;">
+               Guid="673C0503-820F-479D-888F-76A9265F9722" Bitness="always64">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="PlAssociation" Type="integer" Value="1" KeyPath="yes" />
       <ProgId Id="PerlMSVC.Script" Description="Perl script">
@@ -62,16 +61,14 @@
     <!-- Separate components make the selected PATH hive part of the installed
          feature state. Uninstall removes only the component that was installed. -->
     <Component Id="UserPath" Directory="APPLICATIONFOLDER"
-               Guid="978D93BA-AB2B-44F2-B3FB-2E2AC4F32DFC" Bitness="always64"
-               Condition="ADD_TO_PATH = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS)">
+               Guid="978D93BA-AB2B-44F2-B3FB-2E2AC4F32DFC" Bitness="always64">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="UserPath" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="UserPerlPath" Name="PATH" Action="set"
                    Part="last" System="no" Value="[APPLICATIONFOLDER]bin" />
     </Component>
     <Component Id="MachinePath" Directory="APPLICATIONFOLDER"
-               Guid="33988BA1-63AE-4637-ABF4-D072613672E0" Bitness="always64"
-               Condition="ADD_TO_PATH = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))">
+               Guid="33988BA1-63AE-4637-ABF4-D072613672E0" Bitness="always64">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="MachinePath" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="MachinePerlPath" Name="PATH" Action="set"
@@ -83,41 +80,63 @@
          exists, create the complete value in one row so uninstall can remove
          it without an appended row changing the value to be matched. -->
     <Component Id="UserPathExtBase" Directory="APPLICATIONFOLDER"
-               Guid="036108F6-5418-4207-A7EC-0418C7692578" Bitness="always64"
-               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND NOT USER_PATHEXT">
+               Guid="036108F6-5418-4207-A7EC-0418C7692578" Bitness="always64">
       <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
                      Name="UserPathExtBase" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="AUserPathExtBase" Name="PATHEXT" Action="set"
                    System="no" Value="[%PATHEXT];.PL" />
     </Component>
     <Component Id="UserPathExt" Directory="APPLICATIONFOLDER"
-               Guid="CE76DEC0-4598-4E59-934D-8E7835AD0303" Bitness="always64"
-               Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND USER_PATHEXT">
+               Guid="CE76DEC0-4598-4E59-934D-8E7835AD0303" Bitness="always64">
       <RegistryValue Root="HKCU" Key="Software\PerlMSVC"
                      Name="UserPathExt" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="BUserPathExtPl" Name="PATHEXT" Action="set"
                    Part="last" System="no" Value=".PL" />
     </Component>
     <Component Id="MachinePathExt" Directory="APPLICATIONFOLDER"
-               Guid="5C53CEFE-4EAC-4439-ABC8-F281BC7ACC92" Bitness="always64"
-               Condition="ASSOCIATE_PL = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))">
+               Guid="5C53CEFE-4EAC-4439-ABC8-F281BC7ACC92" Bitness="always64">
       <RegistryValue Root="HKMU" Key="Software\PerlMSVC"
                      Name="MachinePathExt" Type="integer" Value="1" KeyPath="yes" />
       <Environment Id="MachinePathExtPl" Name="PATHEXT" Action="set"
                    Part="last" System="yes" Value=".PL" />
     </Component>
 
+    <!-- Component conditions are resolved before the options dialog. Optional
+         features can be selected after the user chooses scope and checkboxes. -->
     <Feature Id="Core" Title="Perl core" Level="1" AllowAbsent="no">
       <ComponentRef Id="PerlExecutable" />
       <Files Include="$(var.Stage)\**" Directory="APPLICATIONFOLDER">
         <Exclude Files="$(var.Stage)\bin\perl.exe" />
+        <Exclude Files="$(var.Stage)\README.win32" />
+        <Exclude Files="$(var.Stage)\README-perl-msvc.txt" />
+        <Exclude Files="$(var.Stage)\strawberry-5.42-target.json" />
+        <Exclude Files="$(var.Stage)\gui-target.json" />
+        <Exclude Files="$(var.Stage)\licenses\**" />
       </Files>
-      <ComponentRef Id="PlAssociation" />
-      <ComponentRef Id="UserPath" />
-      <ComponentRef Id="MachinePath" />
-      <ComponentRef Id="UserPathExtBase" />
-      <ComponentRef Id="UserPathExt" />
-      <ComponentRef Id="MachinePathExt" />
+      <Feature Id="PlAssociationFeature" Title=".pl association" Level="2">
+        <Level Condition="ASSOCIATE_PL = &quot;1&quot;" Value="1" />
+        <ComponentRef Id="PlAssociation" />
+      </Feature>
+      <Feature Id="UserPathFeature" Title="User PATH" Level="2">
+        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS)" Value="1" />
+        <ComponentRef Id="UserPath" />
+      </Feature>
+      <Feature Id="MachinePathFeature" Title="Machine PATH" Level="2">
+        <Level Condition="ADD_TO_PATH = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))" Value="1" />
+        <ComponentRef Id="MachinePath" />
+      </Feature>
+      <Feature Id="UserPathExtBaseFeature" Title="User PATHEXT base" Level="2">
+        <Level Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND NOT USER_PATHEXT" Value="1" />
+        <ComponentRef Id="UserPathExtBase" />
+      </Feature>
+      <Feature Id="UserPathExtFeature" Title="User PATHEXT" Level="2">
+        <Level Condition="ASSOCIATE_PL = &quot;1&quot; AND (MSIINSTALLPERUSER = &quot;1&quot; OR NOT ALLUSERS) AND USER_PATHEXT" Value="1" />
+        <ComponentRef Id="UserPathExt" />
+      </Feature>
+      <Feature Id="MachinePathExtFeature" Title="Machine PATHEXT" Level="2">
+        <Level Condition="ASSOCIATE_PL = &quot;1&quot; AND (ALLUSERS = 1 OR (ALLUSERS = 2 AND NOT MSIINSTALLPERUSER))" Value="1" />
+        <ComponentRef Id="MachinePathExt" />
+      </Feature>
     </Feature>
 
     <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
@@ -187,8 +206,34 @@
                Value="1" Order="2" Condition="INSTALLSCOPE = &quot;user&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Property="MSIINSTALLPERUSER"
                Order="3" Condition="INSTALLSCOPE = &quot;machine&quot;" />
+      <!-- Reset selections when the user returns to this dialog and changes
+           scope or options, then select only the requested features. -->
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="PlAssociationFeature" Order="4" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="UserPathFeature" Order="5" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="MachinePathFeature" Order="6" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="UserPathExtBaseFeature" Order="7" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="UserPathExtFeature" Order="8" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="Remove"
+               Value="MachinePathExtFeature" Order="9" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="PlAssociationFeature" Order="10" Condition="ASSOCIATE_PL = &quot;1&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="UserPathFeature" Order="11" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;user&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="MachinePathFeature" Order="12" Condition="ADD_TO_PATH = &quot;1&quot; AND INSTALLSCOPE = &quot;machine&quot;" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="UserPathExtBaseFeature" Order="13" Condition="ASSOCIATE_PL = &quot;1&quot; AND INSTALLSCOPE = &quot;user&quot; AND NOT USER_PATHEXT" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="UserPathExtFeature" Order="14" Condition="ASSOCIATE_PL = &quot;1&quot; AND INSTALLSCOPE = &quot;user&quot; AND USER_PATHEXT" />
+      <Publish Dialog="PerlOptionsDlg" Control="Next" Event="AddLocal"
+               Value="MachinePathExtFeature" Order="15" Condition="ASSOCIATE_PL = &quot;1&quot; AND INSTALLSCOPE = &quot;machine&quot;" />
       <Publish Dialog="PerlOptionsDlg" Control="Next" Event="NewDialog"
-               Value="VerifyReadyDlg" Order="4" />
+               Value="VerifyReadyDlg" Order="16" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"
                Value="PerlOptionsDlg" Condition="NOT Installed" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog"
